@@ -31,7 +31,7 @@ Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compat
 ## Install
 
 ```sh
-pnpm add @svgforge/svgforge-ng
+npm install -g @svgforge/svgforge-ng
 ```
 
 ## CLI usage
