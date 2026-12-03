@@ -1,6 +1,6 @@
 # svgforge-ng
 
-[![npm version][npm-image]][npm-url] [![Build Status][ci-image]][ci-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url]
+[![npm version][npm-image]][npm-url] [![release][release-image]][release-url] [![Build Status][ci-image]][ci-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url] [![license][license-image]][license-url]
 
 Clean-architecture rewrite of [`@svgforge/svgforge`](https://github.com/svgforge/svgforge): a low-level Node.js library **and** CLI that takes a bunch of SVG files, optimizes them with SVGO, and assembles sprite sheets (defs, symbol, stack, view) with matching stylesheets and HTML preview files.
 
@@ -144,6 +144,12 @@ MIT
 [npm-image]: https://img.shields.io/npm/v/@svgforge/svgforge-ng?logo=npm&logoColor=fff
 
 [npm-downloads]: https://img.shields.io/npm/dm/@svgforge/svgforge-ng
+
+[release-url]: https://github.com/svgforge/svgforge-ng/releases
+[release-image]: https://img.shields.io/github/v/release/svgforge/svgforge-ng?label=release&logo=github
+
+[license-url]: https://github.com/svgforge/svgforge-ng/blob/main/LICENSE
+[license-image]: https://img.shields.io/npm/l/@svgforge/svgforge-ng
 
 [ci-url]: https://github.com/svgforge/svgforge-ng/actions/workflows/ci.yml?query=branch%3Amain
 [ci-image]: https://img.shields.io/github/actions/workflow/status/svgforge/svgforge-ng/ci.yml?branch=main&label=CI&logo=github
