@@ -1,0 +1,3805 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>view sprite preview</title>
+      <link rel="stylesheet" href="sprite.css">
+    <style>
+      body {
+  padding: 0;
+  margin: 0;
+  color: #666;
+  background: #fafafa;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1em;
+  line-height: 1.4;
+}
+
+header {
+  display: block;
+  padding: 3em 3em 2em;
+  background-color: #fff;
+}
+
+header p {
+  margin: 2em 0 0;
+}
+
+section {
+  border-top: 1px solid #eee;
+  padding: 2em 3em 0;
+}
+
+.grid {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grid li {
+  background-color: #fff;
+  vertical-align: top;
+  border: 1px solid #ccc;
+  padding: 1em;
+  cursor: default;
+}
+
+.icon-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  width: 100%;
+  height: 144px;
+  position: relative;
+  background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23fff' d='M6 0h6v6H6zM0 6h6v6H0z'/%3E%3C/svg%3E") top left repeat;
+  border: 1px solid #ccc;
+}
+
+.icon-box > * {
+  display: block;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.grid li figure {
+  margin: 0;
+  padding: 0;
+}
+
+.grid li figcaption .name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid li figcaption .dims {
+  font-size: .8em;
+  opacity: .7;
+}
+
+.grid li figcaption .meta {
+  display: flex;
+  align-items: center;
+  margin-top: .5em;
+}
+
+.grid li figcaption .meta .copy {
+  display: inline-block;
+  margin-left: auto;
+  padding: .05em .5em;
+  font-size: .65em;
+  line-height: 1.5;
+  color: #0f7595;
+  background: #fff;
+  border: 1px solid #0f7595;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.grid li figcaption .meta .copy:hover {
+  background: #0f7595;
+  color: #fff;
+}
+
+.grid li figcaption .meta .copy:active {
+  background: #0b5f79;
+}
+
+.grid li figcaption .meta .copy.copied {
+  color: #0f7595;
+  border-color: #0f7595;
+  background: #e8f4f8;
+  cursor: default;
+}
+
+footer {
+  display: block;
+  margin: 0;
+  padding: 0 3em 3em;
+}
+
+footer p {
+  margin: 0;
+  font-size: .7em;
+}
+
+footer a {
+  color: #0f7595;
+  margin-left: 0;
+}
+
+    </style>
+    <script type="module">
+            (function () {
+        function onCopied(button) {
+          button.classList.add("copied");
+          button.textContent = "Copied";
+          setTimeout(() => {
+            button.classList.remove("copied");
+            button.textContent = button.dataset.copyLabel;
+          }, 1500);
+        }
+
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-copy]");
+          if (button) {
+            navigator.clipboard
+              .writeText(button.dataset.copy.trim())
+              .then(() => onCopied(button));
+          }
+        });
+      })();
+
+    </script>
+  </head>
+
+  <body>
+    
+  <header>
+    <h1>view sprite preview</h1>
+    <p>This preview shows the generated sprite. Copy an icon id from a tile to use it in your markup.</p>
+  </header>
+
+    
+
+  <section>
+    <ul class="grid">
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--address-book-new-dims" src="sprite.svg#actions--address-book-new" width="48" height="48" alt="actions--address-book-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--address-book-new">actions--address-book-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--address-book-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--appointment-new-dims" src="sprite.svg#actions--appointment-new" width="48" height="48" alt="actions--appointment-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--appointment-new">actions--appointment-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--appointment-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--bookmark-new-dims" src="sprite.svg#actions--bookmark-new" width="48" height="48" alt="actions--bookmark-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--bookmark-new">actions--bookmark-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--bookmark-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--contact-new-dims" src="sprite.svg#actions--contact-new" width="48" height="48" alt="actions--contact-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--contact-new">actions--contact-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--contact-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-new-dims" src="sprite.svg#actions--document-new" width="48" height="48" alt="actions--document-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-new">actions--document-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-open-dims" src="sprite.svg#actions--document-open" width="48" height="48" alt="actions--document-open">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-open">actions--document-open</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-open" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-print-dims" src="sprite.svg#actions--document-print" width="48" height="48" alt="actions--document-print">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-print">actions--document-print</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-print" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-print-preview-dims" src="sprite.svg#actions--document-print-preview" width="48" height="48" alt="actions--document-print-preview">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-print-preview">actions--document-print-preview</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-print-preview" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-properties-dims" src="sprite.svg#actions--document-properties" width="48" height="48" alt="actions--document-properties">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-properties">actions--document-properties</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-properties" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-save-dims" src="sprite.svg#actions--document-save" width="48" height="48" alt="actions--document-save">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-save">actions--document-save</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-save" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--document-save-as-dims" src="sprite.svg#actions--document-save-as" width="48" height="48" alt="actions--document-save-as">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--document-save-as">actions--document-save-as</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--document-save-as" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-clear-dims" src="sprite.svg#actions--edit-clear" width="48" height="48" alt="actions--edit-clear">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-clear">actions--edit-clear</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-clear" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-copy-dims" src="sprite.svg#actions--edit-copy" width="48" height="48" alt="actions--edit-copy">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-copy">actions--edit-copy</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-copy" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-cut-dims" src="sprite.svg#actions--edit-cut" width="48" height="48" alt="actions--edit-cut">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-cut">actions--edit-cut</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-cut" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-delete-dims" src="sprite.svg#actions--edit-delete" width="48" height="48" alt="actions--edit-delete">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-delete">actions--edit-delete</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-delete" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-find-dims" src="sprite.svg#actions--edit-find" width="48" height="48" alt="actions--edit-find">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-find">actions--edit-find</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-find" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-find-replace-dims" src="sprite.svg#actions--edit-find-replace" width="48" height="48" alt="actions--edit-find-replace">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-find-replace">actions--edit-find-replace</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-find-replace" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-paste-dims" src="sprite.svg#actions--edit-paste" width="48" height="48" alt="actions--edit-paste">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-paste">actions--edit-paste</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-paste" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-redo-dims" src="sprite.svg#actions--edit-redo" width="48" height="48" alt="actions--edit-redo">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-redo">actions--edit-redo</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-redo" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-select-all-dims" src="sprite.svg#actions--edit-select-all" width="48" height="48" alt="actions--edit-select-all">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-select-all">actions--edit-select-all</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-select-all" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--edit-undo-dims" src="sprite.svg#actions--edit-undo" width="48" height="48" alt="actions--edit-undo">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--edit-undo">actions--edit-undo</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--edit-undo" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--folder-new-dims" src="sprite.svg#actions--folder-new" width="48" height="48" alt="actions--folder-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--folder-new">actions--folder-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--folder-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-indent-less-dims" src="sprite.svg#actions--format-indent-less" width="48" height="48" alt="actions--format-indent-less">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-indent-less">actions--format-indent-less</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-indent-less" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-indent-more-dims" src="sprite.svg#actions--format-indent-more" width="48" height="48" alt="actions--format-indent-more">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-indent-more">actions--format-indent-more</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-indent-more" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-justify-center-dims" src="sprite.svg#actions--format-justify-center" width="48" height="48" alt="actions--format-justify-center">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-justify-center">actions--format-justify-center</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-justify-center" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-justify-fill-dims" src="sprite.svg#actions--format-justify-fill" width="48" height="48" alt="actions--format-justify-fill">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-justify-fill">actions--format-justify-fill</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-justify-fill" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-justify-left-dims" src="sprite.svg#actions--format-justify-left" width="48" height="48" alt="actions--format-justify-left">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-justify-left">actions--format-justify-left</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-justify-left" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-justify-right-dims" src="sprite.svg#actions--format-justify-right" width="48" height="48" alt="actions--format-justify-right">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-justify-right">actions--format-justify-right</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-justify-right" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-text-bold-dims" src="sprite.svg#actions--format-text-bold" width="48" height="48" alt="actions--format-text-bold">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-text-bold">actions--format-text-bold</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-text-bold" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-text-italic-dims" src="sprite.svg#actions--format-text-italic" width="48" height="48" alt="actions--format-text-italic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-text-italic">actions--format-text-italic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-text-italic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-text-strikethrough-dims" src="sprite.svg#actions--format-text-strikethrough" width="48" height="48" alt="actions--format-text-strikethrough">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-text-strikethrough">actions--format-text-strikethrough</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-text-strikethrough" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--format-text-underline-dims" src="sprite.svg#actions--format-text-underline" width="48" height="48" alt="actions--format-text-underline">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--format-text-underline">actions--format-text-underline</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--format-text-underline" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-bottom-dims" src="sprite.svg#actions--go-bottom" width="48" height="48" alt="actions--go-bottom">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-bottom">actions--go-bottom</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-bottom" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-down-dims" src="sprite.svg#actions--go-down" width="48" height="48" alt="actions--go-down">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-down">actions--go-down</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-down" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-first-dims" src="sprite.svg#actions--go-first" width="48" height="48" alt="actions--go-first">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-first">actions--go-first</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-first" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-home-dims" src="sprite.svg#actions--go-home" width="48" height="48" alt="actions--go-home">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-home">actions--go-home</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-home" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-jump-dims" src="sprite.svg#actions--go-jump" width="48" height="48" alt="actions--go-jump">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-jump">actions--go-jump</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-jump" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-last-dims" src="sprite.svg#actions--go-last" width="48" height="48" alt="actions--go-last">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-last">actions--go-last</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-last" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-next-dims" src="sprite.svg#actions--go-next" width="48" height="48" alt="actions--go-next">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-next">actions--go-next</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-next" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-previous-dims" src="sprite.svg#actions--go-previous" width="48" height="48" alt="actions--go-previous">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-previous">actions--go-previous</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-previous" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-top-dims" src="sprite.svg#actions--go-top" width="48" height="48" alt="actions--go-top">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-top">actions--go-top</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-top" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--go-up-dims" src="sprite.svg#actions--go-up" width="48" height="48" alt="actions--go-up">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--go-up">actions--go-up</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--go-up" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--list-add-dims" src="sprite.svg#actions--list-add" width="48" height="48" alt="actions--list-add">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--list-add">actions--list-add</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--list-add" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--list-remove-dims" src="sprite.svg#actions--list-remove" width="48" height="48" alt="actions--list-remove">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--list-remove">actions--list-remove</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--list-remove" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--mail-forward-dims" src="sprite.svg#actions--mail-forward" width="48" height="48" alt="actions--mail-forward">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--mail-forward">actions--mail-forward</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--mail-forward" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--mail-mark-junk-dims" src="sprite.svg#actions--mail-mark-junk" width="48" height="48" alt="actions--mail-mark-junk">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--mail-mark-junk">actions--mail-mark-junk</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--mail-mark-junk" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--mail-message-new-dims" src="sprite.svg#actions--mail-message-new" width="48" height="48" alt="actions--mail-message-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--mail-message-new">actions--mail-message-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--mail-message-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--mail-reply-all-dims" src="sprite.svg#actions--mail-reply-all" width="48" height="48" alt="actions--mail-reply-all">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--mail-reply-all">actions--mail-reply-all</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--mail-reply-all" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--mail-reply-sender-dims" src="sprite.svg#actions--mail-reply-sender" width="48" height="48" alt="actions--mail-reply-sender">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--mail-reply-sender">actions--mail-reply-sender</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--mail-reply-sender" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--mail-send-receive-dims" src="sprite.svg#actions--mail-send-receive" width="48" height="48" alt="actions--mail-send-receive">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--mail-send-receive">actions--mail-send-receive</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--mail-send-receive" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-eject-dims" src="sprite.svg#actions--media-eject" width="48" height="48" alt="actions--media-eject">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-eject">actions--media-eject</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-eject" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-playback-pause-dims" src="sprite.svg#actions--media-playback-pause" width="48" height="48" alt="actions--media-playback-pause">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-playback-pause">actions--media-playback-pause</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-playback-pause" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-playback-start-dims" src="sprite.svg#actions--media-playback-start" width="48" height="48" alt="actions--media-playback-start">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-playback-start">actions--media-playback-start</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-playback-start" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-playback-stop-dims" src="sprite.svg#actions--media-playback-stop" width="48" height="48" alt="actions--media-playback-stop">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-playback-stop">actions--media-playback-stop</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-playback-stop" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-record-dims" src="sprite.svg#actions--media-record" width="48" height="48" alt="actions--media-record">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-record">actions--media-record</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-record" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-seek-backward-dims" src="sprite.svg#actions--media-seek-backward" width="48" height="48" alt="actions--media-seek-backward">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-seek-backward">actions--media-seek-backward</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-seek-backward" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-seek-forward-dims" src="sprite.svg#actions--media-seek-forward" width="48" height="48" alt="actions--media-seek-forward">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-seek-forward">actions--media-seek-forward</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-seek-forward" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-skip-backward-dims" src="sprite.svg#actions--media-skip-backward" width="48" height="48" alt="actions--media-skip-backward">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-skip-backward">actions--media-skip-backward</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-skip-backward" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--media-skip-forward-dims" src="sprite.svg#actions--media-skip-forward" width="48" height="48" alt="actions--media-skip-forward">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--media-skip-forward">actions--media-skip-forward</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--media-skip-forward" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--process-stop-dims" src="sprite.svg#actions--process-stop" width="48" height="48" alt="actions--process-stop">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--process-stop">actions--process-stop</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--process-stop" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--system-lock-screen-dims" src="sprite.svg#actions--system-lock-screen" width="48" height="48" alt="actions--system-lock-screen">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--system-lock-screen">actions--system-lock-screen</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--system-lock-screen" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--system-log-out-dims" src="sprite.svg#actions--system-log-out" width="48" height="48" alt="actions--system-log-out">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--system-log-out">actions--system-log-out</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--system-log-out" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--system-search-dims" src="sprite.svg#actions--system-search" width="48" height="48" alt="actions--system-search">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--system-search">actions--system-search</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--system-search" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--system-shutdown-dims" src="sprite.svg#actions--system-shutdown" width="48" height="48" alt="actions--system-shutdown">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--system-shutdown">actions--system-shutdown</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--system-shutdown" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--tab-new-dims" src="sprite.svg#actions--tab-new" width="48" height="48" alt="actions--tab-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--tab-new">actions--tab-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--tab-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--view-fullscreen-dims" src="sprite.svg#actions--view-fullscreen" width="48" height="48" alt="actions--view-fullscreen">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--view-fullscreen">actions--view-fullscreen</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--view-fullscreen" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--view-refresh-dims" src="sprite.svg#actions--view-refresh" width="48" height="48" alt="actions--view-refresh">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--view-refresh">actions--view-refresh</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--view-refresh" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-actions--window-new-dims" src="sprite.svg#actions--window-new" width="48" height="48" alt="actions--window-new">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="actions--window-new">actions--window-new</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="actions--window-new" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--accessories-calculator-dims" src="sprite.svg#apps--accessories-calculator" width="48" height="48" alt="apps--accessories-calculator">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--accessories-calculator">apps--accessories-calculator</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--accessories-calculator" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--accessories-character-map-dims" src="sprite.svg#apps--accessories-character-map" width="48" height="48" alt="apps--accessories-character-map">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--accessories-character-map">apps--accessories-character-map</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--accessories-character-map" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--accessories-text-editor-dims" src="sprite.svg#apps--accessories-text-editor" width="48" height="48" alt="apps--accessories-text-editor">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--accessories-text-editor">apps--accessories-text-editor</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--accessories-text-editor" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--help-browser-dims" src="sprite.svg#apps--help-browser" width="48" height="48" alt="apps--help-browser">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--help-browser">apps--help-browser</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--help-browser" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--internet-group-chat-dims" src="sprite.svg#apps--internet-group-chat" width="48" height="48" alt="apps--internet-group-chat">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--internet-group-chat">apps--internet-group-chat</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--internet-group-chat" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--internet-mail-dims" src="sprite.svg#apps--internet-mail" width="48" height="48" alt="apps--internet-mail">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--internet-mail">apps--internet-mail</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--internet-mail" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--internet-news-reader-dims" src="sprite.svg#apps--internet-news-reader" width="48" height="48" alt="apps--internet-news-reader">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--internet-news-reader">apps--internet-news-reader</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--internet-news-reader" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--internet-web-browser-dims" src="sprite.svg#apps--internet-web-browser" width="48" height="48" alt="apps--internet-web-browser">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--internet-web-browser">apps--internet-web-browser</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--internet-web-browser" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--office-calendar-dims" src="sprite.svg#apps--office-calendar" width="48" height="48" alt="apps--office-calendar">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--office-calendar">apps--office-calendar</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--office-calendar" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-accessibility-dims" src="sprite.svg#apps--preferences-desktop-accessibility" width="48" height="48" alt="apps--preferences-desktop-accessibility">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-accessibility">apps--preferences-desktop-accessibility</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-accessibility" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-assistive-technology-dims" src="sprite.svg#apps--preferences-desktop-assistive-technology" width="48" height="48" alt="apps--preferences-desktop-assistive-technology">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-assistive-technology">apps--preferences-desktop-assistive-technology</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-assistive-technology" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-font-dims" src="sprite.svg#apps--preferences-desktop-font" width="48" height="48" alt="apps--preferences-desktop-font">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-font">apps--preferences-desktop-font</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-font" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-keyboard-shortcuts-dims" src="sprite.svg#apps--preferences-desktop-keyboard-shortcuts" width="48" height="48" alt="apps--preferences-desktop-keyboard-shortcuts">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-keyboard-shortcuts">apps--preferences-desktop-keyboard-shortcuts</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-keyboard-shortcuts" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-locale-dims" src="sprite.svg#apps--preferences-desktop-locale" width="48" height="48" alt="apps--preferences-desktop-locale">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-locale">apps--preferences-desktop-locale</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-locale" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-multimedia-dims" src="sprite.svg#apps--preferences-desktop-multimedia" width="48" height="48" alt="apps--preferences-desktop-multimedia">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-multimedia">apps--preferences-desktop-multimedia</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-multimedia" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-remote-desktop-dims" src="sprite.svg#apps--preferences-desktop-remote-desktop" width="48" height="48" alt="apps--preferences-desktop-remote-desktop">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-remote-desktop">apps--preferences-desktop-remote-desktop</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-remote-desktop" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-screensaver-dims" src="sprite.svg#apps--preferences-desktop-screensaver" width="48" height="48" alt="apps--preferences-desktop-screensaver">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-screensaver">apps--preferences-desktop-screensaver</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-screensaver" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-theme-dims" src="sprite.svg#apps--preferences-desktop-theme" width="48" height="48" alt="apps--preferences-desktop-theme">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-theme">apps--preferences-desktop-theme</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-theme" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-desktop-wallpaper-dims" src="sprite.svg#apps--preferences-desktop-wallpaper" width="48" height="48" alt="apps--preferences-desktop-wallpaper">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-desktop-wallpaper">apps--preferences-desktop-wallpaper</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-desktop-wallpaper" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-system-network-proxy-dims" src="sprite.svg#apps--preferences-system-network-proxy" width="48" height="48" alt="apps--preferences-system-network-proxy">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-system-network-proxy">apps--preferences-system-network-proxy</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-system-network-proxy" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-system-session-dims" src="sprite.svg#apps--preferences-system-session" width="48" height="48" alt="apps--preferences-system-session">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-system-session">apps--preferences-system-session</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-system-session" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--preferences-system-windows-dims" src="sprite.svg#apps--preferences-system-windows" width="48" height="48" alt="apps--preferences-system-windows">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--preferences-system-windows">apps--preferences-system-windows</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--preferences-system-windows" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--system-file-manager-dims" src="sprite.svg#apps--system-file-manager" width="48" height="48" alt="apps--system-file-manager">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--system-file-manager">apps--system-file-manager</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--system-file-manager" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--system-installer-dims" src="sprite.svg#apps--system-installer" width="48" height="48" alt="apps--system-installer">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--system-installer">apps--system-installer</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--system-installer" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--system-software-update-dims" src="sprite.svg#apps--system-software-update" width="48" height="48" alt="apps--system-software-update">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--system-software-update">apps--system-software-update</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--system-software-update" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--system-users-dims" src="sprite.svg#apps--system-users" width="48" height="48" alt="apps--system-users">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--system-users">apps--system-users</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--system-users" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--utilities-system-monitor-dims" src="sprite.svg#apps--utilities-system-monitor" width="48" height="48" alt="apps--utilities-system-monitor">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--utilities-system-monitor">apps--utilities-system-monitor</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--utilities-system-monitor" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-apps--utilities-terminal-dims" src="sprite.svg#apps--utilities-terminal" width="48" height="48" alt="apps--utilities-terminal">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="apps--utilities-terminal">apps--utilities-terminal</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="apps--utilities-terminal" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-accessories-dims" src="sprite.svg#categories--applications-accessories" width="48" height="48" alt="categories--applications-accessories">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-accessories">categories--applications-accessories</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-accessories" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-development-dims" src="sprite.svg#categories--applications-development" width="48" height="48" alt="categories--applications-development">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-development">categories--applications-development</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-development" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-games-dims" src="sprite.svg#categories--applications-games" width="48" height="48" alt="categories--applications-games">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-games">categories--applications-games</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-games" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-graphics-dims" src="sprite.svg#categories--applications-graphics" width="48" height="48" alt="categories--applications-graphics">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-graphics">categories--applications-graphics</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-graphics" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-internet-dims" src="sprite.svg#categories--applications-internet" width="48" height="48" alt="categories--applications-internet">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-internet">categories--applications-internet</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-internet" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-multimedia-dims" src="sprite.svg#categories--applications-multimedia" width="48" height="48" alt="categories--applications-multimedia">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-multimedia">categories--applications-multimedia</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-multimedia" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-office-dims" src="sprite.svg#categories--applications-office" width="48" height="48" alt="categories--applications-office">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-office">categories--applications-office</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-office" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-other-dims" src="sprite.svg#categories--applications-other" width="48" height="48" alt="categories--applications-other">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-other">categories--applications-other</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-other" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--applications-system-dims" src="sprite.svg#categories--applications-system" width="48" height="48" alt="categories--applications-system">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--applications-system">categories--applications-system</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--applications-system" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--preferences-desktop-dims" src="sprite.svg#categories--preferences-desktop" width="48" height="48" alt="categories--preferences-desktop">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--preferences-desktop">categories--preferences-desktop</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--preferences-desktop" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--preferences-desktop-peripherals-dims" src="sprite.svg#categories--preferences-desktop-peripherals" width="48" height="48" alt="categories--preferences-desktop-peripherals">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--preferences-desktop-peripherals">categories--preferences-desktop-peripherals</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--preferences-desktop-peripherals" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-categories--preferences-system-dims" src="sprite.svg#categories--preferences-system" width="48" height="48" alt="categories--preferences-system">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="categories--preferences-system">categories--preferences-system</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="categories--preferences-system" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--audio-card-dims" src="sprite.svg#devices--audio-card" width="48" height="48" alt="devices--audio-card">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--audio-card">devices--audio-card</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--audio-card" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--audio-input-microphone-dims" src="sprite.svg#devices--audio-input-microphone" width="48" height="48" alt="devices--audio-input-microphone">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--audio-input-microphone">devices--audio-input-microphone</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--audio-input-microphone" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--battery-dims" src="sprite.svg#devices--battery" width="48" height="48" alt="devices--battery">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--battery">devices--battery</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--battery" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--camera-photo-dims" src="sprite.svg#devices--camera-photo" width="48" height="48" alt="devices--camera-photo">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--camera-photo">devices--camera-photo</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--camera-photo" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--camera-video-dims" src="sprite.svg#devices--camera-video" width="48" height="48" alt="devices--camera-video">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--camera-video">devices--camera-video</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--camera-video" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--computer-dims" src="sprite.svg#devices--computer" width="48" height="48" alt="devices--computer">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--computer">devices--computer</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--computer" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--drive-harddisk-dims" src="sprite.svg#devices--drive-harddisk" width="48" height="48" alt="devices--drive-harddisk">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--drive-harddisk">devices--drive-harddisk</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--drive-harddisk" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--drive-optical-dims" src="sprite.svg#devices--drive-optical" width="48" height="48" alt="devices--drive-optical">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--drive-optical">devices--drive-optical</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--drive-optical" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--drive-removable-media-dims" src="sprite.svg#devices--drive-removable-media" width="48" height="48" alt="devices--drive-removable-media">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--drive-removable-media">devices--drive-removable-media</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--drive-removable-media" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--input-gaming-dims" src="sprite.svg#devices--input-gaming" width="48" height="48" alt="devices--input-gaming">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--input-gaming">devices--input-gaming</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--input-gaming" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--input-keyboard-dims" src="sprite.svg#devices--input-keyboard" width="48" height="48" alt="devices--input-keyboard">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--input-keyboard">devices--input-keyboard</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--input-keyboard" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--input-mouse-dims" src="sprite.svg#devices--input-mouse" width="48" height="48" alt="devices--input-mouse">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--input-mouse">devices--input-mouse</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--input-mouse" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--media-flash-dims" src="sprite.svg#devices--media-flash" width="48" height="48" alt="devices--media-flash">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--media-flash">devices--media-flash</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--media-flash" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--media-floppy-dims" src="sprite.svg#devices--media-floppy" width="48" height="48" alt="devices--media-floppy">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--media-floppy">devices--media-floppy</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--media-floppy" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--media-optical-dims" src="sprite.svg#devices--media-optical" width="48" height="48" alt="devices--media-optical">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--media-optical">devices--media-optical</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--media-optical" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--multimedia-player-dims" src="sprite.svg#devices--multimedia-player" width="48" height="48" alt="devices--multimedia-player">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--multimedia-player">devices--multimedia-player</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--multimedia-player" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--network-wired-dims" src="sprite.svg#devices--network-wired" width="48" height="48" alt="devices--network-wired">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--network-wired">devices--network-wired</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--network-wired" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--network-wireless-dims" src="sprite.svg#devices--network-wireless" width="48" height="48" alt="devices--network-wireless">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--network-wireless">devices--network-wireless</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--network-wireless" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--printer-dims" src="sprite.svg#devices--printer" width="48" height="48" alt="devices--printer">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--printer">devices--printer</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--printer" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-devices--video-display-dims" src="sprite.svg#devices--video-display" width="48" height="48" alt="devices--video-display">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="devices--video-display">devices--video-display</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="devices--video-display" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-favorite-dims" src="sprite.svg#emblems--emblem-favorite" width="48" height="48" alt="emblems--emblem-favorite">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-favorite">emblems--emblem-favorite</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-favorite" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-important-dims" src="sprite.svg#emblems--emblem-important" width="48" height="48" alt="emblems--emblem-important">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-important">emblems--emblem-important</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-important" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-photos-dims" src="sprite.svg#emblems--emblem-photos" width="48" height="48" alt="emblems--emblem-photos">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-photos">emblems--emblem-photos</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-photos" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-readonly-dims" src="sprite.svg#emblems--emblem-readonly" width="48" height="48" alt="emblems--emblem-readonly">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-readonly">emblems--emblem-readonly</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-readonly" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-symbolic-link-dims" src="sprite.svg#emblems--emblem-symbolic-link" width="48" height="48" alt="emblems--emblem-symbolic-link">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-symbolic-link">emblems--emblem-symbolic-link</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-symbolic-link" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-system-dims" src="sprite.svg#emblems--emblem-system" width="48" height="48" alt="emblems--emblem-system">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-system">emblems--emblem-system</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-system" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emblems--emblem-unreadable-dims" src="sprite.svg#emblems--emblem-unreadable" width="48" height="48" alt="emblems--emblem-unreadable">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emblems--emblem-unreadable">emblems--emblem-unreadable</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emblems--emblem-unreadable" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-angel-dims" src="sprite.svg#emotes--face-angel" width="48" height="48" alt="emotes--face-angel">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-angel">emotes--face-angel</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-angel" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-crying-dims" src="sprite.svg#emotes--face-crying" width="48" height="48" alt="emotes--face-crying">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-crying">emotes--face-crying</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-crying" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-devilish-dims" src="sprite.svg#emotes--face-devilish" width="48" height="48" alt="emotes--face-devilish">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-devilish">emotes--face-devilish</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-devilish" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-glasses-dims" src="sprite.svg#emotes--face-glasses" width="48" height="48" alt="emotes--face-glasses">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-glasses">emotes--face-glasses</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-glasses" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-grin-dims" src="sprite.svg#emotes--face-grin" width="48" height="48" alt="emotes--face-grin">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-grin">emotes--face-grin</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-grin" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-kiss-dims" src="sprite.svg#emotes--face-kiss" width="48" height="48" alt="emotes--face-kiss">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-kiss">emotes--face-kiss</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-kiss" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-monkey-dims" src="sprite.svg#emotes--face-monkey" width="48" height="48" alt="emotes--face-monkey">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-monkey">emotes--face-monkey</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-monkey" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-plain-dims" src="sprite.svg#emotes--face-plain" width="48" height="48" alt="emotes--face-plain">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-plain">emotes--face-plain</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-plain" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-sad-dims" src="sprite.svg#emotes--face-sad" width="48" height="48" alt="emotes--face-sad">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-sad">emotes--face-sad</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-sad" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-smile-dims" src="sprite.svg#emotes--face-smile" width="48" height="48" alt="emotes--face-smile">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-smile">emotes--face-smile</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-smile" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-smile-big-dims" src="sprite.svg#emotes--face-smile-big" width="48" height="48" alt="emotes--face-smile-big">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-smile-big">emotes--face-smile-big</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-smile-big" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-surprise-dims" src="sprite.svg#emotes--face-surprise" width="48" height="48" alt="emotes--face-surprise">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-surprise">emotes--face-surprise</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-surprise" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-emotes--face-wink-dims" src="sprite.svg#emotes--face-wink" width="48" height="48" alt="emotes--face-wink">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="emotes--face-wink">emotes--face-wink</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="emotes--face-wink" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--application-certificate-dims" src="sprite.svg#mimetypes--application-certificate" width="48" height="48" alt="mimetypes--application-certificate">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--application-certificate">mimetypes--application-certificate</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--application-certificate" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--application-x-executable-dims" src="sprite.svg#mimetypes--application-x-executable" width="48" height="48" alt="mimetypes--application-x-executable">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--application-x-executable">mimetypes--application-x-executable</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--application-x-executable" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--audio-x-generic-dims" src="sprite.svg#mimetypes--audio-x-generic" width="48" height="48" alt="mimetypes--audio-x-generic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--audio-x-generic">mimetypes--audio-x-generic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--audio-x-generic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--font-x-generic-dims" src="sprite.svg#mimetypes--font-x-generic" width="48" height="48" alt="mimetypes--font-x-generic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--font-x-generic">mimetypes--font-x-generic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--font-x-generic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--image-x-generic-dims" src="sprite.svg#mimetypes--image-x-generic" width="48" height="48" alt="mimetypes--image-x-generic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--image-x-generic">mimetypes--image-x-generic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--image-x-generic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--package-x-generic-dims" src="sprite.svg#mimetypes--package-x-generic" width="48" height="48" alt="mimetypes--package-x-generic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--package-x-generic">mimetypes--package-x-generic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--package-x-generic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--text-html-dims" src="sprite.svg#mimetypes--text-html" width="48" height="48" alt="mimetypes--text-html">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--text-html">mimetypes--text-html</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--text-html" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--text-x-generic-dims" src="sprite.svg#mimetypes--text-x-generic" width="48" height="48" alt="mimetypes--text-x-generic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--text-x-generic">mimetypes--text-x-generic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--text-x-generic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--text-x-generic-template-dims" src="sprite.svg#mimetypes--text-x-generic-template" width="48" height="48" alt="mimetypes--text-x-generic-template">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--text-x-generic-template">mimetypes--text-x-generic-template</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--text-x-generic-template" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--text-x-script-dims" src="sprite.svg#mimetypes--text-x-script" width="48" height="48" alt="mimetypes--text-x-script">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--text-x-script">mimetypes--text-x-script</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--text-x-script" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--video-x-generic-dims" src="sprite.svg#mimetypes--video-x-generic" width="48" height="48" alt="mimetypes--video-x-generic">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--video-x-generic">mimetypes--video-x-generic</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--video-x-generic" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-address-book-dims" src="sprite.svg#mimetypes--x-office-address-book" width="48" height="48" alt="mimetypes--x-office-address-book">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-address-book">mimetypes--x-office-address-book</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-address-book" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-calendar-dims" src="sprite.svg#mimetypes--x-office-calendar" width="48" height="48" alt="mimetypes--x-office-calendar">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-calendar">mimetypes--x-office-calendar</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-calendar" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-document-dims" src="sprite.svg#mimetypes--x-office-document" width="48" height="48" alt="mimetypes--x-office-document">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-document">mimetypes--x-office-document</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-document" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-document-template-dims" src="sprite.svg#mimetypes--x-office-document-template" width="48" height="48" alt="mimetypes--x-office-document-template">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-document-template">mimetypes--x-office-document-template</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-document-template" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-drawing-dims" src="sprite.svg#mimetypes--x-office-drawing" width="48" height="48" alt="mimetypes--x-office-drawing">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-drawing">mimetypes--x-office-drawing</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-drawing" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-drawing-template-dims" src="sprite.svg#mimetypes--x-office-drawing-template" width="48" height="48" alt="mimetypes--x-office-drawing-template">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-drawing-template">mimetypes--x-office-drawing-template</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-drawing-template" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-presentation-dims" src="sprite.svg#mimetypes--x-office-presentation" width="48" height="48" alt="mimetypes--x-office-presentation">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-presentation">mimetypes--x-office-presentation</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-presentation" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-presentation-template-dims" src="sprite.svg#mimetypes--x-office-presentation-template" width="48" height="48" alt="mimetypes--x-office-presentation-template">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-presentation-template">mimetypes--x-office-presentation-template</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-presentation-template" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-spreadsheet-dims" src="sprite.svg#mimetypes--x-office-spreadsheet" width="48" height="48" alt="mimetypes--x-office-spreadsheet">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-spreadsheet">mimetypes--x-office-spreadsheet</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-spreadsheet" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-mimetypes--x-office-spreadsheet-template-dims" src="sprite.svg#mimetypes--x-office-spreadsheet-template" width="48" height="48" alt="mimetypes--x-office-spreadsheet-template">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="mimetypes--x-office-spreadsheet-template">mimetypes--x-office-spreadsheet-template</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="mimetypes--x-office-spreadsheet-template" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--folder-dims" src="sprite.svg#places--folder" width="48" height="48" alt="places--folder">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--folder">places--folder</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--folder" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--folder-remote-dims" src="sprite.svg#places--folder-remote" width="48" height="48" alt="places--folder-remote">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--folder-remote">places--folder-remote</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--folder-remote" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--folder-saved-search-dims" src="sprite.svg#places--folder-saved-search" width="48" height="48" alt="places--folder-saved-search">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--folder-saved-search">places--folder-saved-search</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--folder-saved-search" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--network-server-dims" src="sprite.svg#places--network-server" width="48" height="48" alt="places--network-server">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--network-server">places--network-server</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--network-server" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--network-workgroup-dims" src="sprite.svg#places--network-workgroup" width="48" height="48" alt="places--network-workgroup">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--network-workgroup">places--network-workgroup</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--network-workgroup" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--start-here-dims" src="sprite.svg#places--start-here" width="48" height="48" alt="places--start-here">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--start-here">places--start-here</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--start-here" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--user-desktop-dims" src="sprite.svg#places--user-desktop" width="48" height="48" alt="places--user-desktop">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--user-desktop">places--user-desktop</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--user-desktop" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--user-home-dims" src="sprite.svg#places--user-home" width="48" height="48" alt="places--user-home">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--user-home">places--user-home</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--user-home" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-places--user-trash-dims" src="sprite.svg#places--user-trash" width="48" height="48" alt="places--user-trash">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="places--user-trash">places--user-trash</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="places--user-trash" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--audio-volume-high-dims" src="sprite.svg#status--audio-volume-high" width="48" height="48" alt="status--audio-volume-high">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--audio-volume-high">status--audio-volume-high</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--audio-volume-high" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--audio-volume-low-dims" src="sprite.svg#status--audio-volume-low" width="48" height="48" alt="status--audio-volume-low">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--audio-volume-low">status--audio-volume-low</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--audio-volume-low" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--audio-volume-medium-dims" src="sprite.svg#status--audio-volume-medium" width="48" height="48" alt="status--audio-volume-medium">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--audio-volume-medium">status--audio-volume-medium</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--audio-volume-medium" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--audio-volume-muted-dims" src="sprite.svg#status--audio-volume-muted" width="48" height="48" alt="status--audio-volume-muted">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--audio-volume-muted">status--audio-volume-muted</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--audio-volume-muted" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--battery-caution-dims" src="sprite.svg#status--battery-caution" width="48" height="48" alt="status--battery-caution">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--battery-caution">status--battery-caution</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--battery-caution" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--dialog-error-dims" src="sprite.svg#status--dialog-error" width="48" height="48" alt="status--dialog-error">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--dialog-error">status--dialog-error</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--dialog-error" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--dialog-information-dims" src="sprite.svg#status--dialog-information" width="48" height="48" alt="status--dialog-information">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--dialog-information">status--dialog-information</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--dialog-information" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--dialog-warning-dims" src="sprite.svg#status--dialog-warning" width="48" height="48" alt="status--dialog-warning">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--dialog-warning">status--dialog-warning</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--dialog-warning" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--folder-drag-accept-dims" src="sprite.svg#status--folder-drag-accept" width="48" height="48" alt="status--folder-drag-accept">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--folder-drag-accept">status--folder-drag-accept</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--folder-drag-accept" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--folder-open-dims" src="sprite.svg#status--folder-open" width="48" height="48" alt="status--folder-open">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--folder-open">status--folder-open</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--folder-open" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--folder-visiting-dims" src="sprite.svg#status--folder-visiting" width="48" height="48" alt="status--folder-visiting">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--folder-visiting">status--folder-visiting</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--folder-visiting" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--image-loading-dims" src="sprite.svg#status--image-loading" width="48" height="48" alt="status--image-loading">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--image-loading">status--image-loading</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--image-loading" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--image-missing-dims" src="sprite.svg#status--image-missing" width="48" height="48" alt="status--image-missing">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--image-missing">status--image-missing</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--image-missing" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--mail-attachment-dims" src="sprite.svg#status--mail-attachment" width="48" height="48" alt="status--mail-attachment">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--mail-attachment">status--mail-attachment</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--mail-attachment" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-error-dims" src="sprite.svg#status--network-error" width="48" height="48" alt="status--network-error">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-error">status--network-error</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-error" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-idle-dims" src="sprite.svg#status--network-idle" width="48" height="48" alt="status--network-idle">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-idle">status--network-idle</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-idle" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-offline-dims" src="sprite.svg#status--network-offline" width="48" height="48" alt="status--network-offline">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-offline">status--network-offline</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-offline" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-receive-dims" src="sprite.svg#status--network-receive" width="48" height="48" alt="status--network-receive">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-receive">status--network-receive</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-receive" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-transmit-dims" src="sprite.svg#status--network-transmit" width="48" height="48" alt="status--network-transmit">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-transmit">status--network-transmit</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-transmit" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-transmit-receive-dims" src="sprite.svg#status--network-transmit-receive" width="48" height="48" alt="status--network-transmit-receive">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-transmit-receive">status--network-transmit-receive</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-transmit-receive" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--network-wireless-encrypted-dims" src="sprite.svg#status--network-wireless-encrypted" width="48" height="48" alt="status--network-wireless-encrypted">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--network-wireless-encrypted">status--network-wireless-encrypted</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--network-wireless-encrypted" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--printer-error-dims" src="sprite.svg#status--printer-error" width="48" height="48" alt="status--printer-error">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--printer-error">status--printer-error</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--printer-error" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--software-update-available-dims" src="sprite.svg#status--software-update-available" width="48" height="48" alt="status--software-update-available">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--software-update-available">status--software-update-available</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--software-update-available" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--software-update-urgent-dims" src="sprite.svg#status--software-update-urgent" width="48" height="48" alt="status--software-update-urgent">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--software-update-urgent">status--software-update-urgent</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--software-update-urgent" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--user-trash-full-dims" src="sprite.svg#status--user-trash-full" width="48" height="48" alt="status--user-trash-full">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--user-trash-full">status--user-trash-full</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--user-trash-full" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-clear-dims" src="sprite.svg#status--weather-clear" width="48" height="48" alt="status--weather-clear">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-clear">status--weather-clear</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-clear" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-clear-night-dims" src="sprite.svg#status--weather-clear-night" width="48" height="48" alt="status--weather-clear-night">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-clear-night">status--weather-clear-night</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-clear-night" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-few-clouds-dims" src="sprite.svg#status--weather-few-clouds" width="48" height="48" alt="status--weather-few-clouds">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-few-clouds">status--weather-few-clouds</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-few-clouds" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-few-clouds-night-dims" src="sprite.svg#status--weather-few-clouds-night" width="48" height="48" alt="status--weather-few-clouds-night">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-few-clouds-night">status--weather-few-clouds-night</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-few-clouds-night" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-overcast-dims" src="sprite.svg#status--weather-overcast" width="48" height="48" alt="status--weather-overcast">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-overcast">status--weather-overcast</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-overcast" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-severe-alert-dims" src="sprite.svg#status--weather-severe-alert" width="48" height="48" alt="status--weather-severe-alert">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-severe-alert">status--weather-severe-alert</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-severe-alert" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-showers-dims" src="sprite.svg#status--weather-showers" width="48" height="48" alt="status--weather-showers">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-showers">status--weather-showers</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-showers" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-showers-scattered-dims" src="sprite.svg#status--weather-showers-scattered" width="48" height="48" alt="status--weather-showers-scattered">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-showers-scattered">status--weather-showers-scattered</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-showers-scattered" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-snow-dims" src="sprite.svg#status--weather-snow" width="48" height="48" alt="status--weather-snow">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-snow">status--weather-snow</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-snow" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <img class="svg-status--weather-storm-dims" src="sprite.svg#status--weather-storm" width="48" height="48" alt="status--weather-storm">
+    </div>
+    
+  <figcaption>
+    <span class="name" title="status--weather-storm">status--weather-storm</span>
+    <span class="meta">
+      <span class="dims">48×48</span>
+      <button type="button" class="copy" data-copy="status--weather-storm" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+    </ul>
+  </section>
+    
+  <footer>
+    <p>Generated at Thu, 03 Dec 2026 10:25:58 GMT by <a href="https://github.com/svgforge/svgforge-ng" target="_blank" rel="noopener noreferrer">svgforge-ng</a>.</p>
+  </footer>
+
+  </body>
+</html>
+

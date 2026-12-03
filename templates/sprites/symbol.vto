@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">{{ for s of shapes }}
+  <symbol id="{{ s.id }}" viewBox="{{ s.viewBox }}">{{ s.inner |> safe }}</symbol>{{ /for }}
+</svg>

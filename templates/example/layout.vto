@@ -1,0 +1,25 @@
+{{- import { header } from "./header.vto" -}}
+{{- import { footer } from "./footer.vto" -}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    {{- if head }}
+      {{ head |> trim |> safe }}
+    {{- /if }}
+    <style>
+      {{ include "./preview.css" |> safe }}
+    </style>
+    <script type="module">
+      {{ include "./preview.js" |> safe }}
+    </script>
+  </head>
+
+  <body>
+    {{ header(title) |> safe }}
+    {{ content |> safe }}
+    {{ footer(date) |> safe }}
+  </body>
+</html>

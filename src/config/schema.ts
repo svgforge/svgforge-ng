@@ -1,0 +1,159 @@
+import { isAbsolute, normalize, sep } from "node:path";
+import { z } from "zod";
+
+export const ModeNameSchema = z.enum(["defs", "stack", "symbol", "view"]);
+export type ModeName = z.infer<typeof ModeNameSchema>;
+
+const TemplatesSchema = z.strictObject({
+  sprite: z.partialRecord(ModeNameSchema, z.string().min(1)).optional(),
+  stylesheet: z.partialRecord(ModeNameSchema, z.string().min(1)).optional(),
+  example: z.partialRecord(ModeNameSchema, z.string().min(1)).optional(),
+  figure: z.partialRecord(ModeNameSchema, z.string().min(1)).optional(),
+});
+
+export type TemplatesConfig = z.infer<typeof TemplatesSchema>;
+
+const ShapeAccessibilitySchema = z.strictObject({
+  autoTitle: z.boolean().default(true),
+});
+
+const ModeConfigSchema = z.strictObject({
+  sprite: z.string().min(1).optional(),
+  example: z
+    .union([z.string().min(1), z.literal(true), z.literal(false)])
+    .optional(),
+});
+
+export type ModeConfig = z.infer<typeof ModeConfigSchema>;
+
+const ModeMapSchema = z
+  .partialRecord(ModeNameSchema, ModeConfigSchema)
+  .refine((modes) => Object.keys(modes).length > 0, {
+    message: "at least one mode is required",
+  });
+
+export type ModeMap = z.infer<typeof ModeMapSchema>;
+
+export interface ResolvedMode {
+  readonly mode: ModeName;
+  readonly sprite: string;
+  readonly stylesheet: string;
+  readonly example: string | false;
+}
+
+/**
+ * Modes with defaults applied, in config order. File names derive from the
+ * sprite name (`icons.svg` → `icons.css`, `icons.html`) so a mode with a
+ * custom sprite needs no further keys.
+ */
+export function resolveModes(
+  config: Pick<SvgforgeConfig, "mode">,
+): ResolvedMode[] {
+  const modes = config.mode ?? DEFAULT_MODES;
+  return Object.entries(modes).map(([mode, entry]) => {
+    const sprite = resolveFileName(entry.sprite ?? `sprite.${mode}.svg`);
+    const base = sprite.endsWith(".svg") ? sprite.slice(0, -4) : sprite;
+    return {
+      mode: mode as ModeName,
+      sprite,
+      stylesheet: resolveFileName(`${base}.css`),
+      example:
+        entry.example === false
+          ? false
+          : resolveFileName(
+              typeof entry.example === "string"
+                ? entry.example
+                : `${base}.html`,
+            ),
+    };
+  });
+}
+
+/**
+ * Normalize an output file name and keep it below `dest`: template paths
+ * may use subdirectories, but must not climb out or be absolute.
+ */
+function resolveFileName(name: string): string {
+  const normalized = normalize(name);
+  if (
+    isAbsolute(name) ||
+    normalized === ".." ||
+    normalized.startsWith(`..${sep}`)
+  ) {
+    throw new Error(`output file "${name}" must stay inside dest`);
+  }
+  return normalized;
+}
+
+const ShapeIdSchema = z.strictObject({
+  separator: z.string().default("--"),
+  generator: z
+    .union([
+      z.string().min(1),
+      z.custom<(name: string) => string>(
+        (value) => typeof value === "function",
+      ),
+    ])
+    .default("%s"),
+  whitespace: z.string().default("_"),
+});
+
+const ConfigSchema = z.strictObject({
+  inputDir: z.string().min(1).optional(),
+  dest: z.string().min(1).default("."),
+  svgo: z.boolean().default(true),
+  svgoOptions: z.unknown().optional(),
+  namespaceIds: z.boolean().default(true),
+  variables: z.record(z.string(), z.unknown()).optional(),
+  shape: z
+    .strictObject({
+      id: ShapeIdSchema.optional(),
+      accessibility: ShapeAccessibilitySchema.optional(),
+    })
+    .optional(),
+  templates: TemplatesSchema.optional(),
+  mode: ModeMapSchema.optional(),
+  dryRun: z.boolean().default(false),
+});
+
+export type SvgforgeConfig = z.infer<typeof ConfigSchema>;
+
+/**
+ * JSON Schema for config files, for editor autocomplete (e.g. VS Code).
+ * Emitted to `schema/svgforge-config.schema.json` via `pnpm schema`;
+ * reference it from a config file with the `$schema` key (tolerated and
+ * ignored at load time).
+ */
+export function configJsonSchema(): Record<string, unknown> {
+  // Functions (`shape.id.generator`) and open values (`svgoOptions`,
+  // `variables`) have no JSON Schema form; they validate as anything.
+  // Functions stay available through `defineConfig` in code.
+  // `io: "input"` keeps fields with defaults optional, which is what a config
+  // file looks like; `$schema` is accepted by the loader, so it is allowed
+  // here too.
+  const schema = z.toJSONSchema(ConfigSchema, {
+    unrepresentable: "any",
+    io: "input",
+  }) as Record<string, unknown> & {
+    properties?: Record<string, unknown>;
+  };
+  return {
+    ...schema,
+    properties: {
+      $schema: { type: "string" },
+      ...schema.properties,
+    },
+  };
+}
+
+export const DEFAULT_MODES: ModeMap = { symbol: {} };
+
+export function defineConfig(
+  config: z.input<typeof ConfigSchema>,
+): SvgforgeConfig {
+  return ConfigSchema.parse(config);
+}
+
+export function resolveConfig(input: unknown): SvgforgeConfig {
+  return ConfigSchema.parse(input);
+}

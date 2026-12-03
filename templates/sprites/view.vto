@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}">
+  <style>:root>svg{display:none}:root>view:target+svg{display:block}</style>{{ for s of shapes }}
+  <view id="{{ s.id }}" viewBox="{{ s.x }} 0 {{ s.width }} {{ s.height }}"/>
+  <svg x="{{ s.x }}" y="0" width="{{ s.width }}" height="{{ s.height }}" viewBox="0 0 {{ s.width }} {{ s.height }}">{{ s.inner |> safe }}</svg>{{ /for }}
+</svg>

@@ -1,0 +1,75 @@
+{
+  "name": "@svgforge/svgforge-ng",
+  "version": "0.9.0",
+  "description": "SVG sprite builder — clean-architecture rewrite (library + CLI).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/svgforge/svgforge-ng.git"
+  },
+  "homepage": "https://github.com/svgforge/svgforge-ng#readme",
+  "bugs": "https://github.com/svgforge/svgforge-ng/issues",
+  "license": "MIT",
+  "author": "svgforge",
+  "keywords": [
+    "svg",
+    "sprite",
+    "spritesheet",
+    "icons",
+    "symbol",
+    "stack",
+    "stylesheet",
+    "cli"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.20.0",
+  "bin": {
+    "svgforge-ng": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./advanced": {
+      "types": "./dist/advanced.d.ts",
+      "default": "./dist/advanced.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "templates",
+    "schema"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepack": "pnpm clean && pnpm build",
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "lint": "biome check .",
+    "fix": "biome check --write .",
+    "test": "pnpm build && node --experimental-strip-types --test \"test/**/*.test.ts\"",
+    "test:src": "node --experimental-strip-types --test \"test/**/*.test.ts\"",
+    "test:coverage": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-include='src/**/*.ts' \"test/**/*.test.ts\"",
+    "schema": "pnpm build && node scripts/emit-schema.mjs",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.0"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "svgo": "^4.1.0",
+    "ventojs": "^2.4.2",
+    "zod": "^4.6.7"
+  }
+}

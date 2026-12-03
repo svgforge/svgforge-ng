@@ -1,0 +1,8 @@
+{{- for shape of shapes -}}
+{{- set [base, state] = shape.id.split("~") -}}
+.svg-{{ base }}-dims{{ if state }}:{{ state }}{{ /if }} {
+  width: {{ shape.width }}px;
+  height: {{ shape.height }}px;
+}
+
+{{ /for -}}

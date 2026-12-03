@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/svgforge/svgforge-ng/schema/svgforge-config.schema.json",
+  "title": "svgforge-ng config",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "inputDir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dest": {
+      "default": ".",
+      "type": "string",
+      "minLength": 1
+    },
+    "svgo": {
+      "default": true,
+      "type": "boolean"
+    },
+    "svgoOptions": {},
+    "namespaceIds": {
+      "default": true,
+      "type": "boolean"
+    },
+    "variables": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "shape": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "object",
+          "properties": {
+            "separator": {
+              "default": "--",
+              "type": "string"
+            },
+            "generator": {
+              "default": "%s",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {}
+              ]
+            },
+            "whitespace": {
+              "default": "_",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "accessibility": {
+          "type": "object",
+          "properties": {
+            "autoTitle": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "templates": {
+      "type": "object",
+      "properties": {
+        "sprite": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "defs",
+              "stack",
+              "symbol",
+              "view"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "stylesheet": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "defs",
+              "stack",
+              "symbol",
+              "view"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "example": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "defs",
+              "stack",
+              "symbol",
+              "view"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "figure": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "defs",
+              "stack",
+              "symbol",
+              "view"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "mode": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "defs",
+          "stack",
+          "symbol",
+          "view"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "sprite": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "boolean",
+                "const": true
+              },
+              {
+                "type": "boolean",
+                "const": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dryRun": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
