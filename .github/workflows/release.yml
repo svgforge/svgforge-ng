@@ -30,7 +30,6 @@ jobs:
       - name: Install pnpm and Node.js
         uses: pnpm/setup@v3
         with:
-          version: 12
           cache: true
 
       - name: Install dependencies
