@@ -1,0 +1,299 @@
+# API reference
+
+Programmatic API of `@svgforge/svgforge-ng`. ESM only, fully typed
+(`dist/index.d.ts` and `dist/advanced.d.ts` ship with the package).
+
+The surface has two layers — pick one per use case:
+
+- **Facade** (`@svgforge/svgforge-ng`): build sprites, configure, extend.
+  This is the whole API most consumers ever need.
+- **Advanced** (`@svgforge/svgforge-ng/advanced`): building blocks for
+  custom pipelines, tooling and CLIs on top of `run()`.
+  Everything else (notably `internal/`) is private.
+
+## Facade
+
+```js
+import { defineConfig, run } from "@svgforge/svgforge-ng";
+```
+
+### `run(input, plugins?, overrides?)`
+
+Runs the full pipeline — load, optimize, namespace, render, write — and
+resolves with the result. One-shot entry point; for incremental workflows
+see `Spriter` below.
+
+```js
+const result = await run(
+  defineConfig({
+    inputDir: "fixtures/icons",
+    dest: "dist",
+    mode: {
+      symbol: { sprite: "sprite.svg", example: "icons.html" },
+      stack: {},
+    },
+  }),
+  [prefixIds("icon-")],
+);
+// result.files      — written file paths (in write order)
+// result.warnings   — non-fatal notes from the pipeline
+// result.processed  — number of shapes read
+// result.excluded   — input files skipped because they live under dest
+// result.workers    — SVGO worker count used (1 = in-process)
+```
+
+| Argument    | Type                                | Description                                                                                                                                                                                                |
+| ----------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input`     | `unknown`                           | validated with `resolveConfig` (throws `zod` on misuse)                                                                                                                                                    |
+| `plugins`   | `readonly Plugin[]`                 | optional, see [Plugins](#plugins)                                                                                                                                                                          |
+| `overrides` | `{ files?, entries?, onProgress? }` | `files`: explicit paths (basenames become ids); `entries`: `{ file, name }` pairs where `name` is the id source (supports nested ids like `actions/icon.svg`); `onProgress(done, total)` progress callback |
+
+`config.dryRun` resolves the file list without writing anything.
+
+### `Spriter`
+
+Stateful builder over the same pipeline. Collects shapes and plugins
+incrementally, then compiles once. Holds no processing state; `compile()`
+delegates to `run()`.
+
+```js
+import { globSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { Spriter } from "@svgforge/svgforge-ng";
+
+const spriter = new Spriter({ dest: "dist" }, [prefixIds("icon-")]);
+for (const file of globSync("assets/*.svg")) {
+  spriter.add(file, file, await readFile(file));
+}
+spriter.use(extraPlugin);
+console.log((await spriter.shapes()).map((shape) => shape.id));
+const result = await spriter.compile();
+```
+
+| Method | Description |
+| --- | --- |
+| `new Spriter(input, plugins?)` | validated config + optional plugins |
+| `.add(file, name, svg)` | add one shape (`svg` as string or Buffer); chainable |
+| `.use(plugin)` | add a plugin for the next `compile()`; chainable |
+| `.shapes()` | inspect the loaded shapes (ids, dimensions) before compiling (plugins run at compile time) |
+| `.compile({ onProgress? }?)` | run the pipeline for all added shapes (output naming via `config.output`) |
+
+Plugins are code; pass them to the constructor or `use()`. The JSON config
+carries data only; `defineConfig` accepts functions for programmatic use.
+
+`add()` validates its arguments eagerly; shape content is parsed at
+`compile()` (or `shapes()`) time and fails there with a `ShapeError`
+naming the file — same fail-fast contract as `run()`.
+
+
+### Config
+
+`defineConfig` validates and completes a config object (typed input, so
+editors autocomplete it, including function values like a custom
+`shape.id.generator`). `resolveConfig` does the same for unknown input
+(e.g. parsed JSON) and throws on misuse.
+
+Mode markup and how each sprite is consumed (`<img>`, CSS background, mask,
+`<use>`): [`modes.md`](modes.md).
+
+| Key                             | Default           | Description                                                                                                |
+| ------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `inputDir`                      | `"."`             | directory scanned recursively for `.svg` files (ignored when `overrides` are passed)                       |
+| `dest`                          | `"."`             | output directory (created incl. subdirectories); input files below it are excluded from the scan           |
+| `mode`                          | one `symbol` sprite | per-mode output settings, see below                                                                      |
+| `svgo`                          | `true`            | run SVGO optimization (`false` skips it)                                                                   |
+| `svgoOptions`                   | preset-default    | merged over a discovered `svgo.config.*`; non-serializable values force in-process optimization      |
+| `namespaceIds`                  | `true`            | prefix inner `id`s per shape (`<shapeId>--<id>`) and rewrite `url(#…)`/`href="#…"` references              |
+| `shape.id.separator`            | `"--"`            | join nested directories, e.g. `actions/new.svg` → `actions--new` (empty string disables)                   |
+| `shape.id.generator`            | `"%s"`            | template string (`%s` = id, appended if missing) or a function `(name) => id`                              |
+| `shape.id.whitespace`           | `"_"`             | replacement for whitespace in file names                                                                   |
+| `shape.accessibility.autoTitle` | `true`            | prepend `<title id>` when the shape has none (stripped again by default SVGO)                              |
+| `variables`                     | —                 | extra data merged into every Vento template render                                                         |
+| `templates`                     | shipped defaults  | per-mode template overrides, see below                                                                     |
+| `dryRun`                        | `false`           | resolve without writing                                                                                    |
+
+`templates: { sprite?, stylesheet?, example?, figure? }` — each a
+`{ [mode]: path }` map. Unset keys fall back to the shipped templates, so
+you can override just the example page or figure. All templates are Vento
+`.vto` files (autoescape on; use `|> safe` for pre-validated markup). Paths
+resolve relative to the working directory. Missing template files fail the
+build naming the path. Inside templates, `./` includes resolve relative to
+the including file and bare includes against the working directory, so a
+copied `templates/` tree works unchanged. See
+[`docs/templating.md`](templating.md).
+
+Config files are plain JSON. For editor autocomplete (e.g. VS Code), point
+the file at the shipped schema: `"$schema": "./schema/svgforge-config.schema.json"`
+(relative to the package root, or via the published file). The `$schema`
+key is ignored at load time. Regenerate the schema with `pnpm schema`;
+`configJsonSchema()` exposes the same schema programmatically.
+
+`mode` maps each sprite mode to its output settings: `sprite` (file name)
+and `example` (file name, `true` for the default, `false` to skip). Names
+are relative to `dest`; subdirectories are allowed. The stylesheet is always
+written as `<sprite>.css`; its content comes from the `stylesheet` template.
+An omitted sprite name defaults to `sprite.<mode>.svg`, and the example
+defaults to `<sprite>.html`.
+
+```json
+{
+  "dest": "dist/icons",
+  "mode": {
+    "defs":   { "sprite": "defs/sprite.svg", "example": "defs/icons.html" },
+    "symbol": { "sprite": "symbol/sprite.svg" },
+    "view":   { "sprite": "view/sprite.svg", "example": false }
+  }
+}
+```
+
+### SVGO configuration
+
+A `svgo.config.js`, `svgo.config.mjs`, or `svgo.config.cjs` file is discovered
+from the working directory upward — the same lookup the SVGO CLI uses. It is
+shallow-merged over the built-in default; `svgoOptions` is then shallow-merged
+over that, so explicit keys win and a `plugins` array on either level replaces
+the other wholesale:
+
+```js
+// precedence: built-in default ← svgo.config.* ← svgoOptions
+{
+  plugins: [
+    {
+      name: "preset-default",
+      params: {
+        overrides: { removeUnknownsAndDefaults: { keepRoleAttr: true } },
+      },
+    },
+    { name: "removeTitle" },
+  ],
+}
+```
+
+Keep `preset-default` in your own list unless you really want no preset
+optimizations. The default `removeTitle` strips the auto-generated `<title>`
+(accessibility); omit it to keep titles in the sprite.
+
+Config file (JSON/JSONC) — serializable values only:
+
+```json
+{
+  "svgoOptions": {
+    "multipass": true,
+    "plugins": [
+      {
+        "name": "preset-default",
+        "params": {
+          "overrides": { "removeUnknownsAndDefaults": { "keepRoleAttr": true } }
+        }
+      }
+    ]
+  }
+}
+```
+
+This keeps `preset-default` plus `role` attributes and drops `removeTitle`,
+so every shape keeps its `<title>`.
+
+| | config file / CLI | library (`run`, `Spriter`) |
+| ------------------ | ----------------- | -------------------------- |
+| Plugin lists, preset overrides, `multipass` etc. | yes | yes |
+| Functions (custom plugins, param callbacks) | no — JSON only | yes |
+| Worker pool | used | skipped when the options contain functions (falls back in-process) |
+
+Set `"svgo": false` (CLI: `--no-svgo`) to skip optimization entirely;
+`svgoOptions` lives in the config file.
+
+Full guide — discovery, precedence, and plugin recipes:
+[`docs/svgo.md`](svgo.md).
+
+### Plugins
+
+Plugins are plain objects with a `name` and one handler per hook. Each hook
+receives an immutable `PipelineState` (`{ shapes, artifacts }`) and returns
+the next one.
+Step-by-step tutorial with recipes: [`docs/plugins.md`](plugins.md).
+
+```js
+import { definePlugin } from "@svgforge/svgforge-ng";
+
+const banner = definePlugin({
+  name: "banner",
+  hooks: {
+    "sprite:rendered": (state) => ({
+      ...state,
+      artifacts: { ...state.artifacts, "README.txt": "built\n" },
+    }),
+  },
+});
+```
+
+| Hook              | Runs                                               |
+| ----------------- | -------------------------------------------------- |
+| `shape:loaded`    | after loading (ids assigned, titles added)         |
+| `shape:optimized` | after SVGO (or directly after load if disabled)    |
+| `sprite:rendered` | after all modes rendered, before files are written |
+
+A throwing hook aborts the build with a `PluginError` naming the plugin and
+the hook (the original error is kept as `cause`). `definePlugin` requires a
+non-empty `name`.
+
+### Shapes
+
+| Export                   | Description                                                                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shapeId(name, config?)` | derive a shape id from a relative path (`actions/x.svg` → `actions--x` by default). Honors `separator` / `generator` (string template or function) / `whitespace`. |
+| `ensureTitle(shape)`     | prepend `<title id>` unless the shape already has one.                                                                                                             |
+| `DEFAULT_SHAPE_ID`       | the default id config.                                                                                                                                             |
+| `ShapeError`             | load/parse failures, carrying `file` and reason.                                                                                                                   |
+
+### Config files
+
+`loadConfigFile(path)` loads JSON with comments (JSONC: `//` and `/* */`
+comments plus trailing commas are stripped, error positions kept) — `.jsonc`
+works too. The `$schema` key is tolerated and stripped; every other unknown
+key fails the strict schema with a clear error. For functions, use
+`defineConfig` in code.
+
+## Advanced
+
+```js
+import {
+  getMode,
+  optimizeShapesParallel,
+} from "@svgforge/svgforge-ng/advanced";
+```
+
+Building blocks for custom pipelines. Each module owns one job; combine
+freely, but prefer `run()` unless you really need the pieces.
+
+| Export                                                                                                                                   | Job                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getMode(name)` / `Mode` / `ModeFiles`                                                                                                   | mode renderers (`defs`, `stack`, `symbol`, `view`)                                                                                                                                                               |
+| `namespaceShapeIds(shape)`                                                                                                               | id namespacing + reference rewriting for one shape                                                                                                                                                               |
+| `shapeToSvg(shape)`                                                                                                                      | rebuild a standalone `<svg>` document from a shape                                                                                                                                                               |
+| `optimizeShapes(shapes, options?, onProgress?)`                                                                                          | synchronous in-process SVGO run                                                                                                                                                                                  |
+| `optimizeShapesParallel(shapes, options?, { onProgress?, poolSize? })`                                                                   | worker-thread pool (`SVGFORGE_SVGO_WORKERS` overrides the core-based default); falls back to in-process for single shapes or non-transferable options. Resolves `{ shapes, workers, parallel }`; a shape failure rejects with the first error |
+| `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                     | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings |
+| `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                                                          | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                             |
+| `shouldParallelize(shapes, options?)`                                                                                                                                                                           | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                     |
+| `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                      |
+| `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content` |
+| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `output`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
+| `runHook(plugins, hook, state)`                                                                                                          | drive hook lists manually (the pipeline uses this internally)                                                                                                                                                    |
+
+## Errors
+
+- Validation problems throw `zod` errors (`defineConfig`/`resolveConfig`).
+- Unreadable shapes throw `ShapeError` (`file` + reason); duplicate ids name
+  both files; the build aborts.
+- Missing template files fail the build with a Vento/render error naming the template path.
+- A throwing plugin aborts the build with a `PluginError`.
+
+## Migrating from `SVGSpriter`
+
+`Spriter` keeps the shape of the old workflow: `new Spriter(config)`
+\+ `add(file, name, svg)` (glob outside, per match) + `compile()`.
+Use `shapes()` to inspect loaded shapes; small `shape:loaded` /
+`sprite:rendered` plugins replace `transform` chains and `render.*` Vento
+configs. Configs use the new schema; use `run()` for one-shot builds
+without an object.

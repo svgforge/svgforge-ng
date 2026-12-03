@@ -1,0 +1,9 @@
+{
+  "generatedAt": "{{ date }}",
+  "sprite": "{{ spriteFile }}",
+  "icons": [
+    {{ for i, s of shapes }}
+    { "name": "{{ s.id }}", "fragment": "{{ spriteFile }}#{{ s.id }}", "width": {{ s.width }}, "height": {{ s.height }} }{{ if i < shapes.length - 1 }},{{ /if }}
+    {{ /for }}
+  ]
+}

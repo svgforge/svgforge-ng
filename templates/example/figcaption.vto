@@ -1,0 +1,9 @@
+{{ export function figcaption(shape) }}
+  <figcaption>
+    <span class="name" title="{{ shape.id }}">{{ shape.id }}</span>
+    <span class="meta">
+      <span class="dims">{{ shape.width }}×{{ shape.height }}</span>
+      <button type="button" class="copy" data-copy="{{ shape.id }}" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+{{ /export }}

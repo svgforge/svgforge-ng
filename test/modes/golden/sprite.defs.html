@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>defs sprite preview</title>
+      <link rel="stylesheet" href="sprite.defs.css">
+    <style>
+      body {
+  padding: 0;
+  margin: 0;
+  color: #666;
+  background: #fafafa;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1em;
+  line-height: 1.4;
+}
+
+header {
+  display: block;
+  padding: 3em 3em 2em;
+  background-color: #fff;
+}
+
+header p {
+  margin: 2em 0 0;
+}
+
+section {
+  border-top: 1px solid #eee;
+  padding: 2em 3em 0;
+}
+
+.grid {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grid li {
+  background-color: #fff;
+  vertical-align: top;
+  border: 1px solid #ccc;
+  padding: 1em;
+  cursor: default;
+}
+
+.icon-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  width: 100%;
+  height: 144px;
+  position: relative;
+  background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23fff' d='M6 0h6v6H6zM0 6h6v6H0z'/%3E%3C/svg%3E") top left repeat;
+  border: 1px solid #ccc;
+}
+
+.icon-box > * {
+  display: block;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.grid li figure {
+  margin: 0;
+  padding: 0;
+}
+
+.grid li figcaption .name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid li figcaption .dims {
+  font-size: .8em;
+  opacity: .7;
+}
+
+.grid li figcaption .meta {
+  display: flex;
+  align-items: center;
+  margin-top: .5em;
+}
+
+.grid li figcaption .meta .copy {
+  display: inline-block;
+  margin-left: auto;
+  padding: .05em .5em;
+  font-size: .65em;
+  line-height: 1.5;
+  color: #0f7595;
+  background: #fff;
+  border: 1px solid #0f7595;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.grid li figcaption .meta .copy:hover {
+  background: #0f7595;
+  color: #fff;
+}
+
+.grid li figcaption .meta .copy:active {
+  background: #0b5f79;
+}
+
+.grid li figcaption .meta .copy.copied {
+  color: #0f7595;
+  border-color: #0f7595;
+  background: #e8f4f8;
+  cursor: default;
+}
+
+footer {
+  display: block;
+  margin: 0;
+  padding: 0 3em 3em;
+}
+
+footer p {
+  margin: 0;
+  font-size: .7em;
+}
+
+footer a {
+  color: #0f7595;
+  margin-left: 0;
+}
+
+    </style>
+    <script type="module">
+            (function () {
+        function onCopied(button) {
+          button.classList.add("copied");
+          button.textContent = "Copied";
+          setTimeout(() => {
+            button.classList.remove("copied");
+            button.textContent = button.dataset.copyLabel;
+          }, 1500);
+        }
+
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-copy]");
+          if (button) {
+            navigator.clipboard
+              .writeText(button.dataset.copy.trim())
+              .then(() => onCopied(button));
+          }
+        });
+      })();
+
+    </script>
+  </head>
+
+  <body>
+    
+  <header>
+    <h1>defs sprite preview</h1>
+    <p>This preview shows the generated sprite. Copy an icon id from a tile to use it in your markup.</p>
+  </header>
+
+    
+
+  <section>
+    <ul class="grid">
+        <li>
+  <figure>
+    <div class="icon-box">
+      <svg class="svg-badge-dims" width="32" height="32" aria-hidden="true">
+        <use href="sprite.defs.svg#badge"></use>
+      </svg>
+    </div>
+    
+  <figcaption>
+    <span class="name" title="badge">badge</span>
+    <span class="meta">
+      <span class="dims">32×32</span>
+      <button type="button" class="copy" data-copy="badge" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <svg class="svg-circle-dims" width="24" height="24" aria-hidden="true">
+        <use href="sprite.defs.svg#circle"></use>
+      </svg>
+    </div>
+    
+  <figcaption>
+    <span class="name" title="circle">circle</span>
+    <span class="meta">
+      <span class="dims">24×24</span>
+      <button type="button" class="copy" data-copy="circle" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <svg class="svg-rect-dims" width="48" height="24" aria-hidden="true">
+        <use href="sprite.defs.svg#rect"></use>
+      </svg>
+    </div>
+    
+  <figcaption>
+    <span class="name" title="rect">rect</span>
+    <span class="meta">
+      <span class="dims">48×24</span>
+      <button type="button" class="copy" data-copy="rect" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+        <li>
+  <figure>
+    <div class="icon-box">
+      <svg class="svg-tall-dims" width="16" height="32" aria-hidden="true">
+        <use href="sprite.defs.svg#tall"></use>
+      </svg>
+    </div>
+    
+  <figcaption>
+    <span class="name" title="tall">tall</span>
+    <span class="meta">
+      <span class="dims">16×32</span>
+      <button type="button" class="copy" data-copy="tall" data-copy-label="Copy ID">Copy ID</button>
+    </span>
+  </figcaption>
+
+  </figure>
+</li>
+
+    </ul>
+  </section>
+    
+  <footer>
+    <p>Generated at Wed, 02 Dec 2026 20:15:15 GMT by <a href="https://github.com/svgforge/svgforge-ng" target="_blank" rel="noopener noreferrer">svgforge-ng</a>.</p>
+  </footer>
+
+  </body>
+</html>
+

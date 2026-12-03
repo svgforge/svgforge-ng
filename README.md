@@ -1,0 +1,152 @@
+# svgforge-ng
+
+[![npm version][npm-image]][npm-url] [![Build Status][ci-image]][ci-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url]
+
+Clean-architecture rewrite of [`@svgforge/svgforge`](https://github.com/svgforge/svgforge): a low-level Node.js library **and** CLI that takes a bunch of SVG files, optimizes them with SVGO, and assembles sprite sheets (defs, symbol, stack, view) with matching stylesheets and HTML preview files.
+
+Hey there! This is an attempt to recreate `svg-sprite` functionality with modern TypeScript and a promise-based API without the inherited callbacks.
+Most of the JSON config options are the same. I tried to make the migration from `svg-sprite`/`svgforge`
+as smooth as possible. Anyway, I removed the outdated features. In the end it still does the same: it builds your icon set into a single SVG file.
+You can easily use them across any website.
+Did I use AI? Yes! But I did it in smaller steps with careful code reviews. I spent about 3–4 days with lots of manual changes and corrections.
+The models I used: Muse Spark, DeepSeek, Qwen 4 Max. Muse Spark was by far the worst (I had to recreate most of it) and Qwen4 was the best.
+My goal was code that humans like to work with and understand. The result is good, but my conclusion is still: Don't trust AI 100% in 2026.
+
+By 2026/2027, every browser will support SVG fragments perfectly — including external references!
+This is definitely the best solution for your custom brand site: replace one file
+and every icon updates, while the browser cache does the rest. Forget the pain of icon fonts!
+You can use colors and override them with CSS, so I really recommend taking a look at what `svgforge-ng` can do.
+
+The original `svg-sprite` and `svgforge` were very fault-tolerant. For example, if any of width, height, or viewBox is missing, there was a fallback to `@resvg/resvg-js`. Errors were swallowed silently. I believe this is not ideal behavior: it made the code more complex and the results more unpredictable.
+
+It's much better to notify the user about issues and fix the SVG source files yourself, or use a tool that does just one thing: fix SVGs 🤓
+I may build a CLI tool that does exactly that. Open an issue if you really need that old behavior.
+
+Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compatible with `svg-sprite`/`svgforge`); the CLI is minimal and config-file-driven (see [Differences](#differences)).
+
+- ESM only, Node `>=22`, zero runtime config files needed.
+- Library entry: `@svgforge/svgforge-ng` (see [`docs/api.md`](docs/api.md)). Advanced building blocks for custom pipelines live under `@svgforge/svgforge-ng/advanced`.
+- Templates live in [`templates/`](templates/README.md) — Vento files with layout/includes and autoescaping.
+
+## Install
+
+```sh
+pnpm add @svgforge/svgforge-ng
+```
+
+## CLI usage
+
+```sh
+# Build all four modes from a directory
+svgforge-ng fixtures/icons --dest out --mode defs --mode stack --mode symbol --mode view
+
+# Glob input with the ./ anchor, JSON config
+svgforge-ng --dest=out 'assets/./**/*.svg'
+svgforge-ng -C tango.json 'src/tango/./**/*.svg'
+```
+
+The `./` marker sets the base directory for shape id traversal: with the pattern above, `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).
+
+Build first when running from a checkout (`pnpm build`), then `node dist/cli.js …`. See `svgforge-ng --help` for all flags.
+
+## Library usage
+
+```js
+import { defineConfig, run } from "@svgforge/svgforge-ng";
+
+const result = await run(
+  defineConfig({
+    inputDir: "fixtures/icons",
+    dest: "dist",
+    mode: {
+      symbol: { sprite: "sprite.svg", example: "icons.html" },
+      stack: {},
+    },
+  }),
+);
+
+console.log(result.files); // written files
+console.log(result.warnings); // non-fatal notes from the run
+```
+
+Small inline plugin — prefix every shape id:
+
+```js
+import { definePlugin, run } from "@svgforge/svgforge-ng";
+
+const prefixIds = (prefix) =>
+  definePlugin({
+    name: `prefix-ids (${prefix})`,
+    hooks: {
+      "shape:loaded": (state) => ({
+        ...state,
+        shapes: state.shapes.map((shape) => ({
+          ...shape,
+          id: `${prefix}${shape.id}`,
+        })),
+      }),
+    },
+  });
+
+await run(
+  { inputDir: "icons", dest: "out", mode: { symbol: {} } },
+  [prefixIds("icon-")],
+);
+```
+
+See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, templates, SVGO configuration); a plugin tutorial and runnable examples are listed under [Docs](#docs).
+
+## Docs
+
+- [`docs/api.md`](docs/api.md) — full reference: `run`, `Spriter`, plugins, modes, templates, SVGO configuration.
+- [`docs/modes.md`](docs/modes.md) — `symbol`, `defs`, `stack`, `view`: markup, consumption (`<img>`, CSS background, mask, `<use>`), pros and cons.
+- [`docs/plugins.md`](docs/plugins.md) — plugin tutorial with recipes.
+- [`docs/templating.md`](docs/templating.md) — which template renders what, partial overrides, path resolution, data tables, and a branded example.
+- [`docs/svgo.md`](docs/svgo.md) — config discovery, precedence, and SVGO plugin recipes.
+- [`docs/differences-svg-sprite.md`](docs/differences-svg-sprite.md) — what changed vs `svg-sprite`/`svgforge`, with migration notes.
+- [`docs/performance.md`](docs/performance.md) — worker pool, throughput and memory numbers.
+- [`examples/`](examples/README.md) — runnable plugin examples.
+- [`templates/`](templates/README.md) — Vento templates and how to override them.
+
+## Differences
+
+The CLI is deliberately minimal: `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` anchor for shape names, a summary report with progress bar, and `--mode <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. Unknown flags or config keys are errors.
+
+The library API is `run()` for one-shot builds and `Spriter` for the incremental `add()` workflow.
+
+See [`docs/differences-svg-sprite.md`](docs/differences-svg-sprite.md) for the full comparison with `svg-sprite`/`svgforge`.
+
+## Development
+
+Source is TypeScript with erasable syntax and `.ts` imports; Node can run it directly (no transpile step needed for dev).
+
+```sh
+pnpm install   # deps
+pnpm build     # tsc -b → dist/ (publish artifact)
+pnpm typecheck # tests + examples typecheck
+pnpm lint      # biome check .
+pnpm test      # build + node --test (unit, golden files, CLI e2e)
+pnpm test:src  # node --test against src, no build (dist integration tests skip)
+```
+
+Run the CLI from source during development:
+
+```sh
+node --experimental-strip-types src/cli.ts --help
+```
+
+## License
+
+MIT
+
+[npm-url]: https://www.npmjs.com/package/@svgforge/svgforge-ng
+
+[npm-image]: https://img.shields.io/npm/v/@svgforge/svgforge-ng?logo=npm&logoColor=fff
+
+[npm-downloads]: https://img.shields.io/npm/dm/@svgforge/svgforge-ng
+
+[ci-url]: https://github.com/svgforge/svgforge-ng/actions/workflows/ci.yml?query=branch%3Amain
+[ci-image]: https://img.shields.io/github/actions/workflow/status/svgforge/svgforge-ng/ci.yml?branch=main&label=CI&logo=github
+
+[socket-url]: https://socket.dev/npm/package/@svgforge/svgforge-ng
+[socket-image]: https://badge.socket.dev/npm/package/@svgforge/svgforge-ng

@@ -1,0 +1,17 @@
+{{- layout "./example/layout.vto" { title } -}}
+
+  {{- if cssFile -}}
+    {{ slot head |> trim }}
+      <link rel="stylesheet" href="{{ cssFile }}">
+    {{ /slot -}}
+  {{- /if }}
+
+  <section>
+    <ul class="grid">
+      {{- for shape of shapes }}
+        {{ include figure { ...shape, shape, spriteFile, mode, cssFile } }}
+      {{- /for }}
+    </ul>
+  </section>
+
+{{- /layout }}
