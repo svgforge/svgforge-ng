@@ -83,7 +83,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           NOTES_FILE="release-notes.md"
           awk -v ver="$VERSION" '
-            $0 ~ "^## " ver " " {flag = 1; print; next}
+            $0 ~ "^## " ver "$" {flag = 1; print; next}
             flag && /^## / {exit}
             flag {print}
           ' CHANGELOG.md > "$NOTES_FILE"
