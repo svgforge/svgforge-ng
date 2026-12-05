@@ -13,13 +13,13 @@ env:
 permissions:
   contents: write
   packages: write # Publish to GitHub Packages
+  id-token: write # OIDC for npm trusted publishing
 
 jobs:
   publish:
     name: Publish to npm and GitHub
     runs-on: ubuntu-latest
     env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Clone repository
@@ -44,18 +44,13 @@ jobs:
             exit 1
           fi
 
-      - name: Configure npm authentication
-        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-
-      - name: Publish to npm
+      - name: Publish to npm (trusted publishing)
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if npm view "@svgforge/svgforge-ng@${VERSION}" version >/dev/null 2>&1; then
             echo "@svgforge/svgforge-ng@${VERSION} already exists on npm — skipping."
             exit 0
           fi
-          # npm, not pnpm: pnpm publish returns a spurious 404 for a not-yet-published
-          # scoped package, while npm publish works with the same token.
           npm publish --access public
 
       - name: Configure GitHub Packages authentication
