@@ -2,13 +2,11 @@
 {{- set [base, state] = shape.id.split("~") -}}
 {{- set cssId = base -}}
 
-<li>
-  <figure>
-    <div class="icon-box">
-      <svg{{ if cssFile }} class="svg-{{ cssId }}-dims{{ if state }}:{{ state }}{{ /if }}"{{ /if }} width="{{ shape.width }}" height="{{ shape.height }}" aria-hidden="true">
-        <use href="{{ spriteFile }}#{{ shape.id }}"></use>
-      </svg>
-    </div>
-    {{ figcaption(shape) |> safe }}
-  </figure>
-</li>
+<figure>
+  <div class="icon-box">
+    <svg{{ if cssFile }} class="svg-{{ cssId }}-dims{{ if state }}:{{ state }}{{ /if }}"{{ /if }} width="{{ shape.width }}" height="{{ shape.height }}" aria-hidden="true">
+      <use href="{{ spriteFile }}#{{ shape.id }}"></use>
+    </svg>
+  </div>
+  {{ figcaption(shape) |> safe }}
+</figure>
