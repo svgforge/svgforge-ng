@@ -50,6 +50,31 @@ describe("Spriter", () => {
     }
   });
 
+  it("uses custom shape id options", async () => {
+    const spriter = new Spriter({
+      dest: "out",
+      shape: { id: { separator: ":", whitespace: "-", generator: "icon-%s" } },
+    });
+    spriter.add("icons/arrow up.svg", "icons/arrow up.svg", circle);
+    const [shape] = await spriter.shapes();
+    assert.equal(shape?.id, "icon-icons:arrow-up");
+  });
+
+  it("keeps the prepared title when autoTitle is off", async () => {
+    const spriter = new Spriter({
+      dest: "out",
+      shape: { accessibility: { autoTitle: false } },
+    });
+    spriter.add(
+      "titled.svg",
+      "titled.svg",
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
+    );
+    const [shape] = await spriter.shapes();
+    assert.equal(shape?.id, "titled");
+    assert.doesNotMatch(shape?.innerSvg ?? "", /<title/);
+  });
+
   it("validates add() arguments eagerly", () => {
     const spriter = new Spriter({ dest: "out" });
     assert.throws(() => spriter.add("", "a.svg", circle), /non-empty path/);
