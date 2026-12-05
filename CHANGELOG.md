@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.9.1
+
+- Figure templates render only the `<figure>`; the example page wraps each one
+  in `<li>`. Custom `templates.figure` overrides must move their list item out
+  of the partial.
+- SVGO workers receive only execArgv flags that worker threads accept. Parent-only
+  flags no longer break worker startup.
+
 ## 0.9.0
 
 - Initial release: `run()`/`Spriter` library with plugin hooks, and a config-file

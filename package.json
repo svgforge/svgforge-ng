@@ -1,6 +1,6 @@
 {
   "name": "@svgforge/svgforge-ng",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "SVG sprite builder — clean-architecture rewrite (library + CLI).",
   "repository": {
     "type": "git",
