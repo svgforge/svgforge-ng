@@ -54,27 +54,30 @@ const queue: PoolTask[] = [];
 const tasks = new Map<number, PoolTask>();
 let nextTaskId = 0;
 
+/**
+ * `execArgv` flags a worker may receive. Worker threads reject a whole range of
+ * parent-only flags (`ERR_WORKER_INVALID_EXEC_ARGV`, e.g. the test runner's
+ * internals), so the list is explicit: module-loading flags that let the worker
+ * boot the same way the parent does, plus heap limits the user set on purpose.
+ * Everything else stays with the parent — the worker only loads SVGO and our
+ * own modules.
+ */
+const WORKER_FLAGS = new Set([
+  "--experimental-strip-types",
+  "--experimental-transform-types",
+  "--enable-source-maps",
+  "--no-warnings",
+]);
+
+const WORKER_VALUE_FLAGS = ["--max-old-space-size=", "--max-semi-space-size="];
+
 function sanitizeExecArgv(): { execArgv: string[] } | undefined {
-  const sanitized: string[] = [];
-  const evalFlags = new Set(["--eval", "-e", "--print", "-p"]);
-  const valueFlags = new Set(["--input-type"]);
-  const args = process.execArgv;
-  for (let index = 0; index < args.length; index++) {
-    const arg = args[index] as string;
-    if (evalFlags.has(arg) || valueFlags.has(arg)) {
-      index += 1;
-      continue;
-    }
-    if (
-      arg.startsWith("--eval=") ||
-      arg.startsWith("--print=") ||
-      arg.startsWith("--input-type=")
-    ) {
-      continue;
-    }
-    sanitized.push(arg);
-  }
-  return sanitized.length === args.length ? undefined : { execArgv: sanitized };
+  const sanitized = process.execArgv.filter(
+    (arg) =>
+      WORKER_FLAGS.has(arg) ||
+      WORKER_VALUE_FLAGS.some((prefix) => arg.startsWith(prefix)),
+  );
+  return sanitized.length > 0 ? { execArgv: sanitized } : undefined;
 }
 
 function toError(result: NonNullable<SvgoResult["error"]>): Error {
