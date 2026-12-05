@@ -1,36 +1,43 @@
 # svgforge-ng
 
-[![npm version][npm-image]][npm-url] [![release][release-image]][release-url] [![Build Status][ci-image]][ci-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url] [![license][license-image]][license-url]
+[![npm version][npm-image]][npm-url] [![release][release-image]][release-url] [![Build Status][ci-image]][ci-url] [![Coverage Status][coveralls-image]][coveralls-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url] [![license][license-image]][license-url]
 
-Clean-architecture rewrite of [`@svgforge/svgforge`](https://github.com/svgforge/svgforge): a low-level Node.js library **and** CLI that takes a bunch of SVG files, optimizes them with SVGO, and assembles sprite sheets (defs, symbol, stack, view) with matching stylesheets and HTML preview files.
+Clean-architecture rewrite of [`svg-sprite`](https://github.com/svg-sprite/svg-sprite/) / [`@svgforge/svgforge`](https://github.com/svgforge/svgforge): a low-level Node.js library **and** CLI that takes a bunch of SVG files, optimizes them with SVGO, and assembles sprite sheets (defs, symbol, stack, view) with matching stylesheets and HTML preview files.
 
-Hey there! This is an attempt to recreate `svg-sprite` functionality with modern TypeScript and a promise-based API without the inherited callbacks.
-Most of the JSON config options are the same. I tried to make the migration from `svg-sprite`/`svgforge`
+Hey there! This is an attempt to recreate `svg-sprite` / `svgforge` functionality with modern TypeScript and a promise-based API without the inherited callbacks.
+Most of the JSON config options are the same. I tried to make the migration
 as smooth as possible. Anyway, I removed the outdated features. In the end it still does the same: it builds your icon set into a single SVG file.
 You can easily use them across any website.
 Did I use AI? Yes! But I did it in smaller steps with careful code reviews. I spent about 3–4 days with lots of manual changes and corrections.
 The models I used: Muse Spark, DeepSeek, Qwen 4 Max. Muse Spark was by far the worst (I had to recreate most of it) and Qwen4 was the best.
-My goal was code that humans like to work with and understand. The result is good, but my conclusion is still: Don't trust AI 100% in 2026.
+My goal was code that humans like to work with and understand. The result is good, but my conclusion is still: Don't trust AI 100% in 2026, actually they still learn a lot from me. 😀
 
-By 2026/2027, every browser will support SVG fragments perfectly — including external references!
-This is definitely the best solution for your custom brand site: replace one file
-and every icon updates, while the browser cache does the rest. Forget the pain of icon fonts!
-You can use colors and override them with CSS, so I really recommend taking a look at what `svgforge-ng` can do.
-
-The original `svg-sprite` and `svgforge` were very fault-tolerant. For example, if any of width, height, or viewBox is missing, there was a fallback to `@resvg/resvg-js`. Errors were swallowed silently. I believe this is not ideal behavior: it made the code more complex and the results more unpredictable.
-
+The original `svg-sprite` and `svgforge` were very fault-tolerant. For example, if any of width, height, or viewBox is missing, there was a fallback to `@resvg/resvg-js`.
+Errors were swallowed silently. I believe this is not ideal behavior: it made the code more complex and the results more unpredictable.
 It's much better to notify the user about issues and fix the SVG source files yourself, or use a tool that does just one thing: fix SVGs 🤓
 I may build a CLI tool that does exactly that. Open an issue if you really need that old behavior.
+
+## SVG Icon stack
+
+By 2026/2027, [every browser will support SVG fragments perfectly](https://caniuse.com/svg-fragment) — including external references!
+This is definitely the best solution for your custom brand site: replace one file
+and every icon updates, while the browser cache does the rest. Forget the pain of icon fonts!
+You can use colors, custom CSS properties, and override them with CSS.
+You will better pass WCAG guidelines. I really recommend taking a look at what `svgforge-ng` can do.
+
+There is also a [blog with tutorials and related projects](https://svgforge.github.io/).
 
 Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compatible with `svg-sprite`/`svgforge`); the CLI is minimal and config-file-driven (see [Differences](#differences)).
 
 - ESM only, Node `>=22`, zero runtime config files needed.
 - Library entry: `@svgforge/svgforge-ng` (see [`docs/api.md`](docs/api.md)). Advanced building blocks for custom pipelines live under `@svgforge/svgforge-ng/advanced`.
-- Templates live in [`templates/`](templates/README.md) — Vento files with layout/includes and autoescaping.
+- Templates live in [`templates/`](templates/) — Vento (Twig-like syntax) with layout/includes and autoescaping. You can override them in your project.
 
 ## Install
 
 ```sh
+# Install global, remove -g if you like to add in only in your project
+
 npm install -g @svgforge/svgforge-ng
 ```
 
@@ -48,6 +55,8 @@ svgforge-ng -C tango.json 'src/tango/./**/*.svg'
 The `./` marker sets the base directory for shape id traversal: with the pattern above, `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).
 
 Build first when running from a checkout (`pnpm build`), then `node dist/cli.js …`. See `svgforge-ng --help` for all flags.
+
+You can explore the API with [DeepWiki](https://deepwiki.com/svgforge/svgforge-ng), which can also help you create a configuration file or short script for building the icons.
 
 ## Library usage
 
@@ -105,8 +114,8 @@ See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, 
 - [`docs/svgo.md`](docs/svgo.md) — config discovery, precedence, and SVGO plugin recipes.
 - [`docs/differences-svg-sprite.md`](docs/differences-svg-sprite.md) — what changed vs `svg-sprite`/`svgforge`, with migration notes.
 - [`docs/performance.md`](docs/performance.md) — worker pool, throughput and memory numbers.
-- [`examples/`](examples/README.md) — runnable plugin examples.
-- [`templates/`](templates/README.md) — Vento templates and how to override them.
+- [`examples/`](examples/) — runnable plugin examples.
+- [`templates/`](templates/) — Vento templates and how to override them.
 
 ## Differences
 
@@ -153,6 +162,9 @@ MIT
 
 [ci-url]: https://github.com/svgforge/svgforge-ng/actions/workflows/ci.yml?query=branch%3Amain
 [ci-image]: https://img.shields.io/github/actions/workflow/status/svgforge/svgforge-ng/ci.yml?branch=main&label=CI&logo=github
+
+[coveralls-url]: https://coveralls.io/github/svgforge/svgforge-ng?branch=main
+[coveralls-image]: https://img.shields.io/coveralls/github/svgforge/svgforge-ng/main?logo=coveralls
 
 [socket-url]: https://socket.dev/npm/package/@svgforge/svgforge-ng
 [socket-image]: https://badge.socket.dev/npm/package/@svgforge/svgforge-ng

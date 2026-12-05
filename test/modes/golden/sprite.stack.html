@@ -138,25 +138,25 @@ footer a {
 
     </style>
     <script type="module">
-            (function () {
-        function onCopied(button) {
-          button.classList.add("copied");
-          button.textContent = "Copied";
-          setTimeout(() => {
-            button.classList.remove("copied");
-            button.textContent = button.dataset.copyLabel;
-          }, 1500);
-        }
+      (function () {
+  function onCopied(button) {
+    button.classList.add("copied");
+    button.textContent = "Copied";
+    setTimeout(() => {
+      button.classList.remove("copied");
+      button.textContent = button.dataset.copyLabel;
+    }, 1500);
+  }
 
-        document.addEventListener("click", (event) => {
-          const button = event.target.closest("[data-copy]");
-          if (button) {
-            navigator.clipboard
-              .writeText(button.dataset.copy.trim())
-              .then(() => onCopied(button));
-          }
-        });
-      })();
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-copy]");
+    if (button) {
+      navigator.clipboard
+        .writeText(button.dataset.copy.trim())
+        .then(() => onCopied(button));
+    }
+  });
+})();
 
     </script>
   </head>
@@ -172,12 +172,11 @@ footer a {
 
   <section>
     <ul class="grid">
-        <li>
-  <figure>
-    <div class="icon-box">
-      <img class="svg-badge-dims" src="sprite.stack.svg#badge" width="32" height="32" alt="badge">
-    </div>
-    
+        <li><figure>
+  <div class="icon-box">
+    <img class="svg-badge-dims" src="sprite.stack.svg#badge" width="32" height="32" alt="badge">
+  </div>
+  
   <figcaption>
     <span class="name" title="badge">badge</span>
     <span class="meta">
@@ -186,15 +185,13 @@ footer a {
     </span>
   </figcaption>
 
-  </figure>
+</figure>
 </li>
-
-        <li>
-  <figure>
-    <div class="icon-box">
-      <img class="svg-circle-dims" src="sprite.stack.svg#circle" width="24" height="24" alt="circle">
-    </div>
-    
+        <li><figure>
+  <div class="icon-box">
+    <img class="svg-circle-dims" src="sprite.stack.svg#circle" width="24" height="24" alt="circle">
+  </div>
+  
   <figcaption>
     <span class="name" title="circle">circle</span>
     <span class="meta">
@@ -203,15 +200,13 @@ footer a {
     </span>
   </figcaption>
 
-  </figure>
+</figure>
 </li>
-
-        <li>
-  <figure>
-    <div class="icon-box">
-      <img class="svg-rect-dims" src="sprite.stack.svg#rect" width="48" height="24" alt="rect">
-    </div>
-    
+        <li><figure>
+  <div class="icon-box">
+    <img class="svg-rect-dims" src="sprite.stack.svg#rect" width="48" height="24" alt="rect">
+  </div>
+  
   <figcaption>
     <span class="name" title="rect">rect</span>
     <span class="meta">
@@ -220,15 +215,13 @@ footer a {
     </span>
   </figcaption>
 
-  </figure>
+</figure>
 </li>
-
-        <li>
-  <figure>
-    <div class="icon-box">
-      <img class="svg-tall-dims" src="sprite.stack.svg#tall" width="16" height="32" alt="tall">
-    </div>
-    
+        <li><figure>
+  <div class="icon-box">
+    <img class="svg-tall-dims" src="sprite.stack.svg#tall" width="16" height="32" alt="tall">
+  </div>
+  
   <figcaption>
     <span class="name" title="tall">tall</span>
     <span class="meta">
@@ -237,14 +230,13 @@ footer a {
     </span>
   </figcaption>
 
-  </figure>
+</figure>
 </li>
-
     </ul>
   </section>
     
   <footer>
-    <p>Generated at Wed, 02 Dec 2026 20:15:15 GMT by <a href="https://github.com/svgforge/svgforge-ng" target="_blank" rel="noopener noreferrer">svgforge-ng</a>.</p>
+    <p>Generated at Sat, 05 Dec 2026 12:15:24 GMT by <a href="https://github.com/svgforge/svgforge-ng" target="_blank" rel="noopener noreferrer">svgforge-ng</a>.</p>
   </footer>
 
   </body>

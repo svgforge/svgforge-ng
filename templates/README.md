@@ -25,10 +25,11 @@ templates/
   sprites/<mode>.vto           # sprite SVG template
 ```
 
-Override only the templates you need; unset keys and modes fall back to these
+Override only the template files you need in your project; unset keys and modes fall back to these
 files. Copy the tree only when you want to edit several files or use its
 partials as a starting point:
 
 ```sh
 cp -r node_modules/@svgforge/svgforge-ng/templates ./templates
 ```
+Add anything you can imagine, e.g. color or size switches! :)
