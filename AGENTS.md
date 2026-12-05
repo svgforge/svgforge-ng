@@ -37,7 +37,7 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
   `SVGFORGE_SVGO_WORKERS=0` disables workers.
 - SVGO config discovery: `src/optimize/svgo-config.ts`; `run()` loads
   `svgo.config.{js,mjs,cjs}` from cwd upward, `svgoOptions` overrides it.
-- No German in code, comments, docs, CLI strings, or commit messages.
+- Only English in code, comments, docs, CLI strings, or commit messages.
 
 ## Guardrails
 

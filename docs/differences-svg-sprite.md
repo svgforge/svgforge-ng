@@ -7,6 +7,9 @@ pending. Removed CLI flags are rejected as unknown options, and config files
 use the new schema only — unknown or outdated keys fail with a clear error
 (strict schema, no silent translation).
 
+The list looks huge, but in most cases it will work without additional changes.
+You can easily create plugins and do almost anything you want.
+
 | svg-sprite/svgforge | Old | ng | Migrate |
 | --- | --- | --- | --- |
 | `css` mode | background-image sprites | not supported; use `stack` instead | `stack` (only mode supporting `background:`) |

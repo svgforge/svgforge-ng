@@ -1,7 +1,8 @@
 # Templating
 
-Every output byte comes from a [Vento](https://vento.js.org) template. The
-package ships defaults in `templates/`; override only the files you need, per
+Every output byte comes from a [Vento](https://vento.js.org) template,
+a Twig-like template engine you may know from PHP or Python projects.
+The package ships defaults in `templates/`; override only the files you need, per
 mode.
 
 ## Which template renders what
