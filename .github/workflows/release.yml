@@ -54,7 +54,9 @@ jobs:
             echo "@svgforge/svgforge-ng@${VERSION} already exists on npm — skipping."
             exit 0
           fi
-          pnpm publish --no-git-checks --access public
+          # npm, not pnpm: pnpm publish returns a spurious 404 for a not-yet-published
+          # scoped package, while npm publish works with the same token.
+          npm publish --access public
 
       - name: Configure GitHub Packages authentication
         run: |
@@ -69,7 +71,7 @@ jobs:
             echo "@svgforge/svgforge-ng@${VERSION} already exists on GitHub Packages — skipping."
             exit 0
           fi
-          pnpm publish --no-git-checks --access public --registry=https://npm.pkg.github.com
+          npm publish --access public --registry=https://npm.pkg.github.com
 
       - name: Create GitHub release
         run: |
