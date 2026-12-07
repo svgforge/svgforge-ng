@@ -119,7 +119,7 @@ See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, 
 
 ## Differences
 
-The CLI is deliberately minimal: `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` anchor for shape names, a summary report with progress bar, and `--mode <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. Unknown flags or config keys are errors.
+The CLI is deliberately minimal: `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` anchor for shape names, a summary report with progress bar, and `--mode`/`-m <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. Unknown flags or config keys are errors.
 
 The library API is `run()` for one-shot builds and `Spriter` for the incremental `add()` workflow.
 

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.9.2
+
+- CLI short flags: `-m` for `--mode`, `-n` for `--dry-run`. The help output lists
+  long and short forms side by side with explicit value notation (`--mode=VALUE, -m VALUE`).
+- First release published from CI via OIDC trusted publishing: the npmjs package carries
+  provenance attestations, and the mirror on GitHub Packages is published with the short-lived
+  runner token (no stored npm token).
+
 ## 0.9.1
 
 - Figure templates render only the `<figure>`; the example page wraps each one
