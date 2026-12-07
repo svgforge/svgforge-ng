@@ -27,6 +27,7 @@ export const FLAGS: readonly FlagDef[] = [
   {
     name: "mode",
     type: "string",
+    short: "m",
     multiple: true,
     desc: "sprite mode: view, defs, symbol, stack (repeatable; default: symbol)",
   },
@@ -65,6 +66,7 @@ export const FLAGS: readonly FlagDef[] = [
   {
     name: "dry-run",
     type: "boolean",
+    short: "n",
     desc: "resolve and report outputs without writing files",
     configPath: "dryRun",
   },
@@ -117,12 +119,19 @@ export function buildParseOptions(): Record<
   return options;
 }
 
+/** Long options use `--name=VALUE`, short aliases `-X VALUE`. */
 export function buildHelp(): string {
-  const lines = FLAGS.map((flag) => {
-    const shorts = flag.short !== undefined ? `-${flag.short}, ` : "    ";
-    const value = flag.type === "string" ? " <value>" : "";
-    return `  ${shorts}--${flag.name}${value}\n      ${flag.desc}`;
+  const labels = FLAGS.map((flag) => {
+    const value = flag.type === "string" ? "=VALUE" : "";
+    const long = `--${flag.name}${value}`;
+    if (flag.short === undefined) return long;
+    return `${long}, -${flag.short}${value === "" ? "" : " VALUE"}`;
   });
+  const width = Math.max(...labels.map((label) => label.length));
+  const lines = FLAGS.map((flag, index) =>
+    `  ${(labels[index] as string).padEnd(width)}  ${flag.desc}`.trimEnd(),
+  );
+
   return `Usage: svgforge-ng [options] <inputs...>
 
 Build SVG sprites from .svg files, directories, or glob patterns.
@@ -130,7 +139,7 @@ The "./" marker in a glob sets the base for shape names:
   svgforge-ng "assets/./*.svg"    →  name "logo.svg" → id "logo"
   svgforge-ng "assets/**/*.svg"   →  name "assets/deep/logo.svg" → id "assets--deep--logo"
 
-Per-mode templates and output names are configured via --config (JSON/JSONC).
+Per-mode templates and output names are configured via --config=FILE (JSON/JSONC).
 
 Options:
 ${lines.join("\n")}`;
