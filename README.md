@@ -1,6 +1,6 @@
 # svgforge-ng
 
-[![npm version][npm-image]][npm-url] [![release][release-image]][release-url] [![Build Status][ci-image]][ci-url] [![Coverage Status][coveralls-image]][coveralls-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url] [![license][license-image]][license-url]
+[![npm version][npm-image]][npm-url] [![release][release-image]][release-url] [![Build Status][ci-image]][ci-url] [![Coverage Status][coveralls-image]][coveralls-url] [![npm downloads][npm-downloads]][npm-url] [![Socket][socket-image]][socket-url] [![Ask DeepWiki][deepwiki-image]][deepwiki-url] [![license][license-image]][license-url]
 
 Clean-architecture rewrite of [`svg-sprite`](https://github.com/svg-sprite/svg-sprite/) / [`@svgforge/svgforge`](https://github.com/svgforge/svgforge): a low-level Node.js library **and** CLI that takes a bunch of SVG files, optimizes them with SVGO, and assembles sprite sheets (defs, symbol, stack, view) with matching stylesheets and HTML preview files.
 
@@ -156,6 +156,9 @@ MIT
 
 [release-url]: https://github.com/svgforge/svgforge-ng/releases
 [release-image]: https://img.shields.io/github/v/release/svgforge/svgforge-ng?label=release&logo=github
+
+[deepwiki-url]: https://deepwiki.com/svgforge/svgforge-ng
+[deepwiki-image]: https://deepwiki.com/badge.svg
 
 [license-url]: https://github.com/svgforge/svgforge-ng/blob/main/LICENSE
 [license-image]: https://img.shields.io/npm/l/@svgforge/svgforge-ng
