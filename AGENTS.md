@@ -48,3 +48,13 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
 - Keep dist as the publish artifact; do not point package exports at src.
 - When changing templates, regenerate goldens:
   `node --experimental-strip-types --input-type=module -e "<run fixtures into test/modes/golden>"`.
+
+## Commits
+
+- Staging first: stage the exact files/hunks, show `git diff --cached --stat` and
+  the staged content, and get explicit approval of that scope BEFORE `git commit`.
+  Never add files to a commit on your own judgment (e.g. plan/backlog docs).
+- Anti-prose gate — run before every commit: new CHANGELOG entries are ONE line
+  per user-visible change (no wrapped/multi-line prose); docs and commit messages
+  stay compact. Check staged CHANGELOG additions for continuation lines:
+  `git diff --cached -- CHANGELOG.md | grep -E '^\+  +\S'` must be empty.
