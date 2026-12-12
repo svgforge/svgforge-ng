@@ -14,7 +14,32 @@ describe("resolveConfig", () => {
       svgo: true,
       namespaceIds: true,
       dryRun: false,
+      continueOnError: false,
     });
+  });
+
+  it("accepts the log options", () => {
+    const config = resolveConfig({
+      dest: "out",
+      logFile: "build/faulty.log",
+      continueOnError: true,
+    });
+    assert.equal(config.logFile, "build/faulty.log");
+    assert.equal(config.continueOnError, true);
+  });
+
+  it("rejects an empty logFile", () => {
+    assert.throws(() => resolveConfig({ dest: "out", logFile: "" }));
+  });
+
+  it("defaults shape.id.sanitize to false", () => {
+    const config = resolveConfig({ dest: "out", shape: { id: {} } });
+    assert.equal(config.shape?.id?.sanitize, false);
+    const on = resolveConfig({
+      dest: "out",
+      shape: { id: { sanitize: true } },
+    });
+    assert.equal(on.shape?.id?.sanitize, true);
   });
 
   it("accepts a function generator", () => {

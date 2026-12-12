@@ -98,7 +98,7 @@ describe("Spriter", () => {
     const spriter = new Spriter({ dest: "out", svgo: false });
     spriter.add("one.svg", "same.svg", circle);
     spriter.add("two.svg", "same.svg", circle);
-    await assert.rejects(spriter.compile(), /duplicate shape id "same"/);
+    await assert.rejects(spriter.compile(), /duplicate shape id 'same'/);
   });
 
   it("applies constructor and use() plugins", async () => {

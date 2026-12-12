@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -249,6 +250,133 @@ describe("run", () => {
         }
         return true;
       });
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("writes the faulty log before aborting in strict mode", async () => {
+    const dir = await makeTempDir("svgforge-log-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      const log = join(dir, "logs", "faulty.log");
+      await assert.rejects(
+        run({
+          inputDir: dir,
+          dest: join(dir, "out"),
+          mode: { symbol: {} },
+          svgo: false,
+          logFile: log,
+        }),
+        /Cannot load 1 file\(s\):/,
+      );
+      const body = await readFile(log, "utf8");
+      assert.equal(body.trimEnd().split("\n").length, 1);
+      assert.match(body, /bad\.svg/);
+      assert.ok(!existsSync(join(dir, "out", "sprite.symbol.svg")));
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("continues with the valid files and logs the faulty ones", async () => {
+    const dir = await makeTempDir("svgforge-cont-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      const log = join(dir, "faulty.log");
+      const result = await run({
+        inputDir: dir,
+        dest: join(dir, "out"),
+        mode: { symbol: {} },
+        svgo: false,
+        continueOnError: true,
+        logFile: log,
+      });
+      assert.equal(result.processed, 1);
+      assert.equal(result.faulty.length, 1);
+      assert.equal(result.logFile, log);
+      const sprite = await readFile(
+        join(dir, "out", "sprite.symbol.svg"),
+        "utf8",
+      );
+      assert.match(sprite, /<symbol id="good"/);
+      const body = await readFile(log, "utf8");
+      assert.match(body, /^".*bad\.svg"; .+\n$/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("fails when continue-on-error leaves no valid shapes", async () => {
+    const dir = await makeTempDir("svgforge-noneok-");
+    try {
+      const log = join(dir, "faulty.log");
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      await assert.rejects(
+        run({
+          inputDir: dir,
+          dest: join(dir, "out"),
+          mode: { symbol: {} },
+          svgo: false,
+          continueOnError: true,
+          logFile: log,
+        }),
+        /no valid shapes left/,
+      );
+      assert.match(await readFile(log, "utf8"), /bad\.svg/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("skips the faulty log on a dry run", async () => {
+    const dir = await makeTempDir("svgforge-drylog-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      const log = join(dir, "faulty.log");
+      const result = await run({
+        inputDir: dir,
+        dest: join(dir, "out"),
+        mode: { symbol: {} },
+        svgo: false,
+        dryRun: true,
+        continueOnError: true,
+        logFile: log,
+      });
+      assert.equal(result.faulty.length, 1);
+      assert.equal(result.logFile, undefined);
+      assert.ok(!existsSync(log));
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("omits the log when no file is faulty", async () => {
+    const dir = await makeTempDir("svgforge-nolog-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      const log = join(dir, "faulty.log");
+      const result = await run({
+        inputDir: dir,
+        dest: join(dir, "out"),
+        mode: { symbol: {} },
+        svgo: false,
+        logFile: log,
+      });
+      assert.equal(result.faulty.length, 0);
+      assert.equal(result.logFile, undefined);
+      assert.ok(!existsSync(log));
     } finally {
       await removeDir(dir);
     }

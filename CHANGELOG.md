@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `--log-file` / `logFile`: log faulty inputs (`"file"; reason`) to a file; written even on failure, never on `--dry-run`.
+- `--continue-on-error` / `continueOnError`: build from valid files instead of failing; faulty ones reported as warnings and in the summary.
+- Faulty load errors now name every faulty file (aggregated `FaultyFilesError`); `run()` exposes `result.faulty`.
+- `--shape-id-sanitize` / `shape.id.sanitize`: fold file names to plain `[a-z0-9-]` ids so special-char names build valid ids.
+- Shape ids accept Unicode letters/digits (NFC-normalized); leading-digit ids (XML NCName) are now faulty.
 - `view`/`stack` keep the original `viewBox` (fixes clipping when display size ≠ viewBox or origin ≠ 0).
 - Source-root attributes (`fill`, `stroke`, `role`, `aria-*`, …) preserved via `Shape.rootAttrs`; root-painted icons no longer invisible/black.
 

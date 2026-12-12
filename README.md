@@ -50,6 +50,9 @@ svgforge-ng fixtures/icons --dest out --mode defs --mode stack --mode symbol --m
 # Glob input with the ./ anchor, JSON config
 svgforge-ng --dest=out 'assets/./**/*.svg'
 svgforge-ng -C tango.json 'src/tango/./**/*.svg'
+
+# Keep going around faulty files, collect them in a log
+svgforge-ng --dest=out 'assets/./**/*.svg' --continue-on-error --log-file out/faulty.log
 ```
 
 The `./` marker sets the base directory for shape id traversal: with the pattern above, `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).

@@ -86,6 +86,7 @@ export class Spriter {
       generator: this.config.shape?.id?.generator ?? DEFAULT_SHAPE_ID.generator,
       whitespace:
         this.config.shape?.id?.whitespace ?? DEFAULT_SHAPE_ID.whitespace,
+      sanitize: this.config.shape?.id?.sanitize === true,
     };
   }
 

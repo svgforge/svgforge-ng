@@ -71,6 +71,18 @@ export const FLAGS: readonly FlagDef[] = [
     configPath: "dryRun",
   },
   {
+    name: "log-file",
+    type: "string",
+    desc: 'write faulty input files to this log file ("file"; reason per line)',
+    configPath: "logFile",
+  },
+  {
+    name: "continue-on-error",
+    type: "boolean",
+    desc: "build the sprite from the valid files instead of failing on faulty ones",
+    configPath: "continueOnError",
+  },
+  {
     name: "variables",
     type: "string",
     desc: "JSON file with custom Vento template variables",
@@ -92,6 +104,12 @@ export const FLAGS: readonly FlagDef[] = [
     type: "string",
     desc: 'replacement for whitespace in shape ids (default: "_")',
     configPath: "shape.id.whitespace",
+  },
+  {
+    name: "shape-id-sanitize",
+    type: "boolean",
+    desc: "sanitize names to plain [a-z0-9-] ids (folds accents, drops + . ~ etc.)",
+    configPath: "shape.id.sanitize",
   },
   {
     name: "shape-id-pseudo",

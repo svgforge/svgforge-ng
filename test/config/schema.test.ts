@@ -31,6 +31,8 @@ describe("config JSON schema", () => {
       "templates",
       "mode",
       "dryRun",
+      "logFile",
+      "continueOnError",
     ]) {
       assert.ok(key in schema.properties, `missing schema key: ${key}`);
     }

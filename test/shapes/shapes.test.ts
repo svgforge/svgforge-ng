@@ -12,7 +12,6 @@ import {
   DEFAULT_SHAPE_ID,
   ensureTitle,
   isValidShapeId,
-  ShapeError,
   shapeId,
   shapeToSvg,
 } from "../../src/shapes/shape.ts";
@@ -30,6 +29,20 @@ describe("isValidShapeId", () => {
     assert.equal(isValidShapeId("bad name"), false);
     assert.equal(isValidShapeId("bad#id"), false);
     assert.equal(isValidShapeId("bad/id"), false);
+  });
+
+  it("accepts unicode letters and digits", () => {
+    assert.equal(isValidShapeId("图标--编辑"), true);
+    assert.equal(isValidShapeId("Édition--aerger"), true);
+    assert.equal(isValidShapeId("_3d"), true);
+  });
+
+  it("rejects ids that would break XML ids", () => {
+    assert.equal(isValidShapeId("4ever"), false);
+    assert.equal(isValidShapeId("2008--peking"), false);
+    assert.equal(isValidShapeId("+plus"), false);
+    // decomposed accents are marks, not letters
+    assert.equal(isValidShapeId("edit\u0301"), false);
   });
 });
 
@@ -77,6 +90,28 @@ describe("shapeId", () => {
         whitespace: "_",
       }),
       "custom-actions_a.svg",
+    );
+  });
+
+  it("composes decomposed names to NFC", () => {
+    assert.equal(shapeId("actions/came\u0301ra.svg"), "actions--cam\u00e9ra");
+  });
+
+  it("sanitizes names to plain ids", () => {
+    const clean = { ...DEFAULT_SHAPE_ID, sanitize: true };
+    assert.equal(
+      shapeId("mimetypes/application-rss+xml-symbolic.svg", clean),
+      "mimetypes--application-rss-xml-symbolic",
+    );
+    assert.equal(
+      shapeId("actions/Straße Ärg.svg", clean),
+      "actions--strasse-arg",
+    );
+    assert.equal(shapeId("icon.min~hover_x.svg", clean), "icon-min-hover-x");
+    assert.equal(shapeId("+.svg", clean), "");
+    assert.equal(
+      shapeId("a/b.svg", { ...clean, generator: "icon-%s" }),
+      "icon-a--b",
     );
   });
 });
@@ -143,49 +178,104 @@ describe("loadShapes", () => {
     }
   });
 
-  it("fails on invalid XML", async () => {
+  it("collects invalid XML as faulty", async () => {
     const dir = await makeTempDir("svgforge-bad-");
     try {
       await writeFile(join(dir, "bad.svg"), "<not svg");
-      await assert.rejects(loadShapes(dir), ShapeError);
+      const { shapes, faulty } = await loadShapes(dir);
+      assert.equal(shapes.length, 0);
+      assert.equal(faulty.length, 1);
+      assert.match(faulty[0]?.file ?? "", /bad\.svg$/);
     } finally {
       await removeDir(dir);
     }
   });
 
-  it("fails on missing dimensions", async () => {
+  it("collects missing dimensions as faulty", async () => {
     const dir = await makeTempDir("svgforge-nodims-");
     try {
       await writeFile(
         join(dir, "nodims.svg"),
         '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>',
       );
-      await assert.rejects(loadShapes(dir), /cannot determine dimensions/);
+      const { faulty } = await loadShapes(dir);
+      assert.match(faulty[0]?.reason ?? "", /cannot determine dimensions/);
     } finally {
       await removeDir(dir);
     }
   });
 
-  it("fails on duplicate shape ids", async () => {
+  it("keeps the first file on duplicate shape ids, faults the rest", async () => {
     const dir = await makeTempDir("svgforge-dup-");
     try {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "a b.svg"), svg);
       await writeFile(join(dir, "a_b.svg"), svg);
-      await assert.rejects(loadShapes(dir), /duplicate shape id "a_b"/);
+      const { shapes, faulty } = await loadShapes(dir);
+      assert.equal(shapes.length, 1);
+      assert.equal(faulty.length, 1);
+      assert.match(faulty[0]?.file ?? "", /a_b\.svg$/);
+      assert.match(faulty[0]?.reason ?? "", /duplicate shape id 'a_b'/);
     } finally {
       await removeDir(dir);
     }
   });
 
-  it("skips shapes with invalid fragment ids", async () => {
+  it("loads unicode ids without any option", async () => {
+    const dir = await makeTempDir("svgforge-cjk-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await mkdir(join(dir, "图标"), { recursive: true });
+      await writeFile(join(dir, "图标", "编辑.svg"), svg);
+      const { shapes, faulty } = await loadShapes(dir);
+      assert.deepEqual(
+        shapes.map((shape) => shape.id),
+        ["图标--编辑"],
+      );
+      assert.equal(faulty.length, 0);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("rejects leading-digit ids as faulty", async () => {
+    const dir = await makeTempDir("svgforge-digit-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "4ever.svg"), svg);
+      const { shapes, faulty } = await loadShapes(dir);
+      assert.equal(shapes.length, 0);
+      assert.match(faulty[0]?.reason ?? "", /invalid shape id '4ever'/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("sanitizes ids when configured", async () => {
+    const dir = await makeTempDir("svgforge-sanitize-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "app+rss.svg"), svg);
+      const { shapes, faulty } = await loadShapes(dir, {
+        ...DEFAULT_SHAPE_ID,
+        sanitize: true,
+      });
+      assert.deepEqual(
+        shapes.map((shape) => shape.id),
+        ["app-rss"],
+      );
+      assert.equal(faulty.length, 0);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("collects shapes with invalid fragment ids as faulty", async () => {
     const dir = await makeTempDir("svgforge-badid-");
-    const errors: string[] = [];
-    const original = console.error;
-    console.error = (...args: unknown[]) => {
-      errors.push(args.map(String).join(" "));
-    };
     try {
       await writeFile(
         join(dir, "good.svg"),
@@ -197,7 +287,7 @@ describe("loadShapes", () => {
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><circle r="0.5"/></svg>',
         "utf8",
       );
-      const { shapes, excluded } = await loadShapes(dir, {
+      const { shapes, excluded, faulty } = await loadShapes(dir, {
         ...DEFAULT_SHAPE_ID,
         whitespace: " ",
       });
@@ -205,10 +295,10 @@ describe("loadShapes", () => {
         shapes.map((s) => s.id),
         ["good"],
       );
-      assert.equal(excluded, 1);
-      assert.ok(errors.some((e) => e.includes("invalid shape id")));
+      assert.equal(excluded, 0);
+      assert.equal(faulty.length, 1);
+      assert.match(faulty[0]?.reason ?? "", /invalid shape id 'bad name'/);
     } finally {
-      console.error = original;
       await removeDir(dir);
     }
   });
@@ -253,8 +343,10 @@ describe("loadShapesFromEntries", () => {
 });
 
 describe("loadShapesFromFiles", () => {
-  it("rejects non-SVG files", async () => {
-    await assert.rejects(loadShapesFromFiles(["icon.png"]), /not an SVG file/);
+  it("collects non-SVG files as faulty", async () => {
+    const { shapes, faulty } = await loadShapesFromFiles(["icon.png"]);
+    assert.equal(shapes.length, 0);
+    assert.match(faulty[0]?.reason ?? "", /not an SVG file/);
   });
 
   it("rejects empty input", async () => {

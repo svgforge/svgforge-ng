@@ -27,6 +27,7 @@ describe("public surface", { skip: !distReady && "dist not built" }, () => {
       "DEFAULT_SHAPE_ID",
       "ensureTitle",
       "ShapeError",
+      "FaultyFilesError",
       "loadConfigFile",
     ]) {
       assert.ok(

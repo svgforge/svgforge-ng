@@ -39,6 +39,8 @@ const result = await run(
 // result.warnings   — non-fatal notes from the pipeline
 // result.processed  — number of shapes read
 // result.excluded   — input files skipped because they live under dest
+// result.faulty     — input files dropped ({ file, reason }), e.g. invalid XML
+// result.logFile    — faulty-file log written this run (when `logFile` is set)
 // result.workers    — SVGO worker count used (1 = in-process)
 ```
 
@@ -48,7 +50,16 @@ const result = await run(
 | `plugins`   | `readonly Plugin[]`                 | optional, see [Plugins](#plugins)                                                                                                                                                                          |
 | `overrides` | `{ files?, entries?, onProgress? }` | `files`: explicit paths (basenames become ids); `entries`: `{ file, name }` pairs where `name` is the id source (supports nested ids like `actions/icon.svg`); `onProgress(done, total)` progress callback |
 
-`config.dryRun` resolves the file list without writing anything.
+`config.dryRun` resolves the file list without writing anything (this includes
+the faulty-file log).
+
+By default a faulty input (invalid XML, missing dimensions, duplicate or
+invalid shape id) aborts the run with a `FaultyFilesError` naming every
+faulty file. `continueOnError: true` instead builds the sprite from the
+valid files and reports the dropped ones in `result.faulty`. With
+`logFile` set, every faulty entry is additionally written to that file —
+one `"<file>"; reason` line per entry, sorted by path — before the run
+throws or succeeds. The file is only written when entries exist.
 
 ### `Spriter`
 
@@ -76,14 +87,14 @@ const result = await spriter.compile();
 | `.add(file, name, svg)` | add one shape (`svg` as string or Buffer); chainable |
 | `.use(plugin)` | add a plugin for the next `compile()`; chainable |
 | `.shapes()` | inspect the loaded shapes (ids, dimensions) before compiling (plugins run at compile time) |
-| `.compile({ onProgress? }?)` | run the pipeline for all added shapes (output naming via `config.output`) |
+| `.compile({ onProgress? }?)` | run the pipeline for all added shapes (output naming via the `mode` config) |
 
 Plugins are code; pass them to the constructor or `use()`. The JSON config
 carries data only; `defineConfig` accepts functions for programmatic use.
 
 `add()` validates its arguments eagerly; shape content is parsed at
-`compile()` (or `shapes()`) time and fails there with a `ShapeError`
-naming the file — same fail-fast contract as `run()`.
+`compile()` (or `shapes()`) time and fails there with a `FaultyFilesError`
+naming every faulty file — same fail-fast contract as `run()`.
 
 
 ### Config
@@ -107,10 +118,13 @@ Mode markup and how each sprite is consumed (`<img>`, CSS background, mask,
 | `shape.id.separator`            | `"--"`            | join nested directories, e.g. `actions/new.svg` → `actions--new` (empty string disables)                   |
 | `shape.id.generator`            | `"%s"`            | template string (`%s` = id, appended if missing) or a function `(name) => id`                              |
 | `shape.id.whitespace`           | `"_"`             | replacement for whitespace in file names                                                                   |
+| `shape.id.sanitize`             | `false`           | reduce each path segment to plain `[a-z0-9-]` (lowercase, folded accents, other chars → `-`); CLI `--shape-id-sanitize` |
 | `shape.accessibility.autoTitle` | `true`            | prepend `<title id>` when the shape has none (stripped again by default SVGO)                              |
 | `variables`                     | —                 | extra data merged into every Vento template render                                                         |
 | `templates`                     | shipped defaults  | per-mode template overrides, see below                                                                     |
 | `dryRun`                        | `false`           | resolve without writing                                                                                    |
+| `logFile`                       | —                 | write faulty inputs to this path, one `"file"; reason` line each (only when there are any)                 |
+| `continueOnError`               | `false`           | build from the valid files instead of failing; faulty inputs go to `result.faulty` and the `logFile`       |
 
 `templates: { sprite?, stylesheet?, example?, figure? }` — each a
 `{ [mode]: path }` map. Unset keys fall back to the shipped templates, so
@@ -241,10 +255,11 @@ non-empty `name`.
 
 | Export                   | Description                                                                                                                                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `shapeId(name, config?)` | derive a shape id from a relative path (`actions/x.svg` → `actions--x` by default). Honors `separator` / `generator` (string template or function) / `whitespace`. |
+| `shapeId(name, config?)` | derive a shape id from a relative path (`actions/x.svg` → `actions--x` by default). Honors `separator` / `generator` (string template or function) / `whitespace` / `sanitize`. |
 | `ensureTitle(shape)`     | prepend `<title id>` unless the shape already has one.                                                                                                             |
 | `DEFAULT_SHAPE_ID`       | the default id config.                                                                                                                                             |
 | `ShapeError`             | load/parse failures, carrying `file` and reason.                                                                                                                   |
+| `FaultyFilesError`       | aggregated faulty-input failure thrown by `run()`; carries `faults` and the `logFile` path (when one was written).                                                  |
 
 ### Config files
 
@@ -278,14 +293,18 @@ freely, but prefer `run()` unless you really need the pieces.
 | `shouldParallelize(shapes, options?)`                                                                                                                                                                           | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                     |
 | `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                      |
 | `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content` |
-| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `output`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
+| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
 | `runHook(plugins, hook, state)`                                                                                                          | drive hook lists manually (the pipeline uses this internally)                                                                                                                                                    |
 
 ## Errors
 
 - Validation problems throw `zod` errors (`defineConfig`/`resolveConfig`).
-- Unreadable shapes throw `ShapeError` (`file` + reason); duplicate ids name
-  both files; the build aborts.
+- Faulty inputs (unreadable files, invalid XML, missing dimensions, duplicate
+  or invalid shape ids) are collected per file. By default `run()` aborts with
+  a `FaultyFilesError` naming every faulty file (`faults`, plus `logFile` when
+  a faulty-file log was written); `continueOnError` builds from the valid
+  files instead. The parse helpers themselves still throw `ShapeError`
+  (`file` + reason).
 - Missing template files fail the build with a Vento/render error naming the template path.
 - A throwing plugin aborts the build with a `PluginError`.
 

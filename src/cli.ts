@@ -9,7 +9,8 @@ import { createProgressBar } from "./cli/progress.ts";
 import { printSummary } from "./cli/report.ts";
 import { loadConfigFile } from "./config/loader.ts";
 import { resolveModes } from "./config/schema.ts";
-import { run } from "./pipeline/run.ts";
+import { FaultyFilesError, faultLines, run } from "./pipeline/run.ts";
+import type { ShapeFault } from "./shapes/shape.ts";
 
 const HELP = buildHelp();
 
@@ -83,7 +84,33 @@ function describeError(error: unknown, configPath?: string): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function printWarnings(lines: readonly string[]): void {
+  if (lines.length === 0) {
+    return;
+  }
+  // Blank line separates the warning block from summary or error output.
+  console.error("");
+  for (const line of lines) {
+    console.error(line);
+  }
+}
+
+/** Warning block lines: plain warnings, then faulty files as a list. */
+function warningLines(
+  warnings: readonly string[],
+  faulty: readonly ShapeFault[],
+): string[] {
+  const lines = warnings.map((warning) => `warning: ${warning}`);
+  if (faulty.length > 0) {
+    const count = `${faulty.length} file${faulty.length === 1 ? "" : "s"}`;
+    lines.push(`warning: skipped ${count}:`, ...faultLines(faulty));
+  }
+  return lines;
+}
+
 let configPath: string | undefined;
+/** Warnings from before the pipeline (e.g. non-SVG inputs); printed last. */
+const earlyWarnings: string[] = [];
 
 try {
   const parsed = parseCliArgs(process.argv.slice(2));
@@ -112,9 +139,7 @@ try {
   let entries: InputEntry[] | undefined;
   if (parsed.positionals.length > 0) {
     const inputs = await resolveInputs(parsed.positionals);
-    for (const warning of inputs.warnings) {
-      console.error(`warning: ${warning}`);
-    }
+    earlyWarnings.push(...inputs.warnings);
     entries = inputs.entries;
   } else if (typeof config.inputDir !== "string") {
     throw new Error(
@@ -134,10 +159,6 @@ try {
   });
   progress.finish();
 
-  for (const warning of result.warnings) {
-    console.error(`warning: ${warning}`);
-  }
-
   const stats = {
     processed: result.processed,
     skipped: result.excluded,
@@ -150,6 +171,8 @@ try {
     dest: result.config.dest,
     elapsedMs: Date.now() - startedAt,
     ...(result.workers > 1 ? { concurrency: result.workers } : {}),
+    ...(result.faulty.length > 0 ? { faulty: result.faulty.length } : {}),
+    ...(result.logFile === undefined ? {} : { log: result.logFile }),
     cliVersion: readVersion(),
     dryRun: result.config.dryRun,
   };
@@ -158,7 +181,16 @@ try {
   } else if (!quiet) {
     printSummary(stats);
   }
+  // Warnings trail the summary (or JSON): the result line stays the focus,
+  // the list of skipped inputs reads as a footnote regardless of size.
+  printWarnings(
+    warningLines([...earlyWarnings, ...result.warnings], result.faulty),
+  );
 } catch (error) {
   console.error(`error: ${describeError(error, configPath)}`);
+  if (error instanceof FaultyFilesError && error.logFile !== undefined) {
+    console.error(`log: ${error.logFile}`);
+  }
+  printWarnings(warningLines(earlyWarnings, []));
   process.exit(1);
 }

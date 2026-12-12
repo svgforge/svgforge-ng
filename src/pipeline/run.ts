@@ -1,8 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SvgforgeConfig } from "../config/schema.ts";
 import { resolveConfig, resolveModes } from "../config/schema.ts";
+import { ensureDir } from "../internal/fs.ts";
 import { writeArtifacts } from "../internal/write.ts";
 import { getMode } from "../modes/registry.ts";
 import {
@@ -23,7 +24,7 @@ import {
   loadShapesFromEntries,
   loadShapesFromFiles,
 } from "../shapes/load.ts";
-import type { Shape } from "../shapes/shape.ts";
+import type { Shape, ShapeFault } from "../shapes/shape.ts";
 import { DEFAULT_SHAPE_ID, ensureTitle } from "../shapes/shape.ts";
 
 export interface RunResult {
@@ -33,6 +34,10 @@ export interface RunResult {
   readonly processed: number;
   readonly excluded: number;
   readonly workers: number;
+  /** Input files that were dropped (never rendered into a sprite). */
+  readonly faulty: readonly ShapeFault[];
+  /** Path of the faulty-file log written this run, if any. */
+  readonly logFile?: string;
 }
 
 export interface RunOverrides {
@@ -41,6 +46,56 @@ export interface RunOverrides {
   /** In-memory SVG contents by entry file, skipping disk reads. */
   readonly contents?: Readonly<Record<string, string>>;
   readonly onProgress?: (done: number, total: number) => void;
+}
+
+/**
+ * Aggregated input-processing failure. Thrown when faulty files abort the
+ * run; carries the faulty-file log path when one was written.
+ */
+export class FaultyFilesError extends Error {
+  readonly faults: readonly ShapeFault[];
+  readonly logFile?: string;
+
+  constructor(
+    message: string,
+    faults: readonly ShapeFault[],
+    logFile?: string,
+  ) {
+    super(message);
+    this.name = "FaultyFilesError";
+    this.faults = faults;
+    if (logFile !== undefined) {
+      this.logFile = logFile;
+    }
+  }
+}
+
+/**
+ * Display form for log/stderr lines: embedded double quotes would break a
+ * semicolon-CSV import of unquoted reason fields, newlines would split lines.
+ */
+function plain(value: string): string {
+  return value.replaceAll('"', "'").replaceAll(/\r?\n/g, " ");
+}
+
+/** `- "file"; reason` lines, display-sanitized (full texts, nothing shortened). */
+function faultLine(fault: ShapeFault): string {
+  return `"${plain(fault.file)}"; ${plain(fault.reason)}`;
+}
+
+export function faultLines(faults: readonly ShapeFault[]): string[] {
+  return faults.map((fault) => `- ${faultLine(fault)}`);
+}
+
+function sortByFile(faults: readonly ShapeFault[]): ShapeFault[] {
+  return [...faults].sort((a, b) =>
+    a.file < b.file ? -1 : a.file > b.file ? 1 : 0,
+  );
+}
+
+/** Text log body: one `"file"; reason` line per file, sorted by file. */
+function formatFaultLog(faults: readonly ShapeFault[]): string {
+  return `${sortByFile(faults).map(faultLine).join("\n")}\n`;
 }
 
 function asVariables(value: unknown): Record<string, unknown> {
@@ -64,6 +119,7 @@ export async function run(
     separator: config.shape?.id?.separator ?? DEFAULT_SHAPE_ID.separator,
     generator: config.shape?.id?.generator ?? DEFAULT_SHAPE_ID.generator,
     whitespace: config.shape?.id?.whitespace ?? DEFAULT_SHAPE_ID.whitespace,
+    sanitize: config.shape?.id?.sanitize === true,
   };
   // Warm up SVGO workers while shapes load from disk; their startup
   // (thread spawn plus SVGO import) would otherwise serialize in front
@@ -84,6 +140,28 @@ export async function run(
     : overrides.files
       ? await loadShapesFromFiles(overrides.files, idConfig, exclude)
       : await loadShapes(config.inputDir ?? ".", idConfig, exclude);
+  // Faulty files from loading; optimize failures are appended later. The
+  // log file (when configured) is written before every abort, so failed
+  // runs still leave the complete list behind.
+  const faulty: ShapeFault[] = [...loadedShapes.faulty];
+  async function writeFaultLog(): Promise<string | undefined> {
+    if (config.logFile === undefined || faulty.length === 0 || config.dryRun) {
+      return undefined;
+    }
+    const target = resolve(config.logFile);
+    await ensureDir(dirname(target));
+    await writeFile(target, formatFaultLog(faulty), "utf8");
+    // Report the path as configured (relative stays relative), like `dest`.
+    return config.logFile;
+  }
+  if (faulty.length > 0 && !config.continueOnError) {
+    const written = await writeFaultLog();
+    throw new FaultyFilesError(
+      `Cannot load ${faulty.length} file(s):\n${faultLines(faulty).join("\n")}`,
+      faulty,
+      written,
+    );
+  }
   const titled =
     config.shape?.accessibility?.autoTitle === false
       ? loadedShapes.shapes
@@ -126,13 +204,27 @@ export async function run(
     ordered[item.index] = item.shape;
   }
   if (failures.length > 0) {
-    throw new Error(
-      `Cannot optimize ${failures.length} shape(s):\n${failures
-        .map((failure) => `- "${failure.file}" (${failure.reason})`)
-        .join("\n")}`,
+    faulty.push(...failures);
+    if (!config.continueOnError) {
+      const written = await writeFaultLog();
+      throw new FaultyFilesError(
+        `Cannot optimize ${failures.length} shape(s):\n${faultLines(failures).join("\n")}`,
+        failures,
+        written,
+      );
+    }
+  }
+  const preparedShapes = config.continueOnError
+    ? ordered.filter((shape): shape is Shape => shape !== undefined)
+    : ordered;
+  if (preparedShapes.length === 0) {
+    const written = await writeFaultLog();
+    throw new FaultyFilesError(
+      `no valid shapes left (${faulty.length} faulty)`,
+      faulty,
+      written,
     );
   }
-  const preparedShapes = ordered;
   overrides.onProgress?.(loaded.shapes.length, loaded.shapes.length);
   const optimizedState = await runHook(plugins, "shape:optimized", {
     shapes: preparedShapes,
@@ -167,12 +259,15 @@ export async function run(
   const files = config.dryRun
     ? Object.keys(rendered.artifacts).map((name) => join(config.dest, name))
     : await writeArtifacts(config.dest, rendered.artifacts);
+  const logFile = await writeFaultLog();
   return {
     config,
     files,
     warnings: [],
-    processed: loadedShapes.shapes.length,
+    processed: loadedShapes.shapes.length - failures.length,
     excluded: loadedShapes.excluded,
     workers: useWorkers ? Math.min(poolSize, loaded.shapes.length) : 1,
+    faulty,
+    ...(logFile === undefined ? {} : { logFile }),
   };
 }

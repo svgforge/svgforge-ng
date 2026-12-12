@@ -96,6 +96,7 @@ const ShapeIdSchema = z.strictObject({
     ])
     .default("%s"),
   whitespace: z.string().default("_"),
+  sanitize: z.boolean().default(false),
 });
 
 const ConfigSchema = z.strictObject({
@@ -114,6 +115,10 @@ const ConfigSchema = z.strictObject({
   templates: TemplatesSchema.optional(),
   mode: ModeMapSchema.optional(),
   dryRun: z.boolean().default(false),
+  /** Path of the faulty-file log; written only when files failed. */
+  logFile: z.string().min(1).optional(),
+  /** Build from the valid files instead of failing when some inputs are faulty. */
+  continueOnError: z.boolean().default(false),
 });
 
 export type SvgforgeConfig = z.infer<typeof ConfigSchema>;

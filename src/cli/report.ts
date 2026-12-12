@@ -32,6 +32,10 @@ export interface SummaryStats {
   readonly concurrency?: number;
   readonly cliVersion?: string;
   readonly dryRun?: boolean;
+  /** Number of input files dropped as faulty. */
+  readonly faulty?: number;
+  /** Path of the written faulty-file log. */
+  readonly log?: string;
 }
 
 function describeMode(mode: SummaryMode): string {
@@ -42,11 +46,26 @@ function describeMode(mode: SummaryMode): string {
  * Format the end-of-run summary as a list of lines.
  */
 export function formatSummary(stats: SummaryStats): string[] {
-  const excluded = stats.skipped ? ` (${stats.skipped} excluded)` : "";
+  const extras = [
+    stats.skipped ? `${stats.skipped} excluded` : "",
+    stats.faulty ? `${stats.faulty} faulty` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const excluded = extras === "" ? "" : ` (${extras})`;
   const modes = (stats.modes ?? []).map(describeMode);
   const versionRow = stats.cliVersion
     ? [["version", `svgforge-ng ${stats.cliVersion}`]]
     : [];
+  const logRow =
+    stats.log !== undefined
+      ? [
+          [
+            "log",
+            `${stats.log}${stats.faulty ? ` (${stats.faulty} faulty)` : ""}`,
+          ],
+        ]
+      : [];
   const concurrency = stats.concurrency
     ? ` (concurrency ${stats.concurrency})`
     : "";
@@ -61,6 +80,7 @@ export function formatSummary(stats: SummaryStats): string[] {
       "output",
       `${stats.files} file${stats.files === 1 ? "" : "s"} → ${stats.dest}`,
     ],
+    ...logRow,
     ["elapsed", `${(stats.elapsedMs / 1000).toFixed(2)}s${concurrency}`],
     ...versionRow,
   ];

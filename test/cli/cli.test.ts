@@ -457,6 +457,97 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     }
   });
 
+  it("writes the log file when a faulty run fails", async () => {
+    const dir = await makeTempDir("svgforge-clogfile-");
+    const out = join(dir, "out");
+    const log = join(dir, "faulty.log");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      const result = cli(
+        dir,
+        "--dest",
+        out,
+        "--mode",
+        "symbol",
+        "--no-svgo",
+        "--log-file",
+        log,
+      );
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /Cannot load 1 file\(s\)/);
+      assert.match(result.stderr, new RegExp(`log: ${log}`));
+      assert.ok(existsSync(log));
+      assert.match(await readFile(log, "utf8"), /bad\.svg/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("continues on error, builds the rest and logs the faulty file", async () => {
+    const dir = await makeTempDir("svgforge-contcli-");
+    const out = join(dir, "out");
+    const log = join(dir, "faulty.log");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      const result = cli(
+        dir,
+        "--dest",
+        out,
+        "--mode",
+        "symbol",
+        "--no-svgo",
+        "--continue-on-error",
+        "--log-file",
+        log,
+      );
+      assert.equal(result.status, 0);
+      assert.match(result.stderr, /warning: skipped 1 file:/);
+      assert.match(result.stderr, /- "[^"]*bad\.svg"; /);
+      // warnings trail the summary, they do not split progress and result
+      assert.ok(
+        result.stderr.indexOf("warning: skipped") >
+          result.stderr.indexOf("shapes    1 processed"),
+        "expected warnings after the summary",
+      );
+      assert.ok(existsSync(join(out, "sprite.symbol.svg")));
+      assert.ok(existsSync(log));
+      assert.match(result.stderr, /shapes\s+1 processed \(1 faulty\)/);
+      assert.match(result.stderr, new RegExp(`log\\s+${log} \\(1 faulty\\)`));
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("does not write the log file on a dry run", async () => {
+    const dir = await makeTempDir("svgforge-drycli-");
+    const out = join(dir, "out");
+    const log = join(dir, "faulty.log");
+    try {
+      await writeFile(join(dir, "bad.svg"), "<not svg");
+      const result = cli(
+        join(dir, "bad.svg"),
+        "--dest",
+        out,
+        "--mode",
+        "symbol",
+        "--no-svgo",
+        "--dry-run",
+        "--log-file",
+        log,
+      );
+      assert.notEqual(result.status, 0);
+      assert.ok(!existsSync(log));
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
   it("builds only the requested modes", async () => {
     const out = await makeTempDir("svgforge-multimode-");
     try {
@@ -555,6 +646,47 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
       assert.equal(result.status, 0);
     } finally {
       await removeDir(out);
+    }
+  });
+
+  it("sanitizes ids with --shape-id-sanitize", async () => {
+    const dir = await makeTempDir("svgforge-sanitizecli-");
+    const out = join(dir, "out");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "app+rss.svg"), svg);
+      await writeFile(join(dir, "Straße Ärg.svg"), svg);
+      const result = cli(
+        dir,
+        "--dest",
+        out,
+        "--mode",
+        "symbol",
+        "--no-svgo",
+        "--shape-id-sanitize",
+      );
+      assert.equal(result.status, 0);
+      const sprite = await readFile(join(out, "sprite.symbol.svg"), "utf8");
+      assert.match(sprite, /<symbol id="app-rss"/);
+      assert.match(sprite, /<symbol id="strasse-arg"/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("fails on special-char ids without sanitize", async () => {
+    const dir = await makeTempDir("svgforge-plus-");
+    const out = join(dir, "out");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "app+rss.svg"), svg);
+      const result = cli(dir, "--dest", out, "--mode", "symbol", "--no-svgo");
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /invalid shape id 'app\+rss'/);
+    } finally {
+      await removeDir(dir);
     }
   });
 

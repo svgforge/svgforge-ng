@@ -55,6 +55,10 @@
             "whitespace": {
               "default": "_",
               "type": "string"
+            },
+            "sanitize": {
+              "default": false,
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -181,6 +185,14 @@
       }
     },
     "dryRun": {
+      "default": false,
+      "type": "boolean"
+    },
+    "logFile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "continueOnError": {
       "default": false,
       "type": "boolean"
     }

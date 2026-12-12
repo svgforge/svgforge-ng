@@ -5,7 +5,6 @@ import { optimizeShapes } from "../../src/optimize/svgo.ts";
 import { loadShapesFromFiles } from "../../src/shapes/load.ts";
 import { parseOptimizedShape, parseShape } from "../../src/shapes/parse.ts";
 import type { Shape } from "../../src/shapes/shape.ts";
-import { ShapeError } from "../../src/shapes/shape.ts";
 import { repoRoot } from "../helpers.ts";
 
 const corpusSingle = join(repoRoot(), "fixtures", "corpus", "single");
@@ -97,29 +96,26 @@ describe("real-world corpus", () => {
     assert.doesNotMatch(optimized?.innerSvg ?? "", /inkscape:/);
   });
 
-  it("fails fast on dimension-less SVGs (no resvg fallback by design)", async () => {
-    await assert.rejects(
-      loadShapesFromFiles([join(cliFixtures, "without-dims.svg")]),
-      (error: unknown) =>
-        error instanceof ShapeError &&
-        /cannot determine dimensions/.test(error.message),
-    );
+  it("collects dimension-less SVGs as faulty (no resvg fallback by design)", async () => {
+    const { faulty } = await loadShapesFromFiles([
+      join(cliFixtures, "without-dims.svg"),
+    ]);
+    assert.equal(faulty.length, 1);
+    assert.match(faulty[0]?.reason ?? "", /cannot determine dimensions/);
   });
 
-  it("fails fast on entity SVGs (same xmldom as the old tool)", async () => {
-    await assert.rejects(
-      loadShapesFromFiles([
-        join(repoRoot(), "fixtures", "corpus", "special", "with-entity.svg"),
-      ]),
-      ShapeError,
-    );
+  it("collects entity SVGs as faulty (same xmldom as the old tool)", async () => {
+    const { faulty } = await loadShapesFromFiles([
+      join(repoRoot(), "fixtures", "corpus", "special", "with-entity.svg"),
+    ]);
+    assert.equal(faulty.length, 1);
   });
 
-  it("fails fast on invalid XML, naming the file", async () => {
-    await assert.rejects(
-      loadShapesFromFiles([join(cliFixtures, "invalid.svg")]),
-      (error: unknown) =>
-        error instanceof ShapeError && /invalid\.svg/.test(error.message),
-    );
+  it("collects invalid XML as faulty, naming the file", async () => {
+    const { faulty } = await loadShapesFromFiles([
+      join(cliFixtures, "invalid.svg"),
+    ]);
+    assert.equal(faulty.length, 1);
+    assert.match(faulty[0]?.file ?? "", /invalid\.svg/);
   });
 });

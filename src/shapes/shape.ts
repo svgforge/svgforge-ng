@@ -35,24 +35,59 @@ export interface ShapeIdConfig {
   readonly separator: string;
   readonly generator: IdGenerator;
   readonly whitespace: string;
+  /** Sanitize names to plain ASCII ids (`[a-z0-9-]`), one segment at a time. */
+  readonly sanitize?: boolean;
 }
 
 export const DEFAULT_SHAPE_ID: ShapeIdConfig = {
   separator: "--",
   generator: "%s",
   whitespace: "_",
+  sanitize: false,
 };
+
+/**
+ * Letters NFKD decomposition cannot fold to ASCII.
+ */
+const SANITIZE_FOLDINGS: ReadonlyArray<readonly [string, string]> = [
+  ["ß", "ss"],
+  ["æ", "ae"],
+  ["œ", "oe"],
+  ["ø", "o"],
+  ["đ", "d"],
+  ["ð", "d"],
+  ["þ", "th"],
+  ["ł", "l"],
+];
+
+function sanitizeSegment(segment: string): string {
+  let text = segment
+    .normalize("NFKD")
+    .replaceAll(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  for (const [from, to] of SANITIZE_FOLDINGS) {
+    text = text.replaceAll(from, to);
+  }
+  return text.replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-+|-+$/g, "");
+}
 
 /**
  * Derive a shape id from a relative path.
  *
  * With a string template the directory parts are joined with `separator`,
  * whitespace is replaced with `whitespace`, the `.svg` extension is dropped
- * and the result is formatted into the template. A function generator receives
+ * and the result is formatted into the template. With `sanitize` every path
+ * segment becomes a plain ASCII id (`[a-z0-9]`, `-` for the rest, folded
+ * diacritics) before the segments are joined. A function generator receives
  * the relative path unchanged and owns the whole mapping.
  */
+/**
+ * A shape id is a fragment identifier and an XML `id` attribute: Unicode
+ * letters and digits plus `_.:~-`, and no leading digit (NCName start).
+ * Names must be NFC-normalized (decomposed combining marks are not letters).
+ */
 export function isValidShapeId(id: string): boolean {
-  return id.length > 0 && /^[A-Za-z0-9_.:~-]+$/.test(id);
+  return /^(?!\p{N})[\p{L}\p{N}_.:~-]+$/u.test(id);
 }
 
 export function shapeId(
@@ -65,25 +100,43 @@ export function shapeId(
   const template = config.generator.includes("%s")
     ? config.generator
     : `${config.generator}%s`;
+  if (config.sanitize) {
+    const parts = name
+      .replace(/\.svg$/, "")
+      .split("/")
+      .map(sanitizeSegment)
+      .filter(Boolean);
+    return format(template, parts.join(config.separator));
+  }
   const pathname = config.separator
     ? name.split("/").join(config.separator)
     : name;
+  // Compose to NFC so decomposed file names (e.g. macOS NFD) yield ids
+  // whose accented letters are single `\p{L}` code points, not base + mark.
   return format(
     template,
     basename(
       pathname.replaceAll(/\s+/g, () => config.whitespace),
       ".svg",
     ),
-  );
+  ).normalize("NFC");
+}
+
+/** A faulty input file: which file and why it could not be used. */
+export interface ShapeFault {
+  readonly file: string;
+  readonly reason: string;
 }
 
 export class ShapeError extends Error {
   readonly file: string;
+  readonly reason: string;
 
   constructor(file: string, reason: string) {
     super(`Cannot load shape "${file}" (${reason})`);
     this.name = "ShapeError";
     this.file = file;
+    this.reason = reason;
   }
 }
 
@@ -128,7 +181,8 @@ export function ensureTitle(shape: Shape): Shape {
   }
   return {
     ...shape,
-    // Shape ids pass isValidShapeId ([A-Za-z0-9_.:~-]+) before titles are
+    // Shape ids pass isValidShapeId (Unicode letters/digits plus ._:~-)
+    // before titles are
     // added, so the id is embeddable as text without escaping.
     innerSvg: `<title>${shape.id}</title>${shape.innerSvg}`,
   };

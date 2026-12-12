@@ -27,10 +27,15 @@ export {
   resolveModes,
 } from "./config/schema.ts";
 export type { RunOverrides, RunResult } from "./pipeline/run.ts";
-export { run } from "./pipeline/run.ts";
+export { FaultyFilesError, run } from "./pipeline/run.ts";
 export type { Hook, HookFn, PipelineState, Plugin } from "./plugins/types.ts";
 export { definePlugin, PluginError } from "./plugins/types.ts";
-export type { IdGenerator, Shape, ShapeIdConfig } from "./shapes/shape.ts";
+export type {
+  IdGenerator,
+  Shape,
+  ShapeFault,
+  ShapeIdConfig,
+} from "./shapes/shape.ts";
 export {
   DEFAULT_SHAPE_ID,
   ensureTitle,

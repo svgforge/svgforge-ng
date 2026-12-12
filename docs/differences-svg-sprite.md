@@ -40,8 +40,8 @@ You can easily create plugins and do almost anything you want.
 | JS/ESM configs | `--config config.mjs` | hard error (JSON only) | values to JSON, functions via `defineConfig` |
 | `--watch` | rebuild on change | not supported | watcher + `run()` |
 | `--ignore` / `--filter` | glob include/exclude | not supported | filter before `run()` |
-| `--log` / custom logger | `info`/`verbose`/`debug` | warnings + summary on stderr (`--quiet` silences) | — |
+| `--log` / custom logger | `info`/`verbose`/`debug` | warnings + summary on stderr (`--quiet` silences); faulty inputs optionally in a log file | `--log-file <path>` |
 | short geometry flags | `-w/-h/-p/-b/-m` | not supported | — |
-| resvg dimension fallback | render without dims | `ShapeError` naming the file | add dims to sources |
-| XML entities | `<!ENTITY …>` | `ShapeError` (same xmldom as old) | expand entities before building |
+| resvg dimension fallback | render without dims | `FaultyFilesError` naming every faulty file | add dims to sources |
+| XML entities | `<!ENTITY …>` | faulty file (`FaultyFilesError`, same xmldom as old) | expand entities before building |
 | unknown CLI options | yargs ignores them silently | hard error naming the option | fix the typo (deliberate: fail fast beats silent ignore) |

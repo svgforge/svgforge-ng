@@ -79,7 +79,7 @@ Shape fields you can rewrite (all `readonly`, replace via spread):
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `id` | `string` | must stay a valid fragment id: `[A-Za-z0-9_.:~-]+` |
+| `id` | `string` | must stay a valid fragment id: Unicode letters/digits plus `_.:~-`, no leading digit |
 | `viewBox` | `string` | e.g. `"0 0 24 24"` |
 | `width` / `height` | `number` | used by dims stylesheets and examples |
 | `innerSvg` | `string` | markup inside the root `<svg>`, already validated |
