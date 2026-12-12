@@ -14,6 +14,14 @@ export interface Shape {
    * declared on `<svg>`, so they must survive until optimization.
    */
   readonly rootNamespaces?: Readonly<Record<string, string>>;
+  /**
+   * Non-structural attributes from the source root `<svg>` (paint, stroke,
+   * class, style, role, aria-*, preserveAspectRatio, …). Carried through the
+   * pipeline and applied to the sprite's per-shape root element so icons that
+   * set fill/stroke on the root keep rendering. `xmlns*`, `viewBox`, `width`,
+   * `height`, `id` and `version` are handled separately and excluded here.
+   */
+  readonly rootAttrs?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -79,6 +87,22 @@ export class ShapeError extends Error {
   }
 }
 
+/**
+ * Serialize attributes as ` name="value"` chunks (leading space each), XML
+ * escaped. Empty string when there are none, so templates can append it
+ * directly after the last fixed attribute.
+ */
+export function serializeAttrs(
+  attrs: Readonly<Record<string, string>> | undefined,
+): string {
+  if (attrs === undefined) {
+    return "";
+  }
+  return Object.entries(attrs)
+    .map(([name, value]) => ` ${name}="${escapeXmlAttr(value)}"`)
+    .join("");
+}
+
 export function shapeToSvg(shape: Shape): string {
   // Internal SVGO transport document, not sprite output: the optimizer
   // needs a standalone `<svg>` (including root namespace declarations,
@@ -88,7 +112,10 @@ export function shapeToSvg(shape: Shape): string {
   const namespaces = Object.entries(shape.rootNamespaces ?? {})
     .map(([name, value]) => ` ${name}="${escapeXmlAttr(value)}"`)
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg"${namespaces} viewBox="${shape.viewBox}" width="${shape.width}" height="${shape.height}">${shape.innerSvg}</svg>`;
+  // Root attributes ride along so SVGO sees the real paint context (else
+  // `removeUselessStrokeAndFill` strips child stroke/fill it deems unused).
+  const attrs = serializeAttrs(shape.rootAttrs);
+  return `<svg xmlns="http://www.w3.org/2000/svg"${namespaces}${attrs} viewBox="${shape.viewBox}" width="${shape.width}" height="${shape.height}">${shape.innerSvg}</svg>`;
 }
 
 /**

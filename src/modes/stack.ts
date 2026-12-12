@@ -1,11 +1,14 @@
 import { resolve } from "node:path";
 import { env, renderHtmlExample } from "../render/vento.ts";
 import type { Shape } from "../shapes/shape.ts";
+import { serializeAttrs } from "../shapes/shape.ts";
 import { dims } from "./dims.ts";
 import type { Mode, ModeFiles } from "./types.ts";
 
 export interface StackItem {
   readonly id: string;
+  readonly viewBox: string;
+  readonly attrs: string;
   readonly width: number;
   readonly height: number;
   readonly inner: string;
@@ -25,6 +28,8 @@ export function layoutStack(shapes: readonly Shape[]): StackLayout {
     height = Math.max(height, shape.height);
     return {
       id: shape.id,
+      viewBox: shape.viewBox,
+      attrs: serializeAttrs(shape.rootAttrs),
       width: shape.width,
       height: shape.height,
       inner: shape.innerSvg,

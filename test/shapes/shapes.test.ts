@@ -299,6 +299,20 @@ describe("shapeToSvg", () => {
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3" width="2" height="3"><circle/></svg>',
     );
   });
+
+  it("carries root attributes onto the transport root, escaped", () => {
+    assert.equal(
+      shapeToSvg({
+        id: "x",
+        viewBox: "0 0 2 3",
+        width: 2,
+        height: 3,
+        innerSvg: "<circle/>",
+        rootAttrs: { fill: "red", "aria-label": 'a"b' },
+      }),
+      '<svg xmlns="http://www.w3.org/2000/svg" fill="red" aria-label="a&quot;b" viewBox="0 0 2 3" width="2" height="3"><circle/></svg>',
+    );
+  });
 });
 
 describe("escapeXmlAttr", () => {

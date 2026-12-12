@@ -1,12 +1,14 @@
 import { resolve } from "node:path";
 import { env, renderHtmlExample } from "../render/vento.ts";
 import type { Shape } from "../shapes/shape.ts";
+import { serializeAttrs } from "../shapes/shape.ts";
 import { dims } from "./dims.ts";
 import type { Mode, ModeFiles } from "./types.ts";
 
 export interface SymbolItem {
   readonly id: string;
   readonly viewBox: string;
+  readonly attrs: string;
   readonly inner: string;
 }
 
@@ -14,6 +16,7 @@ export function symbolItems(shapes: readonly Shape[]): SymbolItem[] {
   return shapes.map((shape) => ({
     id: shape.id,
     viewBox: shape.viewBox,
+    attrs: serializeAttrs(shape.rootAttrs),
     inner: shape.innerSvg,
   }));
 }

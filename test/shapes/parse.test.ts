@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { optimize } from "svgo";
-import { DEFAULT_SVGO_CONFIG } from "../../src/optimize/svgo.ts";
+import {
+  DEFAULT_SVGO_CONFIG,
+  optimizeShapes,
+} from "../../src/optimize/svgo.ts";
 import {
   parseNamedShape,
   parseOptimizedShape,
@@ -15,6 +18,8 @@ const shape: Shape = {
   height: 8,
   innerSvg: "<circle/>",
 };
+
+const idConfig = { separator: "--", generator: "%s", whitespace: "_" } as const;
 
 describe("parseOptimizedShape", () => {
   it("matches a full DOM parse on optimized output", () => {
@@ -48,5 +53,43 @@ describe("parseOptimizedShape", () => {
 
   it("fails fast on malformed optimizer output", () => {
     assert.throws(() => parseOptimizedShape(shape, "not xml at all"));
+  });
+});
+
+describe("root attributes", () => {
+  it("keeps non-structural root attributes, excludes structural ones", () => {
+    const raw =
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="src" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon" role="img" aria-label="Hi" preserveAspectRatio="none"><path d="M4 12h16"/></svg>';
+    const parsed = parseNamedShape("a.svg", "a.svg", idConfig, raw);
+    assert.deepEqual(parsed.rootAttrs, {
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      class: "icon",
+      role: "img",
+      "aria-label": "Hi",
+      preserveAspectRatio: "none",
+    });
+    assert.deepEqual(parsed.rootNamespaces, {
+      "xmlns:xlink": "http://www.w3.org/1999/xlink",
+    });
+  });
+
+  it("preserves root paint attributes through SVGO", () => {
+    const raw =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/></svg>';
+    const parsed = parseNamedShape("a.svg", "a.svg", idConfig, raw);
+    const [out] = optimizeShapes([parsed]);
+    assert.equal(out?.rootAttrs?.fill, "none");
+    assert.equal(out?.rootAttrs?.stroke, "currentColor");
+    assert.equal(out?.rootAttrs?.["stroke-width"], "2");
+  });
+
+  it("decodes entities when re-reading optimized root attributes", () => {
+    const out = parseOptimizedShape(
+      shape,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" aria-label="say &quot;hi&quot; &amp; bye"><circle/></svg>',
+    );
+    assert.equal(out.rootAttrs?.["aria-label"], 'say "hi" & bye');
   });
 });

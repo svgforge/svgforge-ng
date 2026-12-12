@@ -9,6 +9,7 @@ import { renderSymbol } from "../../src/modes/symbol.ts";
 import type { ModeFiles } from "../../src/modes/types.ts";
 import { layoutViewStrip, renderView } from "../../src/modes/view.ts";
 import { env, renderHtmlExample } from "../../src/render/vento.ts";
+import { parseShape } from "../../src/shapes/parse.ts";
 import type { Shape } from "../../src/shapes/shape.ts";
 
 const circle: Shape = {
@@ -145,6 +146,143 @@ describe("layoutViewStrip / layoutStack", () => {
     const stack = layoutStack([circle, rect]);
     assert.equal(stack.width, 48);
     assert.equal(stack.height, 24);
+  });
+});
+
+describe("viewBox fidelity", () => {
+  // display size differs from the viewBox coordinate system (scaled icon)
+  const scaled: Shape = {
+    id: "scaled",
+    viewBox: "0 0 48 48",
+    width: 24,
+    height: 24,
+    innerSvg: '<circle cx="24" cy="24" r="18"/>',
+  };
+  // viewBox with a non-zero origin
+  const offset: Shape = {
+    id: "offset",
+    viewBox: "10 20 100 100",
+    width: 100,
+    height: 100,
+    innerSvg: '<rect x="10" y="20" width="100" height="100"/>',
+  };
+
+  it("view keeps the original viewBox on the nested svg", async () => {
+    const out = await renderView(
+      [scaled, offset],
+      files("sprite.view.svg", "view"),
+    );
+    const svg = out["sprite.view.svg"] as string;
+    // nested svg maps the real coordinate system into the display-size viewport
+    assert.match(
+      svg,
+      /<svg x="0" y="0" width="24" height="24" viewBox="0 0 48 48">/,
+    );
+    assert.match(
+      svg,
+      /<svg x="24" y="0" width="100" height="100" viewBox="10 20 100 100">/,
+    );
+    // fragment views and outer canvas stay in display units
+    assert.match(svg, /<view id="scaled" viewBox="0 0 24 24"\/>/);
+    assert.match(svg, /<view id="offset" viewBox="24 0 100 100"\/>/);
+    assert.match(
+      svg,
+      /^<svg xmlns="[^"]*" width="124" height="100" viewBox="0 0 124 100">/,
+    );
+  });
+
+  it("stack keeps the original viewBox on the nested svg", async () => {
+    const out = await renderStack(
+      [scaled, offset],
+      files("sprite.stack.svg", "stack"),
+    );
+    const svg = out["sprite.stack.svg"] as string;
+    assert.match(svg, /<svg id="scaled" viewBox="0 0 48 48">/);
+    assert.match(svg, /<svg id="offset" viewBox="10 20 100 100">/);
+    // outer canvas stays in display units (max width/height)
+    assert.match(svg, /^<svg xmlns="[^"]*" viewBox="0 0 100 100">/);
+  });
+
+  it("preserves a divergent viewBox from raw svg through parse", async () => {
+    const raw =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/></svg>';
+    const shape = parseShape("scaled.svg", raw);
+    assert.equal(shape.viewBox, "0 0 48 48");
+    assert.equal(shape.width, 24);
+    const view = await renderView([shape], files("sprite.view.svg", "view"));
+    assert.match(
+      view["sprite.view.svg"] as string,
+      /viewBox="0 0 48 48"><circle/,
+    );
+    const stack = await renderStack(
+      [shape],
+      files("sprite.stack.svg", "stack"),
+    );
+    assert.match(
+      stack["sprite.stack.svg"] as string,
+      /viewBox="0 0 48 48"><circle/,
+    );
+  });
+});
+
+describe("root attributes", () => {
+  const painted: Shape = {
+    id: "painted",
+    viewBox: "0 0 24 24",
+    width: 24,
+    height: 24,
+    innerSvg: '<path d="M4 12h16"/>',
+    rootAttrs: { fill: "none", stroke: "currentColor", "stroke-width": "2" },
+  };
+
+  it("symbol applies root attrs to the symbol", async () => {
+    const out = await renderSymbol(
+      [painted],
+      files("sprite.symbol.svg", "symbol"),
+    );
+    assert.match(
+      out["sprite.symbol.svg"] as string,
+      /<symbol id="painted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">/,
+    );
+  });
+
+  it("defs applies root attrs to the group", async () => {
+    const out = await renderDefs([painted], files("sprite.defs.svg", "defs"));
+    assert.match(
+      out["sprite.defs.svg"] as string,
+      /<g id="painted" fill="none" stroke="currentColor" stroke-width="2">/,
+    );
+  });
+
+  it("view applies root attrs to the nested svg", async () => {
+    const out = await renderView([painted], files("sprite.view.svg", "view"));
+    assert.match(
+      out["sprite.view.svg"] as string,
+      /<svg x="0" y="0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">/,
+    );
+  });
+
+  it("stack applies root attrs to the nested svg", async () => {
+    const out = await renderStack(
+      [painted],
+      files("sprite.stack.svg", "stack"),
+    );
+    assert.match(
+      out["sprite.stack.svg"] as string,
+      /<svg id="painted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">/,
+    );
+  });
+
+  it("preserves root stroke from raw svg through parse and render", async () => {
+    const raw =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/></svg>';
+    const shape = parseShape("line.svg", raw);
+    assert.equal(shape.rootAttrs?.stroke, "currentColor");
+    const out = await renderSymbol(
+      [shape],
+      files("sprite.symbol.svg", "symbol"),
+    );
+    assert.match(out["sprite.symbol.svg"] as string, /stroke="currentColor"/);
   });
 });
 

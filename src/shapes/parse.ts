@@ -1,6 +1,25 @@
 import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
+import { unescapeXmlAttr } from "../internal/xml.ts";
 import type { Shape, ShapeIdConfig } from "./shape.ts";
 import { DEFAULT_SHAPE_ID, ShapeError, shapeId } from "./shape.ts";
+
+/**
+ * Root attributes handled elsewhere (dimensions, identity, namespaces) or
+ * irrelevant to the sprite; everything else on the source `<svg>` is kept as
+ * `rootAttrs` so root-level paint/stroke/aria/class survive.
+ */
+const STRUCTURAL_ROOT_ATTRS = new Set([
+  "xmlns",
+  "viewBox",
+  "width",
+  "height",
+  "id",
+  "version",
+]);
+
+function isStructuralAttr(name: string): boolean {
+  return STRUCTURAL_ROOT_ATTRS.has(name) || name.startsWith("xmlns:");
+}
 
 function parseLength(value: string | null): number | undefined {
   if (value === null) {
@@ -108,6 +127,15 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
       rootNamespaces[name] = value;
     }
   }
+  // Whatever non-structural attributes SVGO left on the root (it may move
+  // some onto children or drop defaults). Values are entity-decoded so the
+  // record stays consistent with the DOM path and re-escapes cleanly.
+  const rootAttrs: Record<string, string> = {};
+  for (const [, name, value] of rootTag.matchAll(/ ([^\s=/>]+)="([^"]*)"/g)) {
+    if (name !== undefined && value !== undefined && !isStructuralAttr(name)) {
+      rootAttrs[name] = unescapeXmlAttr(value);
+    }
+  }
   return {
     id: shape.id,
     viewBox,
@@ -117,6 +145,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
       .slice(openEnd + 1, closeStart)
       .replaceAll(/ xmlns(?::[^\s=]+)?="[^"]*"/g, ""),
     ...(Object.keys(rootNamespaces).length > 0 ? { rootNamespaces } : {}),
+    ...(Object.keys(rootAttrs).length > 0 ? { rootAttrs } : {}),
   };
 }
 
@@ -152,12 +181,20 @@ export function parseNamedShape(
   // Preserve root namespace declarations for the SVGO transport:
   // `removeEditorsNSData` only strips prefixes declared via `xmlns:*`
   // on `<svg>`. Without them editor attributes survive optimization.
+  // Non-structural root attributes (fill, stroke, class, aria, …) are kept
+  // separately so they reach the sprite's per-shape root element.
   const rootNamespaces: Record<string, string> = {};
+  const rootAttrs: Record<string, string> = {};
   const attrs = root.attributes;
   for (let index = 0; index < attrs.length; index++) {
     const attr = attrs.item(index);
-    if (attr?.name.startsWith("xmlns:") === true) {
+    if (!attr) {
+      continue;
+    }
+    if (attr.name.startsWith("xmlns:")) {
       rootNamespaces[attr.name] = attr.value;
+    } else if (!isStructuralAttr(attr.name)) {
+      rootAttrs[attr.name] = attr.value;
     }
   }
 
@@ -174,5 +211,6 @@ export function parseNamedShape(
     // on the root declarations; non-editor ones stay on the root.
     innerSvg: parts.join("").replaceAll(/ xmlns(?::[^\s=]+)?="[^"]*"/g, ""),
     ...(Object.keys(rootNamespaces).length > 0 ? { rootNamespaces } : {}),
+    ...(Object.keys(rootAttrs).length > 0 ? { rootAttrs } : {}),
   };
 }

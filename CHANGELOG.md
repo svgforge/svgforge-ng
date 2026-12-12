@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- `view`/`stack` keep the original `viewBox` (fixes clipping when display size ≠ viewBox or origin ≠ 0).
+- Source-root attributes (`fill`, `stroke`, `role`, `aria-*`, …) preserved via `Shape.rootAttrs`; root-painted icons no longer invisible/black.
+
 ## 0.9.2
 
 - CLI short flags: `-m` for `--mode`, `-n` for `--dry-run`. The help output lists
