@@ -26,12 +26,32 @@ const EMPTY: ParsedCli = {
   showHelp: false,
 };
 
-function setPath(
+/**
+ * Reject segments that would walk the prototype chain instead of an own
+ * property. `configPath` values are fixed in the flag table, so this never
+ * fires today; it keeps the nested assignment below from being a
+ * prototype-pollution vector if a path ever becomes dynamic.
+ */
+function assertOwnSegment(segment: string): void {
+  if (
+    segment === "__proto__" ||
+    segment === "constructor" ||
+    segment === "prototype"
+  ) {
+    throw new Error(`refusing prototype segment "${segment}" in a config path`);
+  }
+}
+
+/** Assign `value` at the dotted `path` of `target`, creating objects as needed. */
+export function setPath(
   target: Record<string, unknown>,
   path: string,
   value: unknown,
 ): void {
   const parts = path.split(".");
+  for (const part of parts) {
+    assertOwnSegment(part);
+  }
   let cur: Record<string, unknown> = target;
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i] as string;
