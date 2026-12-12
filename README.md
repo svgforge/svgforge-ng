@@ -141,6 +141,13 @@ pnpm test      # build + node --test (unit, golden files, CLI e2e)
 pnpm test:src  # node --test against src, no build (dist integration tests skip)
 ```
 
+Install the built CLI globally as `svgforge-ng` for local testing (links to this
+checkout, so `pnpm build` updates it without reinstalling):
+
+```sh
+pnpm install-dev
+```
+
 Run the CLI from source during development:
 
 ```sh

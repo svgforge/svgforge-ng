@@ -16,6 +16,7 @@ pnpm test         # build + node --test "test/**/*.test.ts" (includes dist integ
 pnpm test:src     # node --test without build; dist-dependent tests skip
 pnpm test:coverage # src coverage via node --experimental-test-coverage
 pnpm schema       # build + emit schema/svgforge-config.schema.json
+pnpm install-dev  # build + link the CLI globally as svgforge-ng for local testing
 ```
 
 Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
