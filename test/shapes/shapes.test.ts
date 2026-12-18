@@ -114,6 +114,13 @@ describe("shapeId", () => {
       "icon-a--b",
     );
   });
+
+  it("trims dashes at the edges without a backtracking regex", () => {
+    const clean = { ...DEFAULT_SHAPE_ID, sanitize: true };
+    assert.equal(shapeId("---.svg", clean), "");
+    assert.equal(shapeId("---logo---.svg", clean), "logo");
+    assert.equal(shapeId(`a${"-".repeat(10_000)}b.svg`, clean), "a-b");
+  });
 });
 
 describe("loadShapes", () => {

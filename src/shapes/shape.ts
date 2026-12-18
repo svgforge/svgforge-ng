@@ -68,7 +68,12 @@ function sanitizeSegment(segment: string): string {
   for (const [from, to] of SANITIZE_FOLDINGS) {
     text = text.replaceAll(from, to);
   }
-  return text.replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-+|-+$/g, "");
+  // Collapse runs first, then trim at most one leading/trailing dash by
+  // index: a regex like /^-+|-+$/ backtracks quadratically on long dash runs.
+  const slug = text.replaceAll(/[^a-z0-9]+/g, "-");
+  const start = slug.startsWith("-") ? 1 : 0;
+  const end = slug.endsWith("-") ? slug.length - 1 : slug.length;
+  return slug.slice(start, end);
 }
 
 /**

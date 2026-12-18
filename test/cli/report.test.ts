@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatSummary } from "../../src/cli/report.ts";
+import { formatSummary, printSummary } from "../../src/cli/report.ts";
 
 const base = {
   processed: 213,
@@ -74,5 +74,39 @@ describe("formatSummary", () => {
     const lines = formatSummary(base);
     assert.equal(lines.length, 4);
     assert.ok(lines.every((line) => !line.startsWith("version")));
+  });
+
+  it("reports the log file with its faulty count", () => {
+    const lines = formatSummary({
+      ...base,
+      log: "out/faulty.log",
+      faulty: 2,
+    });
+    assert.equal(lines[3], "log       out/faulty.log (2 faulty)");
+    assert.equal(lines[2], "output    3 files → ./src/tango");
+  });
+
+  it("reports the log file without a faulty count", () => {
+    const lines = formatSummary({ ...base, log: "out/faulty.log" });
+    assert.equal(lines[3], "log       out/faulty.log");
+  });
+});
+
+describe("printSummary", () => {
+  it("writes every formatted line to the stream", () => {
+    const written: string[] = [];
+    const stream = {
+      write: (chunk: string) => {
+        written.push(chunk);
+        return true;
+      },
+    } as unknown as NodeJS.WriteStream;
+    printSummary({ ...base, log: "f.log", faulty: 1 }, stream);
+    assert.equal(
+      written.length,
+      formatSummary({ ...base, log: "f.log", faulty: 1 }).length,
+    );
+    assert.ok(written.every((line) => line.endsWith("\n")));
+    assert.ok(written.some((line) => line.startsWith("log")));
   });
 });

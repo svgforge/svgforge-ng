@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../../src/pipeline/run.ts";
 import { fixtureDir, makeTempDir, removeDir } from "../helpers.ts";
@@ -308,6 +308,41 @@ describe("run", () => {
       assert.match(sprite, /<symbol id="good"/);
       const body = await readFile(log, "utf8");
       assert.match(body, /^".*bad\.svg"; .+\n$/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("sorts the log by file and keeps each fault reason", async () => {
+    const dir = await makeTempDir("svgforge-logdetails-");
+    try {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      await writeFile(join(dir, "good.svg"), svg);
+      await writeFile(join(dir, "z-bad.svg"), "<not svg");
+      await writeFile(join(dir, "a-bad.svg"), "<also not svg");
+      await writeFile(join(dir, "3d-view.svg"), svg);
+      const log = join(dir, "faulty.log");
+      const result = await run({
+        inputDir: dir,
+        dest: join(dir, "out"),
+        mode: { symbol: {} },
+        svgo: false,
+        continueOnError: true,
+        logFile: log,
+      });
+      assert.equal(result.processed, 1);
+      assert.equal(result.faulty.length, 3);
+      const lines = (await readFile(log, "utf8")).trimEnd().split("\n");
+      assert.deepEqual(
+        lines
+          .map((line) => line.slice(1, line.indexOf('"', 2)))
+          .map((file) => basename(file)),
+        ["3d-view.svg", "a-bad.svg", "z-bad.svg"],
+      );
+      assert.match(lines[0] as string, /"; invalid shape id '3d-view'$/);
+      assert.match(lines[1] as string, /"; unclosed xml tag\(s\): also$/);
+      assert.match(lines[2] as string, /"; unclosed xml tag\(s\): not$/);
     } finally {
       await removeDir(dir);
     }
