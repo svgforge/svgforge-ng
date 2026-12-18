@@ -51,6 +51,28 @@ describe("parseOptimizedShape", () => {
     assert.equal(out.innerSvg, "<circle/>");
   });
 
+  it("matches attribute names exactly (stroke-width is not width)", () => {
+    const out = parseOptimizedShape(
+      shape,
+      '<svg xmlns="http://www.w3.org/2000/svg" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"><circle/></svg>',
+    );
+    assert.equal(out.width, 24);
+    assert.equal(out.height, 24);
+    assert.equal(out.rootAttrs?.["stroke-width"], "2");
+  });
+
+  it("keeps attribute values containing '>' intact", () => {
+    const out = parseOptimizedShape(
+      shape,
+      '<svg xmlns="http://www.w3.org/2000/svg" data-label="a>b" viewBox="0 0 10 10" width="10" height="10"><circle/></svg>',
+    );
+    assert.equal(out.viewBox, "0 0 10 10");
+    assert.equal(out.width, 10);
+    assert.equal(out.height, 10);
+    assert.equal(out.innerSvg, "<circle/>");
+    assert.equal(out.rootAttrs?.["data-label"], "a>b");
+  });
+
   it("fails fast on malformed optimizer output", () => {
     assert.throws(() => parseOptimizedShape(shape, "not xml at all"));
   });
@@ -83,6 +105,8 @@ describe("root attributes", () => {
     assert.equal(out?.rootAttrs?.fill, "none");
     assert.equal(out?.rootAttrs?.stroke, "currentColor");
     assert.equal(out?.rootAttrs?.["stroke-width"], "2");
+    assert.equal(out?.width, 24);
+    assert.equal(out?.height, 24);
   });
 
   it("decodes entities when re-reading optimized root attributes", () => {
