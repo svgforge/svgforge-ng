@@ -91,6 +91,27 @@ export function parseShape(file: string, xml: string): Shape {
 }
 
 /**
+ * Index of the `>` closing the root tag, skipping quoted attribute values
+ * (`>` is legal unescaped inside them).
+ */
+function rootTagEnd(xml: string): number {
+  let quote: string | undefined;
+  for (let index = 0; index < xml.length; index++) {
+    const char = xml[index];
+    if (quote !== undefined) {
+      if (char === quote) {
+        quote = undefined;
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === ">") {
+      return index;
+    }
+  }
+  return -1;
+}
+
+/**
  * Extract a shape from SVGO output without a DOM round-trip. SVGO emits
  * well-formed XML, so the root tag is sliced off by string offsets instead
  * of parsing (saves one xmldom document per shape — the largest transient
@@ -99,16 +120,21 @@ export function parseShape(file: string, xml: string): Shape {
  * configs) may drop the attributes.
  */
 export function parseOptimizedShape(shape: Shape, xml: string): Shape {
-  const openEnd = xml.indexOf(">");
+  const openEnd = rootTagEnd(xml);
   const closeStart = xml.lastIndexOf("</svg>");
   if (openEnd === -1 || closeStart === -1 || closeStart <= openEnd) {
     return { ...parseShape(`<shape:${shape.id}>`, xml), id: shape.id };
   }
   const rootTag = xml.slice(0, openEnd + 1);
-  const attr = (name: string): string | undefined => {
-    const match = new RegExp(`${name}="([^"]*)"`).exec(rootTag);
-    return match?.[1];
-  };
+  // Exact attribute names: a plain `${name}="` search would read
+  // `stroke-width` as `width`.
+  const attrs: Record<string, string> = {};
+  for (const [, name, value] of rootTag.matchAll(/ ([^\s=/>]+)="([^"]*)"/g)) {
+    if (name !== undefined && value !== undefined) {
+      attrs[name] = value;
+    }
+  }
+  const attr = (name: string): string | undefined => attrs[name];
   const rawViewBox = attr("viewBox");
   const box = parseViewBox(rawViewBox ?? null);
   const attrWidth = parseLength(attr("width") ?? null);
@@ -120,19 +146,14 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
   // Root namespace declarations come from the SVGO output root (post-strip),
   // not from the input: editor prefixes are already gone here.
   const rootNamespaces: Record<string, string> = {};
-  for (const [, name, value] of rootTag.matchAll(
-    / (xmlns:[^\s=]+)="([^"]*)"/g,
-  )) {
-    if (name !== undefined && value !== undefined) {
-      rootNamespaces[name] = value;
-    }
-  }
   // Whatever non-structural attributes SVGO left on the root (it may move
   // some onto children or drop defaults). Values are entity-decoded so the
   // record stays consistent with the DOM path and re-escapes cleanly.
   const rootAttrs: Record<string, string> = {};
-  for (const [, name, value] of rootTag.matchAll(/ ([^\s=/>]+)="([^"]*)"/g)) {
-    if (name !== undefined && value !== undefined && !isStructuralAttr(name)) {
+  for (const [name, value] of Object.entries(attrs)) {
+    if (name.startsWith("xmlns:")) {
+      rootNamespaces[name] = value;
+    } else if (!isStructuralAttr(name)) {
       rootAttrs[name] = unescapeXmlAttr(value);
     }
   }
