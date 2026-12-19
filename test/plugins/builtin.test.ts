@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { resolveConfig } from "../../src/config/schema.ts";
 import { ariaPlugin } from "../../src/plugins/builtin/aria.ts";
+import { containPlugin } from "../../src/plugins/builtin/contain.ts";
 import { manifestPlugin } from "../../src/plugins/builtin/manifest.ts";
 import {
   BUILTIN_PLUGINS,
@@ -80,7 +81,7 @@ describe("resolvePlugins", () => {
   it("rejects an unknown plugin name", () => {
     assert.throws(
       () => resolvePlugins(resolveConfig({ plugins: { nope: false } })),
-      /unknown plugin "nope" \(known: aria, manifest, resvg, sort, title\)/,
+      /unknown plugin "nope" \(known: aria, contain, manifest, resvg, sort, title\)/,
     );
   });
 
@@ -369,5 +370,93 @@ describe("resvg plugin", () => {
   it("leaves the source alone when measuring returns undefined", async () => {
     const xml = "<svg><circle/></svg>";
     assert.equal(await load(xml, async () => undefined), xml);
+  });
+});
+
+describe("contain plugin", () => {
+  const hook = containPlugin.hooks["shape:loaded"] as NonNullable<
+    (typeof containPlugin.hooks)["shape:loaded"]
+  >;
+
+  function shape(
+    id: string,
+    viewBox: string,
+    width: number,
+    height: number,
+  ): {
+    id: string;
+    viewBox: string;
+    width: number;
+    height: number;
+    innerSvg: string;
+  } {
+    return { id, viewBox, width, height, innerSvg: "<circle/>" };
+  }
+
+  async function apply(
+    shapes: ReturnType<typeof shape>[],
+    size?: unknown,
+  ): Promise<ReturnType<typeof shape>[]> {
+    const config = resolveConfig(
+      size === undefined ? {} : { plugins: { contain: { size } } },
+    );
+    const state = await hook({ shapes, artifacts: {} }, { config });
+    return [...state.shapes];
+  }
+
+  it("fits a wide icon into a square canvas, centered", async () => {
+    const [wide] = await apply([shape("wide", "0 0 48 24", 48, 24)], 24);
+    assert.equal(wide?.viewBox, "0 0 24 24");
+    assert.equal(wide?.width, 24);
+    assert.equal(wide?.height, 24);
+    assert.equal(
+      wide?.innerSvg,
+      '<g transform="translate(0 6) scale(0.5)"><circle/></g>',
+    );
+  });
+
+  it("compensates a non-zero viewBox origin", async () => {
+    const [off] = await apply([shape("off", "10 20 10 10", 10, 10)], 24);
+    assert.equal(
+      off?.innerSvg,
+      '<g transform="translate(-24 -48) scale(2.4)"><circle/></g>',
+    );
+  });
+
+  it("keeps shapes that already fill the canvas", async () => {
+    const [same] = await apply([shape("same", "0 0 24 24", 24, 24)], 24);
+    assert.deepEqual(same, shape("same", "0 0 24 24", 24, 24));
+    assert.doesNotMatch(same?.innerSvg ?? "", /transform/);
+  });
+
+  it("defaults the canvas to the largest shape", async () => {
+    const shapes = await apply([
+      shape("small", "0 0 10 10", 10, 10),
+      shape("wide", "0 0 40 20", 40, 20),
+    ]);
+    assert.equal(shapes[1]?.viewBox, "0 0 40 20");
+    assert.equal(
+      shapes[0]?.innerSvg,
+      '<g transform="translate(10 0) scale(2)"><circle/></g>',
+    );
+  });
+
+  it("accepts an explicit object size", async () => {
+    const [tall] = await apply([shape("tall", "0 0 10 20", 10, 20)], {
+      width: 30,
+      height: 20,
+    });
+    assert.equal(tall?.viewBox, "0 0 30 20");
+    assert.equal(tall?.width, 30);
+    assert.equal(
+      tall?.innerSvg,
+      '<g transform="translate(10 0) scale(1)"><circle/></g>',
+    );
+  });
+
+  it("ignores invalid sizes and empty sets", async () => {
+    assert.deepEqual(await apply([], 24), []);
+    const [s] = await apply([shape("a", "0 0 8 8", 8, 8)], -5);
+    assert.equal(s?.viewBox, "0 0 8 8");
   });
 });

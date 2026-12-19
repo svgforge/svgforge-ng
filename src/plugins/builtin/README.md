@@ -10,4 +10,5 @@ settings namespace). Full reference: [docs/plugins.md](../../docs/plugins.md).
 | `manifest` | on      | writes `manifest.json` (id, viewBox, size per shape), file name via `plugins.manifest.file`                                                                                       |
 | `sort`     | on      | sorts shapes by id for deterministic output                                                                                                                                       |
 | `title`    | on      | prepends `<title>` with the shape id when missing                                                                                                                                 |
+| `contain`  | off     | fits every shape onto one canvas (CSS `object-fit: contain`, centered); canvas via `plugins.contain.size` (number or `{ width, height }`), default the largest shape              |
 | `resvg`    | off     | fills missing dimensions by rendering with `@resvg/resvg-js` (install it, then `plugins: { resvg: true }`)                                                                        |

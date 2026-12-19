@@ -2,6 +2,7 @@ import type { SvgforgeConfig } from "../../config/schema.ts";
 import { isPluginEnabled } from "../settings.ts";
 import type { Plugin } from "../types.ts";
 import { ariaPlugin } from "./aria.ts";
+import { containPlugin } from "./contain.ts";
 import { manifestPlugin } from "./manifest.ts";
 import { resvgPlugin } from "./resvg.ts";
 import { sortPlugin } from "./sort.ts";
@@ -40,6 +41,12 @@ export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
     description: "sort shapes by id for deterministic output",
     plugin: sortPlugin,
     defaultEnabled: true,
+  },
+  {
+    name: containPlugin.name,
+    description: "fit shapes onto one canvas (object-fit: contain)",
+    plugin: containPlugin,
+    defaultEnabled: false,
   },
   {
     name: titlePlugin.name,
