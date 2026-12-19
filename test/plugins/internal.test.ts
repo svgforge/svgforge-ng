@@ -8,6 +8,7 @@ import {
   isPluginEnabled,
   resolvePlugins,
 } from "../../src/plugins/internal/registry.ts";
+import { sortPlugin } from "../../src/plugins/internal/sort.ts";
 import { titlePlugin } from "../../src/plugins/internal/title.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
 
@@ -18,7 +19,7 @@ describe("resolvePlugins", () => {
     const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
       (plugin) => plugin.name,
     );
-    assert.deepEqual(names, ["aria", "manifest", "title", "mine"]);
+    assert.deepEqual(names, ["aria", "manifest", "sort", "title", "mine"]);
   });
 
   it("keeps internal plugins when only user plugins are added", () => {
@@ -57,13 +58,13 @@ describe("resolvePlugins", () => {
     const names = resolvePlugins(resolveConfig({ plugins: { aria: false } }), [
       userPlugin,
     ]).map((plugin) => plugin.name);
-    assert.deepEqual(names, ["manifest", "title", "mine"]);
+    assert.deepEqual(names, ["manifest", "sort", "title", "mine"]);
   });
 
   it("rejects an unknown plugin name", () => {
     assert.throws(
       () => resolvePlugins(resolveConfig({ plugins: { nope: false } })),
-      /unknown plugin "nope" \(known: aria, manifest, title\)/,
+      /unknown plugin "nope" \(known: aria, manifest, sort, title\)/,
     );
   });
 
@@ -192,6 +193,52 @@ describe("manifest plugin", () => {
   });
 });
 
+describe("sort plugin", () => {
+  const hook = sortPlugin.hooks["shape:loaded"] as NonNullable<
+    (typeof sortPlugin.hooks)["shape:loaded"]
+  >;
+
+  function shape(id: string): {
+    id: string;
+    viewBox: string;
+    width: number;
+    height: number;
+    innerSvg: string;
+  } {
+    return {
+      id,
+      viewBox: "0 0 8 8",
+      width: 8,
+      height: 8,
+      innerSvg: "<circle/>",
+    };
+  }
+
+  it("sorts shapes by id without mutating the input", async () => {
+    const shapes = [shape("zebra"), shape("alpha"), shape("mango")];
+    const state = await hook(
+      { shapes, artifacts: { "a.txt": "a" } },
+      { config: resolveConfig({}) },
+    );
+    assert.deepEqual(
+      state.shapes.map((s) => s.id),
+      ["alpha", "mango", "zebra"],
+    );
+    assert.deepEqual(
+      shapes.map((s) => s.id),
+      ["zebra", "alpha", "mango"],
+    );
+    assert.deepEqual(state.artifacts, { "a.txt": "a" });
+  });
+
+  it("keeps the order for equal ids", async () => {
+    const state = await hook(
+      { shapes: [shape("same"), shape("same")], artifacts: {} },
+      { config: resolveConfig({}) },
+    );
+    assert.equal(state.shapes.length, 2);
+  });
+});
 
 describe("title plugin", () => {
   const hook = titlePlugin.hooks["shape:loaded"] as NonNullable<

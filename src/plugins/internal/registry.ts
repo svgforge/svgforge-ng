@@ -3,6 +3,7 @@ import type { Plugin } from "../types.ts";
 import { ariaPlugin } from "./aria.ts";
 import { manifestPlugin } from "./manifest.ts";
 import { isPluginEnabled } from "./settings.ts";
+import { sortPlugin } from "./sort.ts";
 import { titlePlugin } from "./title.ts";
 
 export { isPluginEnabled, pluginSettings } from "./settings.ts";
@@ -31,6 +32,12 @@ export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
     name: manifestPlugin.name,
     description: "icon manifest (id, viewBox, size) next to the sprite",
     plugin: manifestPlugin,
+    defaultEnabled: true,
+  },
+  {
+    name: sortPlugin.name,
+    description: "sort shapes by id for deterministic output",
+    plugin: sortPlugin,
     defaultEnabled: true,
   },
   {

@@ -59,6 +59,7 @@ run before your plugins, so your hooks always see their result:
 | --- | --- | --- |
 | `aria` | on | container ARIA defaults: `aria-hidden="true" focusable="false"` on every sprite root (all four modes) and `aria-hidden="true"` on example figures. A tag with its own `role`/`aria-*` is left alone |
 | `manifest` | on | writes `manifest.json` next to the sprite: one entry per shape id with `viewBox`, `width`, `height`. File name via `"manifest": { "file": "meta/icons.json" }` |
+| `sort` | on | sorts shapes by id before optimizing/rendering, so output does not depend on file-system order |
 | `title` | on | prepends `<title>` with the shape id when missing; replaces the removed `shape.accessibility.autoTitle` |
 
 Toggle them (or any plugin passed to `run()`) by name in the config file. The
