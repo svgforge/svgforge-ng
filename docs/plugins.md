@@ -213,8 +213,6 @@ definePlugin({
 });
 ```
 
-Full example: [`examples/custom-manifest`](../examples/README.md).
-
 ### Rewrite rendered sprite markup
 
 ```js
@@ -277,6 +275,5 @@ For end-to-end tests, run `run()` against a temp `dest` with
 ## See also
 
 - [API reference — Plugins](api.md#plugins) (hook table, `PluginError`)
-- [`examples/`](../examples/README.md) — runnable `prefix-ids`,
-  `custom-manifest`, `spriter`
+- [`examples/`](../examples/README.md) — runnable `prefix-ids`, `spriter`
 - [API reference — full docs](api.md)
