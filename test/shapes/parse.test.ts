@@ -8,6 +8,7 @@ import {
 import {
   parseNamedShape,
   parseOptimizedShape,
+  parseShape,
 } from "../../src/shapes/parse.ts";
 import type { Shape } from "../../src/shapes/shape.ts";
 
@@ -91,5 +92,34 @@ describe("root attributes", () => {
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" aria-label="say &quot;hi&quot; &amp; bye"><circle/></svg>',
     );
     assert.equal(out.rootAttrs?.["aria-label"], 'say "hi" & bye');
+  });
+});
+
+describe("dimension parsing", () => {
+  const svg = (attrs: string): string =>
+    `<svg xmlns="http://www.w3.org/2000/svg" ${attrs}><circle r="4"/></svg>`;
+
+  it("rejects unparseable lengths", () => {
+    assert.throws(
+      () => parseShape("a.svg", svg('width="10em" height="10em"')),
+      /cannot determine dimensions/,
+    );
+  });
+
+  it("rejects malformed viewBoxes", () => {
+    for (const box of ["0 0 24", "0 0 x 24", "0 0 0 24", "0 0 24 -1"]) {
+      assert.throws(
+        () => parseShape("a.svg", svg(`viewBox="${box}"`)),
+        /cannot determine dimensions/,
+        box,
+      );
+    }
+  });
+
+  it("rejects a root that is not <svg>", () => {
+    assert.throws(
+      () => parseShape("a.svg", "<html><body/></html>"),
+      /root element is not <svg>/,
+    );
   });
 });

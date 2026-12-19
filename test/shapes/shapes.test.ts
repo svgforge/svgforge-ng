@@ -185,6 +185,31 @@ describe("loadShapes", () => {
     }
   });
 
+  it("fails when every input is excluded", async () => {
+    const dir = await makeTempDir("svgforge-allexcl-");
+    try {
+      await writeFile(
+        join(dir, "a.svg"),
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>',
+      );
+      await assert.rejects(
+        loadShapes(dir, undefined, [dir]),
+        /no \.svg files found/,
+      );
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("collects unreadable files as faulty", async () => {
+    const { shapes, faulty } = await loadShapesFromEntries([
+      { file: "/nonexistent/icons/missing.svg", name: "missing.svg" },
+    ]);
+    assert.equal(shapes.length, 0);
+    assert.equal(faulty.length, 1);
+    assert.match(faulty[0]?.reason ?? "", /ENOENT|no such file/i);
+  });
+
   it("collects invalid XML as faulty", async () => {
     const dir = await makeTempDir("svgforge-bad-");
     try {

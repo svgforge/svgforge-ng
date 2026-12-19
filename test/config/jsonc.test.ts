@@ -75,4 +75,24 @@ describe("stripJsonc", () => {
       mode: { symbol: {} },
     });
   });
+
+  it("strips the $schema key", async () => {
+    assert.deepEqual(
+      await load('{"$schema": "./schema.json", "mode": {"symbol": {}}}'),
+      { mode: { symbol: {} } },
+    );
+  });
+
+  it("rejects JavaScript config files", async () => {
+    await assert.rejects(
+      load("export default {}", "svgforge.config.js"),
+      /JavaScript config files are not supported/,
+    );
+  });
+
+  it("rejects JSON that is not an object", async () => {
+    await assert.rejects(load("[]"), /must contain a JSON object/);
+    await assert.rejects(load('"text"'), /must contain a JSON object/);
+    await assert.rejects(load("null"), /must contain a JSON object/);
+  });
 });
