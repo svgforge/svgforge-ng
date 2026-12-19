@@ -25,6 +25,26 @@
       "default": true,
       "type": "boolean"
     },
+    "plugins": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        ]
+      }
+    },
     "variables": {
       "type": "object",
       "propertyNames": {
@@ -58,16 +78,6 @@
             },
             "sanitize": {
               "default": false,
-              "type": "boolean"
-            }
-          },
-          "additionalProperties": false
-        },
-        "accessibility": {
-          "type": "object",
-          "properties": {
-            "autoTitle": {
-              "default": true,
               "type": "boolean"
             }
           },

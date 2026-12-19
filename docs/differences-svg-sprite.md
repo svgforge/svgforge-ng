@@ -24,7 +24,7 @@ You can easily create plugins and do almost anything you want.
 | rich example documents | file sizes, copy buttons, inline hints, per-mode layouts | single shell + figure per mode | custom `example`/`figure` templates |
 | `shape.dimension.*` | `maxWidth`/`maxHeight` scaling, `precision`, `attributes` | no geometry engine; dims are read-only | pre-scale sources; `precision` via `svgoOptions` |
 | `shape.spacing.*` | `padding` + `box` (`content`/`padding`/`icon`) | none | pad sources before building |
-| `shape.meta` | meta file with titles/descriptions | none (`autoTitle` only) | `<title>` in sources or `shape:loaded` plugin |
+| `shape.meta` | meta file with titles/descriptions | none (internal `title` plugin only) | `<title>` in sources or `shape:loaded` plugin |
 | `shape.sort` / `dedupe` / `dest` | custom order, dedupe, intermediate files | alphabetical order, no dedupe, no intermediates | `shape:loaded` plugin |
 | custom `shape.id.pseudo` | configurable `~` separator | only `~` accepted (hardcoded `~`, dims → `:state`) | rename files to use `~` |
 | class namespacing | `svg.namespaceClassnames` | classes never namespaced (only `id`/`url()`/`href`/`aria-*`) | scope classes in sources |

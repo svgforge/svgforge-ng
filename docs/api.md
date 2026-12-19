@@ -115,11 +115,11 @@ Mode markup and how each sprite is consumed (`<img>`, CSS background, mask,
 | `svgo`                          | `true`            | run SVGO optimization (`false` skips it)                                                                   |
 | `svgoOptions`                   | preset-default    | merged over a discovered `svgo.config.*`; non-serializable values force in-process optimization      |
 | `namespaceIds`                  | `true`            | prefix inner `id`s per shape (`<shapeId>--<id>`) and rewrite `url(#…)`/`href="#…"` references              |
+| `plugins`                       | all on            | toggle plugins by name: `false` disables, `{ enabled: false }` too; built-in plugins (`aria`, `manifest`, `sort`, `title`, `resvg` off by default) run first, your own are always added |
 | `shape.id.separator`            | `"--"`            | join nested directories, e.g. `actions/new.svg` → `actions--new` (empty string disables)                   |
 | `shape.id.generator`            | `"%s"`            | template string (`%s` = id, appended if missing) or a function `(name) => id`                              |
 | `shape.id.whitespace`           | `"_"`             | replacement for whitespace in file names                                                                   |
 | `shape.id.sanitize`             | `false`           | reduce each path segment to plain `[a-z0-9-]` (lowercase, folded accents, other chars → `-`); CLI `--shape-id-sanitize` |
-| `shape.accessibility.autoTitle` | `true`            | prepend `<title id>` when the shape has none (stripped again by default SVGO)                              |
 | `variables`                     | —                 | extra data merged into every Vento template render                                                         |
 | `templates`                     | shipped defaults  | per-mode template overrides, see below                                                                     |
 | `dryRun`                        | `false`           | resolve without writing                                                                                    |
@@ -294,7 +294,7 @@ freely, but prefer `run()` unless you really need the pieces.
 | `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                      |
 | `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content` |
 | `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
-| `runHook(plugins, hook, state)`                                                                                                          | drive hook lists manually (the pipeline uses this internally)                                                                                                                                                    |
+| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config }`)                                                                                                      |
 
 ## Errors
 

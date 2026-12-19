@@ -13,10 +13,6 @@ const TemplatesSchema = z.strictObject({
 
 export type TemplatesConfig = z.infer<typeof TemplatesSchema>;
 
-const ShapeAccessibilitySchema = z.strictObject({
-  autoTitle: z.boolean().default(true),
-});
-
 const ModeConfigSchema = z.strictObject({
   sprite: z.string().min(1).optional(),
   example: z
@@ -99,17 +95,24 @@ const ShapeIdSchema = z.strictObject({
   sanitize: z.boolean().default(false),
 });
 
+const PluginSettingsSchema = z.union([
+  z.boolean(),
+  /** Per-plugin namespace; `enabled` is reserved, the rest is plugin-specific. */
+  z.record(z.string(), z.unknown()),
+]);
+
 const ConfigSchema = z.strictObject({
   inputDir: z.string().min(1).optional(),
   dest: z.string().min(1).default("."),
   svgo: z.boolean().default(true),
   svgoOptions: z.unknown().optional(),
   namespaceIds: z.boolean().default(true),
+  /** Toggles plugins by name: internal ones and any passed at runtime. */
+  plugins: z.record(z.string(), PluginSettingsSchema).optional(),
   variables: z.record(z.string(), z.unknown()).optional(),
   shape: z
     .strictObject({
       id: ShapeIdSchema.optional(),
-      accessibility: ShapeAccessibilitySchema.optional(),
     })
     .optional(),
   templates: TemplatesSchema.optional(),

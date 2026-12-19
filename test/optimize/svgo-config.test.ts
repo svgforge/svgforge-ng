@@ -115,7 +115,7 @@ describe("resolveSvgoOptions", () => {
         svgo: false,
         mode: { symbol: { example: false } },
       });
-      assert.equal(result.files.length, 2);
+      assert.equal(result.files.length, 3);
     } finally {
       process.chdir(cwd);
       await removeDir(dir);

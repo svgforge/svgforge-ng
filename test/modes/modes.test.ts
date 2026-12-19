@@ -53,7 +53,7 @@ describe("renderSymbol", () => {
     );
     assert.equal(
       out["sprite.symbol.svg"],
-      `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">\n` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">\n` +
         `  <symbol id="circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>\n` +
         `  <symbol id="rect" viewBox="0 0 48 24"><rect x="1" y="1" width="46" height="22"/></symbol>\n` +
         `</svg>\n`,
@@ -75,7 +75,7 @@ describe("renderDefs", () => {
     );
     assert.equal(
       out["sprite.defs.svg"],
-      `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">\n` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">\n` +
         `  <defs>\n` +
         `    <g id="circle"><circle cx="12" cy="12" r="9"/></g>\n` +
         `    <g id="rect"><rect x="1" y="1" width="46" height="22"/></g>\n` +

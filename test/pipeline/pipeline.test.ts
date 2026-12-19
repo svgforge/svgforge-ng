@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../../src/pipeline/run.ts";
+import { definePlugin } from "../../src/plugins/types.ts";
 import { fixtureDir, makeTempDir, removeDir } from "../helpers.ts";
 
 describe("run", () => {
@@ -16,6 +17,7 @@ describe("run", () => {
         svgo: false,
       });
       assert.deepEqual([...result.files].sort(), [
+        join(out, "manifest.json"),
         join(out, "sprite.symbol.css"),
         join(out, "sprite.symbol.html"),
         join(out, "sprite.symbol.svg"),
@@ -44,7 +46,7 @@ describe("run", () => {
         inputDir: fixtureDir(),
         dest: withoutTitle,
         svgo: false,
-        shape: { accessibility: { autoTitle: false } },
+        plugins: { title: false },
       });
       const plain = await readFile(
         join(withoutTitle, "sprite.symbol.svg"),
@@ -92,7 +94,7 @@ describe("run", () => {
         [],
         { files: [join(fixtureDir(), "circle.svg")] },
       );
-      assert.equal(result.files.length, 3);
+      assert.equal(result.files.length, 4);
       const svg = await readFile(join(out, "sprite.stack.svg"), "utf8");
       assert.match(svg, /id="circle"/);
       assert.doesNotMatch(svg, /id="rect"/);
@@ -110,7 +112,7 @@ describe("run", () => {
       dryRun: true,
       svgo: false,
     });
-    assert.equal(result.files.length, 3);
+    assert.equal(result.files.length, 4);
     await assert.rejects(readFile(join(out, "sprite.symbol.svg"), "utf8"));
   });
 
@@ -203,6 +205,7 @@ describe("run", () => {
         join(out, "icons.css"),
         join(out, "icons.html"),
         join(out, "icons.svg"),
+        join(out, "manifest.json"),
       ]);
       const html = await readFile(join(out, "icons.html"), "utf8");
       assert.match(html, /icons\.svg#badge/);
@@ -390,6 +393,85 @@ describe("run", () => {
       assert.equal(result.faulty.length, 1);
       assert.equal(result.logFile, undefined);
       assert.ok(!existsSync(log));
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("applies the internal aria plugin and honors its config toggle", async () => {
+    const withAria = await makeTempDir("svgforge-aria-");
+    const withoutAria = await makeTempDir("svgforge-noaria-");
+    try {
+      await run({ inputDir: fixtureDir(), dest: withAria, svgo: false });
+      const sprite = await readFile(
+        join(withAria, "sprite.symbol.svg"),
+        "utf8",
+      );
+      assert.match(sprite, /^<svg[^>]*aria-hidden="true" focusable="false"/);
+      const page = await readFile(join(withAria, "sprite.symbol.html"), "utf8");
+      assert.match(page, /<svg[^>]*aria-hidden="true"/);
+
+      await run({
+        inputDir: fixtureDir(),
+        dest: withoutAria,
+        svgo: false,
+        plugins: { aria: false },
+      });
+      const plain = await readFile(
+        join(withoutAria, "sprite.symbol.svg"),
+        "utf8",
+      );
+      assert.doesNotMatch(plain, /aria-hidden|focusable/);
+      const plainPage = await readFile(
+        join(withoutAria, "sprite.symbol.html"),
+        "utf8",
+      );
+      assert.doesNotMatch(plainPage, /aria-hidden/);
+    } finally {
+      await removeDir(withAria);
+      await removeDir(withoutAria);
+    }
+  });
+
+  it("rewrites raw sources through the source:loaded hook", async () => {
+    const dir = await makeTempDir("svgforge-source-");
+    try {
+      await writeFile(
+        join(dir, "nodims.svg"),
+        '<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>',
+      );
+      const inject = definePlugin({
+        name: "inject-size",
+        hooks: {
+          "source:loaded": (state) => ({
+            input: {
+              ...state.input,
+              xml: state.input.xml.replace(
+                "<svg ",
+                '<svg width="8" height="7" ',
+              ),
+            },
+          }),
+        },
+      });
+      const result = await run(
+        {
+          inputDir: dir,
+          dest: join(dir, "out"),
+          svgo: false,
+          mode: { symbol: {} },
+        },
+        [inject],
+      );
+      assert.equal(result.processed, 1);
+      const manifest = JSON.parse(
+        await readFile(join(dir, "out", "manifest.json"), "utf8"),
+      ) as Record<string, unknown>;
+      assert.deepEqual(manifest.nodims, {
+        viewBox: "0 0 8 7",
+        width: 8,
+        height: 7,
+      });
     } finally {
       await removeDir(dir);
     }

@@ -28,8 +28,16 @@ export {
 } from "./config/schema.ts";
 export type { RunOverrides, RunResult } from "./pipeline/run.ts";
 export { FaultyFilesError, run } from "./pipeline/run.ts";
-export type { Hook, HookFn, PipelineState, Plugin } from "./plugins/types.ts";
+export type {
+  Hook,
+  HookFn,
+  HookStates,
+  PipelineState,
+  Plugin,
+  SourceState,
+} from "./plugins/types.ts";
 export { definePlugin, PluginError } from "./plugins/types.ts";
+export type { SourceInput } from "./shapes/load.ts";
 export type {
   IdGenerator,
   Shape,
