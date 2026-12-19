@@ -26,11 +26,11 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
 - Source: `src/`, tests: `test/` (node:test, no Jest). Tests import `src/*.ts`; only
   `exports.test.ts`, `cli/cli.test.ts`, `cli/options.test.ts` depend on `dist/`.
 - Publish artifact is `dist/` (`tsc -b`, `rewriteRelativeImportExtensions` emits `.js`).
-- Templates in `templates/` are Vento (`.vto`, autoescape on): `example.vto` (page), `example/` (layout/partials/css/js),
-  `figures/<mode>.vto`, `sprites/<mode>.vto`, `example/stylesheet.css.vto`. Lint with
+- Templates in `templates/` are Vento (`.vto`, autoescape on): `example.vto` (page), `example/` (layout, header/footer, stylesheet),
+  `figures/<mode>.vto`, `sprites/<mode>.vto`. Lint with
   `node ~/.config/opencode/skills/vento/scripts/check-templates.js templates/`.
 - CLI flags live in `src/cli/flags.ts` (single source for parse/help/config mapping).
-  Inputs are .svg files, directories, or globs (`fs.promises.glob`, `./` anchor kept);
+  Inputs are .svg files, directories, or globs (`fs.promises.glob`, `./` directory marker kept);
   per-mode details are config-file only.
 - `mode` maps each mode to `{ sprite?, example? }`; one sprite per mode, the
   stylesheet name derives from the sprite (`icons.svg` → `icons.css`).

@@ -27,7 +27,7 @@ You will better pass WCAG guidelines. I really recommend taking a look at what `
 
 There is also a [blog with tutorials and related projects](https://svgforge.github.io/).
 
-Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compatible with `svg-sprite`/`svgforge`); the CLI is minimal and config-file-driven (see [Differences](#differences)).
+Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compatible with `svg-sprite`/`svgforge`); the CLI is config-file-driven (see [Differences](#differences)).
 
 - ESM only, Node `>=22`, zero runtime config files needed.
 - Library entry: `@svgforge/svgforge-ng` (see [`docs/api.md`](docs/api.md)). Advanced building blocks for custom pipelines live under `@svgforge/svgforge-ng/advanced`.
@@ -49,7 +49,7 @@ npm install -g @resvg/resvg-js
 # Build all four modes from a directory
 svgforge-ng fixtures/icons --dest out --mode defs --mode stack --mode symbol --mode view
 
-# Glob input with the ./ anchor, JSON config
+# Glob input with the ./ directory marker, JSON config
 svgforge-ng --dest=out 'assets/./**/*.svg'
 svgforge-ng -C tango.json 'src/tango/./**/*.svg'
 
@@ -57,7 +57,7 @@ svgforge-ng -C tango.json 'src/tango/./**/*.svg'
 svgforge-ng --dest=out 'assets/./**/*.svg' --continue-on-error --log-file out/faulty.log
 ```
 
-The `./` marker sets the base directory for shape id traversal: with the pattern above, `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).
+The `./` directory marker sets the base directory for shape id traversal: `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).
 
 Build first when running from a checkout (`pnpm build`), then `node dist/cli.js …`. See `svgforge-ng --help` for all flags.
 
@@ -128,7 +128,7 @@ See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, 
 
 ## Differences
 
-The CLI is deliberately minimal: `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` anchor for shape names, a summary report with progress bar, and `--mode`/`-m <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. Unknown flags or config keys are errors.
+The CLI takes `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` directory marker (sets the base for shape names), a summary report with progress bar, and `--mode`/`-m <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. `svgforge-ng --help` lists every flag.
 
 The library API is `run()` for one-shot builds and `Spriter` for the incremental `add()` workflow.
 

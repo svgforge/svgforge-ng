@@ -154,6 +154,10 @@ written as `<sprite>.css`; its content comes from the `stylesheet` template.
 An omitted sprite name defaults to `sprite.<mode>.svg`, and the example
 defaults to `<sprite>.html`.
 
+`DEFAULT_MODES` (the built-in `{ symbol: {} }`) and `resolveModes(config)`
+(config `mode` or the default, as a `ModeName → settings` map) are exported
+for tools that need the same resolution `run()` uses.
+
 ```jsonc
 // svgforge.config.jsonc
 {
@@ -314,6 +318,8 @@ freely, but prefer `run()` unless you really need the pieces.
 | `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                  | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings   |
 | `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                             | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                                               |
 | `shouldParallelize(shapes, options?)`                                                                                                    | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                                                   |
+| `isSerializable(value)` / `PARALLEL_MIN_BYTES`                                                                                           | whether SVGO options can cross the worker boundary, and the byte threshold below which a run stays in-process                                                                                                                                |
+| `resolveSvgoOptions(explicit, cwd?)`                                                                                                     | promise of the effective SVGO options (`svgo.config.*` ← explicit, discovered from `cwd` upward) without running an optimization                                                                                                            |
 | `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                                                   |
 | `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content`        |
 | `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object                         |

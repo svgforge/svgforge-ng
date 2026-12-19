@@ -131,6 +131,7 @@ Shape fields you can rewrite (all `readonly`, replace via spread):
 | `width` / `height` | `number`                | used by dims stylesheets and examples                                                                                                                                   |
 | `innerSvg`         | `string`                | markup inside the root `<svg>`, already validated                                                                                                                       |
 | `rootAttrs`        | `Record<string,string>` | optional; non-structural source-root attributes (`fill`, `stroke`, `class`, `role`, `aria-*`, `preserveAspectRatio`, …), applied to the sprite's per-shape root element |
+| `rootNamespaces`   | `Record<string,string>` | optional; `xmlns:*` declarations from the source root, kept for the SVGO editor-namespace pass                                                                          |
 
 ### 3. Return the next state
 
