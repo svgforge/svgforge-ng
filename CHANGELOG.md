@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Internal plugins run by default and are toggled by name via the `plugins` config (`aria` is the first); your own plugins are always added on top.
 - `aria` internal plugin: container ARIA on all sprite roots and example figures (all four modes) instead of hardcoded template attributes.
 - `manifest` internal plugin: writes `manifest.json` (id, viewBox, size per shape); file via `plugins.manifest.file`.
+- Breaking: `shape.accessibility.autoTitle` removed; disable title injection with `plugins: { title: false }`.
 - Plugin hooks receive a `HookContext` with the resolved config as second argument; `runHook()` takes it as fourth parameter.
 
 ## 0.9.2

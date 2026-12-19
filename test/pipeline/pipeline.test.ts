@@ -45,7 +45,7 @@ describe("run", () => {
         inputDir: fixtureDir(),
         dest: withoutTitle,
         svgo: false,
-        shape: { accessibility: { autoTitle: false } },
+        plugins: { title: false },
       });
       const plain = await readFile(
         join(withoutTitle, "sprite.symbol.svg"),

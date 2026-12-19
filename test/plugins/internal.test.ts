@@ -8,6 +8,7 @@ import {
   isPluginEnabled,
   resolvePlugins,
 } from "../../src/plugins/internal/registry.ts";
+import { titlePlugin } from "../../src/plugins/internal/title.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
 
 const userPlugin = definePlugin({ name: "mine", hooks: {} });
@@ -17,7 +18,7 @@ describe("resolvePlugins", () => {
     const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
       (plugin) => plugin.name,
     );
-    assert.deepEqual(names, ["aria", "manifest", "mine"]);
+    assert.deepEqual(names, ["aria", "manifest", "title", "mine"]);
   });
 
   it("keeps internal plugins when only user plugins are added", () => {
@@ -56,13 +57,13 @@ describe("resolvePlugins", () => {
     const names = resolvePlugins(resolveConfig({ plugins: { aria: false } }), [
       userPlugin,
     ]).map((plugin) => plugin.name);
-    assert.deepEqual(names, ["manifest", "mine"]);
+    assert.deepEqual(names, ["manifest", "title", "mine"]);
   });
 
   it("rejects an unknown plugin name", () => {
     assert.throws(
       () => resolvePlugins(resolveConfig({ plugins: { nope: false } })),
-      /unknown plugin "nope" \(known: aria, manifest\)/,
+      /unknown plugin "nope" \(known: aria, manifest, title\)/,
     );
   });
 
@@ -188,5 +189,42 @@ describe("manifest plugin", () => {
   it("writes an empty object without shapes", async () => {
     const out = await render(undefined, []);
     assert.equal(out["manifest.json"], "{}\n");
+  });
+});
+
+
+describe("title plugin", () => {
+  const hook = titlePlugin.hooks["shape:loaded"] as NonNullable<
+    (typeof titlePlugin.hooks)["shape:loaded"]
+  >;
+
+  function shape(
+    id: string,
+    innerSvg: string,
+  ): {
+    id: string;
+    viewBox: string;
+    width: number;
+    height: number;
+    innerSvg: string;
+  } {
+    return { id, viewBox: "0 0 8 8", width: 8, height: 8, innerSvg };
+  }
+
+  it("prepends a title with the id when missing", async () => {
+    const state = await hook(
+      { shapes: [shape("circle", "<circle/>")], artifacts: {} },
+      { config: resolveConfig({}) },
+    );
+    assert.equal(state.shapes[0]?.innerSvg, "<title>circle</title><circle/>");
+  });
+
+  it("keeps an existing title", async () => {
+    const inner = "<title>Own</title><circle/>";
+    const state = await hook(
+      { shapes: [shape("circle", inner)], artifacts: {} },
+      { config: resolveConfig({}) },
+    );
+    assert.equal(state.shapes[0]?.innerSvg, inner);
   });
 });

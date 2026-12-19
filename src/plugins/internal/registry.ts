@@ -3,6 +3,7 @@ import type { Plugin } from "../types.ts";
 import { ariaPlugin } from "./aria.ts";
 import { manifestPlugin } from "./manifest.ts";
 import { isPluginEnabled } from "./settings.ts";
+import { titlePlugin } from "./title.ts";
 
 export { isPluginEnabled, pluginSettings } from "./settings.ts";
 
@@ -30,6 +31,12 @@ export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
     name: manifestPlugin.name,
     description: "icon manifest (id, viewBox, size) next to the sprite",
     plugin: manifestPlugin,
+    defaultEnabled: true,
+  },
+  {
+    name: titlePlugin.name,
+    description: "prepend a <title> with the shape id when missing",
+    plugin: titlePlugin,
     defaultEnabled: true,
   },
 ];

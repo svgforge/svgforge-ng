@@ -82,16 +82,6 @@
             }
           },
           "additionalProperties": false
-        },
-        "accessibility": {
-          "type": "object",
-          "properties": {
-            "autoTitle": {
-              "default": true,
-              "type": "boolean"
-            }
-          },
-          "additionalProperties": false
         }
       },
       "additionalProperties": false

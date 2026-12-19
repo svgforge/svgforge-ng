@@ -13,10 +13,6 @@ const TemplatesSchema = z.strictObject({
 
 export type TemplatesConfig = z.infer<typeof TemplatesSchema>;
 
-const ShapeAccessibilitySchema = z.strictObject({
-  autoTitle: z.boolean().default(true),
-});
-
 const ModeConfigSchema = z.strictObject({
   sprite: z.string().min(1).optional(),
   example: z
@@ -117,7 +113,6 @@ const ConfigSchema = z.strictObject({
   shape: z
     .strictObject({
       id: ShapeIdSchema.optional(),
-      accessibility: ShapeAccessibilitySchema.optional(),
     })
     .optional(),
   templates: TemplatesSchema.optional(),

@@ -60,11 +60,8 @@ describe("Spriter", () => {
     assert.equal(shape?.id, "icon-icons:arrow-up");
   });
 
-  it("keeps the prepared title when autoTitle is off", async () => {
-    const spriter = new Spriter({
-      dest: "out",
-      shape: { accessibility: { autoTitle: false } },
-    });
+  it("does not inject titles into inspected shapes", async () => {
+    const spriter = new Spriter({ dest: "out" });
     spriter.add(
       "titled.svg",
       "titled.svg",

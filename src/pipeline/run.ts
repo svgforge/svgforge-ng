@@ -26,7 +26,7 @@ import {
   loadShapesFromFiles,
 } from "../shapes/load.ts";
 import type { Shape, ShapeFault } from "../shapes/shape.ts";
-import { DEFAULT_SHAPE_ID, ensureTitle } from "../shapes/shape.ts";
+import { DEFAULT_SHAPE_ID } from "../shapes/shape.ts";
 
 export interface RunResult {
   readonly config: SvgforgeConfig;
@@ -165,12 +165,8 @@ export async function run(
       written,
     );
   }
-  const titled =
-    config.shape?.accessibility?.autoTitle === false
-      ? loadedShapes.shapes
-      : loadedShapes.shapes.map(ensureTitle);
   const initial: PipelineState = {
-    shapes: titled,
+    shapes: loadedShapes.shapes,
     artifacts: {},
   };
   const loaded = await runHook(activePlugins, "shape:loaded", initial, context);
