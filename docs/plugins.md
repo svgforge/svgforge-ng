@@ -50,6 +50,31 @@ Rules:
 - A throwing hook aborts the whole build with a `PluginError` naming the
   plugin and hook (the original error is the `cause`). No partial output.
 
+## Internal plugins
+
+svgforge ships plugins of its own. They use the same `Plugin` interface and
+run before your plugins, so your hooks always see their result:
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `aria` | on | container ARIA defaults: `aria-hidden="true" focusable="false"` on every sprite root (all four modes) and `aria-hidden="true"` on example figures. A tag with its own `role`/`aria-*` is left alone |
+
+Toggle them (or any plugin passed to `run()`) by name in the config file. The
+name is the plugin's id and the namespace for its settings:
+
+```jsonc
+{
+  "plugins": {
+    "aria": false              // shorthand, or: { "enabled": false }
+  }
+}
+```
+
+`false` disables, `true` or an object without `enabled: false` keeps it on.
+Your own plugins are always added on top of the internal ones; a config entry
+only disables what you name. Unknown names and duplicate plugin names are
+errors.
+
 ## Tutorial
 
 ### 1. Create the plugin

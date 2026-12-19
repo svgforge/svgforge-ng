@@ -26,6 +26,7 @@ describe("config JSON schema", () => {
       "svgo",
       "svgoOptions",
       "namespaceIds",
+      "plugins",
       "shape",
       "variables",
       "templates",

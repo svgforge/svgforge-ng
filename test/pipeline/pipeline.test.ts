@@ -395,6 +395,41 @@ describe("run", () => {
     }
   });
 
+  it("applies the internal aria plugin and honors its config toggle", async () => {
+    const withAria = await makeTempDir("svgforge-aria-");
+    const withoutAria = await makeTempDir("svgforge-noaria-");
+    try {
+      await run({ inputDir: fixtureDir(), dest: withAria, svgo: false });
+      const sprite = await readFile(
+        join(withAria, "sprite.symbol.svg"),
+        "utf8",
+      );
+      assert.match(sprite, /^<svg[^>]*aria-hidden="true" focusable="false"/);
+      const page = await readFile(join(withAria, "sprite.symbol.html"), "utf8");
+      assert.match(page, /<svg[^>]*aria-hidden="true"/);
+
+      await run({
+        inputDir: fixtureDir(),
+        dest: withoutAria,
+        svgo: false,
+        plugins: { aria: false },
+      });
+      const plain = await readFile(
+        join(withoutAria, "sprite.symbol.svg"),
+        "utf8",
+      );
+      assert.doesNotMatch(plain, /aria-hidden|focusable/);
+      const plainPage = await readFile(
+        join(withoutAria, "sprite.symbol.html"),
+        "utf8",
+      );
+      assert.doesNotMatch(plainPage, /aria-hidden/);
+    } finally {
+      await removeDir(withAria);
+      await removeDir(withoutAria);
+    }
+  });
+
   it("omits the log when no file is faulty", async () => {
     const dir = await makeTempDir("svgforge-nolog-");
     try {

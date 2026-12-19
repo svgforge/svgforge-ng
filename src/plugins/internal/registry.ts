@@ -1,0 +1,72 @@
+import type { SvgforgeConfig } from "../../config/schema.ts";
+import type { Plugin } from "../types.ts";
+import { ariaPlugin } from "./aria.ts";
+
+/**
+ * Plugins that ship with svgforge and run by default. They are ordinary
+ * `Plugin` objects: same interface as user plugins, appended in front of them
+ * so user hooks see their result. The `plugins` config entry toggles any
+ * plugin by name (its unique id is the namespace for its settings).
+ */
+export interface InternalPlugin {
+  readonly name: string;
+  readonly description: string;
+  readonly plugin: Plugin;
+  readonly defaultEnabled: boolean;
+}
+
+export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
+  {
+    name: ariaPlugin.name,
+    description: "container ARIA defaults for sprites and example figures",
+    plugin: ariaPlugin,
+    defaultEnabled: true,
+  },
+];
+
+/**
+ * Whether the `plugins` config entry enables a plugin. `false` disables it;
+ * `true`, an object without `enabled: false`, or no entry keeps it on.
+ */
+export function isPluginEnabled(config: SvgforgeConfig, name: string): boolean {
+  const entry = config.plugins?.[name];
+  if (entry === undefined) {
+    return true;
+  }
+  if (typeof entry === "boolean") {
+    return entry;
+  }
+  return entry.enabled !== false;
+}
+
+/**
+ * Internal plugins (enabled by default) followed by the user's plugins,
+ * filtered by the config. Unknown names and duplicate names are errors:
+ * a plugin is addressed by its unique name, so it must exist exactly once.
+ */
+export function resolvePlugins(
+  config: SvgforgeConfig,
+  userPlugins: readonly Plugin[] = [],
+): Plugin[] {
+  const plugins = [
+    ...INTERNAL_PLUGINS.filter((entry) => entry.defaultEnabled).map(
+      (entry) => entry.plugin,
+    ),
+    ...userPlugins,
+  ];
+  const names = new Set<string>();
+  for (const plugin of plugins) {
+    if (names.has(plugin.name)) {
+      throw new Error(`duplicate plugin name "${plugin.name}"`);
+    }
+    names.add(plugin.name);
+  }
+  for (const name of Object.keys(config.plugins ?? {})) {
+    if (!names.has(name)) {
+      throw new Error(
+        `unknown plugin "${name}" (known: ${[...names].sort().join(", ")})`,
+      );
+    }
+  }
+  return plugins.filter((plugin) => isPluginEnabled(config, plugin.name));
+}

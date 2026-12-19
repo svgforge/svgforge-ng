@@ -16,6 +16,7 @@ import {
   resolveWorkerCount,
 } from "../optimize/pool.ts";
 import { resolveSvgoOptions } from "../optimize/svgo-config.ts";
+import { resolvePlugins } from "../plugins/internal/registry.ts";
 import { runHook } from "../plugins/runner.ts";
 import type { PipelineState, Plugin } from "../plugins/types.ts";
 import type { ShapeEntry } from "../shapes/load.ts";
@@ -110,6 +111,7 @@ export async function run(
   overrides: RunOverrides = {},
 ): Promise<RunResult> {
   const config = resolveConfig(input);
+  const activePlugins = resolvePlugins(config, plugins);
   const context = { config };
   const svgoOptions = config.svgo
     ? await resolveSvgoOptions(config.svgoOptions)
@@ -171,7 +173,7 @@ export async function run(
     shapes: titled,
     artifacts: {},
   };
-  const loaded = await runHook(plugins, "shape:loaded", initial, context);
+  const loaded = await runHook(activePlugins, "shape:loaded", initial, context);
   overrides.onProgress?.(0, loaded.shapes.length);
   // Shapes stream through optimize + namespace with bounded in-flight
   // tasks; a failing shape does not abort its siblings. Failures are
@@ -227,10 +229,15 @@ export async function run(
     );
   }
   overrides.onProgress?.(loaded.shapes.length, loaded.shapes.length);
-  const optimizedState = await runHook(plugins, "shape:optimized", {
-    shapes: preparedShapes,
-    artifacts: loaded.artifacts,
-  }, context);
+  const optimizedState = await runHook(
+    activePlugins,
+    "shape:optimized",
+    {
+      shapes: preparedShapes,
+      artifacts: loaded.artifacts,
+    },
+    context,
+  );
   const artifacts: Record<string, string> = {};
   const variables = asVariables(config.variables);
   const tmpl = (name: string) =>
@@ -253,10 +260,15 @@ export async function run(
       }),
     );
   }
-  const rendered = await runHook(plugins, "sprite:rendered", {
-    shapes: optimizedState.shapes,
-    artifacts,
-  }, context);
+  const rendered = await runHook(
+    activePlugins,
+    "sprite:rendered",
+    {
+      shapes: optimizedState.shapes,
+      artifacts,
+    },
+    context,
+  );
   const files = config.dryRun
     ? Object.keys(rendered.artifacts).map((name) => join(config.dest, name))
     : await writeArtifacts(config.dest, rendered.artifacts);
