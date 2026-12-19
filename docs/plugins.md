@@ -57,7 +57,7 @@ Rules:
 - A throwing hook aborts the whole build with a `PluginError` naming the
   plugin and hook (the original error is the `cause`). No partial output.
 
-## Internal plugins
+## Built-in plugins
 
 svgforge ships plugins of its own. They use the same `Plugin` interface and
 run before your plugins, so your hooks always see their result:
@@ -82,7 +82,7 @@ name is the plugin's id and the namespace for its settings:
 ```
 
 `false` disables, `true` or an object without `enabled: false` keeps it on.
-Your own plugins are always added on top of the internal ones; a config entry
+Your own plugins are always added on top of the built-in ones; a config entry
 only disables what you name. Unknown names and duplicate plugin names are
 errors.
 

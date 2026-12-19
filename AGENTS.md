@@ -34,8 +34,9 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
   per-mode details are config-file only.
 - `mode` maps each mode to `{ sprite?, example? }`; one sprite per mode, the
   stylesheet name derives from the sprite (`icons.svg` → `icons.css`).
-- Internal plugins live in `src/plugins/internal/` (registry + one file per
-  plugin); `aria` is the first, toggled by name via the `plugins` config key.
+- Built-in plugins live in `src/plugins/` next to the plugin framework
+  (`registry.ts` + one file per plugin); `aria`, `manifest`, `sort` and `title`
+  are on by default, `resvg` is off.
 - SVGO worker: `src/optimize/pool.ts` (mechanics) + `parallel.ts` (stream/policy).
   `SVGFORGE_SVGO_WORKERS=0` disables workers.
 - SVGO config discovery: `src/optimize/svgo-config.ts`; `run()` loads

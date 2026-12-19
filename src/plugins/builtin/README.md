@@ -1,8 +1,8 @@
-# Internal plugins
+# Built-in plugins
 
 Plugins that ship with svgforge and run before user plugins. Toggle by name
 via the `plugins` config key (`false` disables, an object is that plugin's
-settings namespace). Full reference: [docs/plugins.md](../../../docs/plugins.md).
+settings namespace). Full reference: [docs/plugins.md](../../docs/plugins.md).
 
 | Name       | Default | Does                                                                                                                                                                              |
 | ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

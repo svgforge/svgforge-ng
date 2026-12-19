@@ -3,30 +3,30 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { resolveConfig } from "../../src/config/schema.ts";
-import { ariaPlugin } from "../../src/plugins/internal/aria.ts";
-import { manifestPlugin } from "../../src/plugins/internal/manifest.ts";
+import { ariaPlugin } from "../../src/plugins/builtin/aria.ts";
+import { manifestPlugin } from "../../src/plugins/builtin/manifest.ts";
 import {
-  INTERNAL_PLUGINS,
+  BUILTIN_PLUGINS,
   isPluginEnabled,
   resolvePlugins,
-} from "../../src/plugins/internal/registry.ts";
-import { resvgPlugin } from "../../src/plugins/internal/resvg.ts";
-import { sortPlugin } from "../../src/plugins/internal/sort.ts";
-import { titlePlugin } from "../../src/plugins/internal/title.ts";
+} from "../../src/plugins/builtin/registry.ts";
+import { resvgPlugin } from "../../src/plugins/builtin/resvg.ts";
+import { sortPlugin } from "../../src/plugins/builtin/sort.ts";
+import { titlePlugin } from "../../src/plugins/builtin/title.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
 import { repoRoot } from "../helpers.ts";
 
 const userPlugin = definePlugin({ name: "mine", hooks: {} });
 
 describe("resolvePlugins", () => {
-  it("includes internal plugins by default, before user plugins", () => {
+  it("includes built-in plugins by default, before user plugins", () => {
     const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
       (plugin) => plugin.name,
     );
     assert.deepEqual(names, ["aria", "manifest", "sort", "title", "mine"]);
   });
 
-  it("keeps internal plugins when only user plugins are added", () => {
+  it("keeps built-in plugins when only user plugins are added", () => {
     const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
       (plugin) => plugin.name,
     );
@@ -92,18 +92,18 @@ describe("resolvePlugins", () => {
     );
   });
 
-  it("registers every internal plugin under its plugin name", () => {
-    for (const entry of INTERNAL_PLUGINS) {
+  it("registers every built-in plugin under its plugin name", () => {
+    for (const entry of BUILTIN_PLUGINS) {
       assert.equal(entry.name, entry.plugin.name);
     }
   });
 
-  it("documents every internal plugin in the folder README", () => {
+  it("documents every built-in plugin in the folder README", () => {
     const readme = readFileSync(
-      join(repoRoot(), "src", "plugins", "internal", "README.md"),
+      join(repoRoot(), "src", "plugins", "builtin", "README.md"),
       "utf8",
     );
-    for (const entry of INTERNAL_PLUGINS) {
+    for (const entry of BUILTIN_PLUGINS) {
       assert.ok(
         readme.includes(`\`${entry.name}\``),
         `README.md does not document ${entry.name}`,

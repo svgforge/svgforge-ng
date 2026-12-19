@@ -1,13 +1,13 @@
 import type { SvgforgeConfig } from "../../config/schema.ts";
+import { isPluginEnabled } from "../settings.ts";
 import type { Plugin } from "../types.ts";
 import { ariaPlugin } from "./aria.ts";
 import { manifestPlugin } from "./manifest.ts";
 import { resvgPlugin } from "./resvg.ts";
-import { isPluginEnabled } from "./settings.ts";
 import { sortPlugin } from "./sort.ts";
 import { titlePlugin } from "./title.ts";
 
-export { isPluginEnabled, pluginSettings } from "./settings.ts";
+export { isPluginEnabled, pluginSettings } from "../settings.ts";
 
 /**
  * Plugins that ship with svgforge and run by default. They are ordinary
@@ -15,14 +15,14 @@ export { isPluginEnabled, pluginSettings } from "./settings.ts";
  * so user hooks see their result. The `plugins` config entry toggles any
  * plugin by name (its unique id is the namespace for its settings).
  */
-export interface InternalPlugin {
+export interface BuiltinPlugin {
   readonly name: string;
   readonly description: string;
   readonly plugin: Plugin;
   readonly defaultEnabled: boolean;
 }
 
-export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
+export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
   {
     name: ariaPlugin.name,
     description: "container ARIA defaults for sprites and example figures",
@@ -56,7 +56,7 @@ export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
 ];
 
 /**
- * All internal plugins plus the user's plugins, filtered by the config.
+ * All built-in plugins plus the user's plugins, filtered by the config.
  * Unknown names and duplicate names are errors: a plugin is addressed by
  * its unique name, so it must exist exactly once.
  */
@@ -65,7 +65,7 @@ export function resolvePlugins(
   userPlugins: readonly Plugin[] = [],
 ): Plugin[] {
   const plugins = [
-    ...INTERNAL_PLUGINS.map((entry) => entry.plugin),
+    ...BUILTIN_PLUGINS.map((entry) => entry.plugin),
     ...userPlugins,
   ];
   const names = new Set<string>();
@@ -83,7 +83,7 @@ export function resolvePlugins(
     }
   }
   const defaults = new Map(
-    INTERNAL_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]),
+    BUILTIN_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]),
   );
   return plugins.filter((plugin) =>
     isPluginEnabled(config, plugin.name, defaults.get(plugin.name) ?? true),

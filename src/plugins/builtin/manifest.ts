@@ -1,6 +1,6 @@
 import type { Shape } from "../../shapes/shape.ts";
+import { pluginSettings } from "../settings.ts";
 import { definePlugin } from "../types.ts";
-import { pluginSettings } from "./settings.ts";
 
 const DEFAULT_FILE = "manifest.json";
 

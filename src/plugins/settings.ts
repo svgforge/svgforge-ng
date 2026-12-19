@@ -1,4 +1,4 @@
-import type { SvgforgeConfig } from "../../config/schema.ts";
+import type { SvgforgeConfig } from "../config/schema.ts";
 
 /**
  * Whether the `plugins` config entry enables a plugin. `false` disables it;

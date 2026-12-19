@@ -1,6 +1,6 @@
+import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";
-import { pluginSettings } from "./settings.ts";
 
 export interface RenderedSize {
   readonly width: number;

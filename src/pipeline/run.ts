@@ -16,7 +16,7 @@ import {
   resolveWorkerCount,
 } from "../optimize/pool.ts";
 import { resolveSvgoOptions } from "../optimize/svgo-config.ts";
-import { resolvePlugins } from "../plugins/internal/registry.ts";
+import { resolvePlugins } from "../plugins/builtin/registry.ts";
 import { runHook } from "../plugins/runner.ts";
 import type { PipelineState, Plugin } from "../plugins/types.ts";
 import type { ShapeEntry, SourceInput } from "../shapes/load.ts";
