@@ -16,6 +16,7 @@ describe("run", () => {
         svgo: false,
       });
       assert.deepEqual([...result.files].sort(), [
+        join(out, "manifest.json"),
         join(out, "sprite.symbol.css"),
         join(out, "sprite.symbol.html"),
         join(out, "sprite.symbol.svg"),
@@ -92,7 +93,7 @@ describe("run", () => {
         [],
         { files: [join(fixtureDir(), "circle.svg")] },
       );
-      assert.equal(result.files.length, 3);
+      assert.equal(result.files.length, 4);
       const svg = await readFile(join(out, "sprite.stack.svg"), "utf8");
       assert.match(svg, /id="circle"/);
       assert.doesNotMatch(svg, /id="rect"/);
@@ -110,7 +111,7 @@ describe("run", () => {
       dryRun: true,
       svgo: false,
     });
-    assert.equal(result.files.length, 3);
+    assert.equal(result.files.length, 4);
     await assert.rejects(readFile(join(out, "sprite.symbol.svg"), "utf8"));
   });
 
@@ -203,6 +204,7 @@ describe("run", () => {
         join(out, "icons.css"),
         join(out, "icons.html"),
         join(out, "icons.svg"),
+        join(out, "manifest.json"),
       ]);
       const html = await readFile(join(out, "icons.html"), "utf8");
       assert.match(html, /icons\.svg#badge/);

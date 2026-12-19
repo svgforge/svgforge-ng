@@ -53,7 +53,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
       assert.match(result.stderr, /4\/4 \(100\.0%\)/);
       assert.match(result.stderr, /shapes\s+4 processed/);
       assert.match(result.stderr, /modes\s+symbol \(example: yes\)/);
-      assert.match(result.stderr, new RegExp(`output\\s+3 files → ${out}`));
+      assert.match(result.stderr, new RegExp(`output\\s+4 files → ${out}`));
       assert.ok(existsSync(join(out, "sprite.symbol.svg")));
     } finally {
       await removeDir(out);
@@ -366,8 +366,8 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
       dryRun: boolean;
     };
     assert.equal(summary.dryRun, true);
-    assert.equal(summary.files, 3);
-    assert.equal(summary.outputs.length, 3);
+    assert.equal(summary.files, 4);
+    assert.equal(summary.outputs.length, 4);
     assert.ok(!existsSync(out));
   });
 

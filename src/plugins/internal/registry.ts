@@ -1,6 +1,10 @@
 import type { SvgforgeConfig } from "../../config/schema.ts";
 import type { Plugin } from "../types.ts";
 import { ariaPlugin } from "./aria.ts";
+import { manifestPlugin } from "./manifest.ts";
+import { isPluginEnabled } from "./settings.ts";
+
+export { isPluginEnabled, pluginSettings } from "./settings.ts";
 
 /**
  * Plugins that ship with svgforge and run by default. They are ordinary
@@ -22,22 +26,13 @@ export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
     plugin: ariaPlugin,
     defaultEnabled: true,
   },
+  {
+    name: manifestPlugin.name,
+    description: "icon manifest (id, viewBox, size) next to the sprite",
+    plugin: manifestPlugin,
+    defaultEnabled: true,
+  },
 ];
-
-/**
- * Whether the `plugins` config entry enables a plugin. `false` disables it;
- * `true`, an object without `enabled: false`, or no entry keeps it on.
- */
-export function isPluginEnabled(config: SvgforgeConfig, name: string): boolean {
-  const entry = config.plugins?.[name];
-  if (entry === undefined) {
-    return true;
-  }
-  if (typeof entry === "boolean") {
-    return entry;
-  }
-  return entry.enabled !== false;
-}
 
 /**
  * Internal plugins (enabled by default) followed by the user's plugins,

@@ -58,6 +58,7 @@ run before your plugins, so your hooks always see their result:
 | Name | Default | What it does |
 | --- | --- | --- |
 | `aria` | on | container ARIA defaults: `aria-hidden="true" focusable="false"` on every sprite root (all four modes) and `aria-hidden="true"` on example figures. A tag with its own `role`/`aria-*` is left alone |
+| `manifest` | on | writes `manifest.json` next to the sprite: one entry per shape id with `viewBox`, `width`, `height`. File name via `"manifest": { "file": "meta/icons.json" }` |
 
 Toggle them (or any plugin passed to `run()`) by name in the config file. The
 name is the plugin's id and the namespace for its settings:

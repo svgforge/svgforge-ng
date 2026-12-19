@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { resolveConfig } from "../../src/config/schema.ts";
 import { ariaPlugin } from "../../src/plugins/internal/aria.ts";
+import { manifestPlugin } from "../../src/plugins/internal/manifest.ts";
 import {
   INTERNAL_PLUGINS,
   isPluginEnabled,
@@ -16,7 +17,7 @@ describe("resolvePlugins", () => {
     const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
       (plugin) => plugin.name,
     );
-    assert.deepEqual(names, ["aria", "mine"]);
+    assert.deepEqual(names, ["aria", "manifest", "mine"]);
   });
 
   it("keeps internal plugins when only user plugins are added", () => {
@@ -55,13 +56,13 @@ describe("resolvePlugins", () => {
     const names = resolvePlugins(resolveConfig({ plugins: { aria: false } }), [
       userPlugin,
     ]).map((plugin) => plugin.name);
-    assert.deepEqual(names, ["mine"]);
+    assert.deepEqual(names, ["manifest", "mine"]);
   });
 
   it("rejects an unknown plugin name", () => {
     assert.throws(
       () => resolvePlugins(resolveConfig({ plugins: { nope: false } })),
-      /unknown plugin "nope" \(known: aria\)/,
+      /unknown plugin "nope" \(known: aria, manifest\)/,
     );
   });
 
@@ -138,5 +139,54 @@ describe("aria plugin", () => {
   it("does not touch stylesheets", async () => {
     const css = ".svg-a { width: 1px }";
     assert.equal((await render({ "sprite.css": css }))["sprite.css"], css);
+  });
+});
+
+describe("manifest plugin", () => {
+  const hook = manifestPlugin.hooks["sprite:rendered"] as NonNullable<
+    (typeof manifestPlugin.hooks)["sprite:rendered"]
+  >;
+  const circle = {
+    id: "circle",
+    viewBox: "0 0 8 6",
+    width: 8,
+    height: 6,
+    innerSvg: "<circle/>",
+  };
+
+  async function render(
+    plugins: Record<string, unknown> | undefined,
+    shapes: (typeof circle)[] = [circle],
+  ): Promise<Record<string, string>> {
+    const state = await hook(
+      { shapes, artifacts: { "sprite.svg": "<svg/>" } },
+      { config: resolveConfig(plugins === undefined ? {} : { plugins }) },
+    );
+    return { ...state.artifacts };
+  }
+
+  it("writes manifest.json with one entry per shape", async () => {
+    const out = await render(undefined);
+    assert.deepEqual(JSON.parse(out["manifest.json"] as string), {
+      circle: { viewBox: "0 0 8 6", width: 8, height: 6 },
+    });
+    assert.ok((out["manifest.json"] as string).endsWith("\n"));
+    assert.equal(out["sprite.svg"], "<svg/>");
+  });
+
+  it("honors the plugins.manifest.file setting", async () => {
+    const out = await render({ manifest: { file: "meta/icons.json" } });
+    assert.ok("meta/icons.json" in out);
+    assert.ok(!("manifest.json" in out));
+  });
+
+  it("falls back to the default for an empty file name", async () => {
+    const out = await render({ manifest: { file: "" } });
+    assert.ok("manifest.json" in out);
+  });
+
+  it("writes an empty object without shapes", async () => {
+    const out = await render(undefined, []);
+    assert.equal(out["manifest.json"], "{}\n");
   });
 });
