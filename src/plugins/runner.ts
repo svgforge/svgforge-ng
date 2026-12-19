@@ -1,12 +1,12 @@
-import type { Hook, HookContext, PipelineState, Plugin } from "./types.ts";
+import type { Hook, HookContext, HookStates, Plugin } from "./types.ts";
 import { PluginError } from "./types.ts";
 
-export async function runHook(
+export async function runHook<H extends Hook>(
   plugins: readonly Plugin[],
-  hook: Hook,
-  state: PipelineState,
+  hook: H,
+  state: HookStates[H],
   context: HookContext,
-): Promise<PipelineState> {
+): Promise<HookStates[H]> {
   let current = state;
   for (const plugin of plugins) {
     const fn = plugin.hooks[hook];

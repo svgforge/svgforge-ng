@@ -9,6 +9,18 @@ export interface ShapeEntry {
   readonly name: string;
 }
 
+/** One input file as read from disk, before parsing. */
+export interface SourceInput {
+  readonly file: string;
+  readonly name: string;
+  readonly xml: string;
+}
+
+/** Rewrites a loaded source before it is parsed (the `source:loaded` hook). */
+export type SourceTransform = (input: SourceInput) => Promise<string>;
+
+const keepSource: SourceTransform = async ({ xml }) => xml;
+
 export interface LoadedShapes {
   readonly shapes: Shape[];
   readonly excluded: number;
@@ -52,6 +64,7 @@ export async function loadShapesFromEntries(
   idConfig: ShapeIdConfig = DEFAULT_SHAPE_ID,
   exclude: readonly string[] = [],
   read: (file: string) => Promise<string> = (file) => readFile(file, "utf8"),
+  transformSource: SourceTransform = keepSource,
 ): Promise<LoadedShapes> {
   if (entries.length === 0) {
     throw new ShapeError("<input>", "no .svg files found");
@@ -77,9 +90,19 @@ export async function loadShapesFromEntries(
       excluded += 1;
       continue;
     }
+    let xml: string;
+    try {
+      xml = await read(file);
+    } catch (error) {
+      faulty.push({ file, reason: faultReason(error) });
+      continue;
+    }
+    // Plugin errors abort the run (they are not faulty files); parsing
+    // errors stay per-file faults.
+    const source = await transformSource({ file, name, xml });
     let shape: Shape;
     try {
-      shape = parseNamedShape(file, name, idConfig, await read(file));
+      shape = parseNamedShape(file, name, idConfig, source);
     } catch (error) {
       faulty.push({ file, reason: faultReason(error) });
       continue;
@@ -112,11 +135,14 @@ export async function loadShapesFromFiles(
   files: readonly string[],
   idConfig: ShapeIdConfig = DEFAULT_SHAPE_ID,
   exclude: readonly string[] = [],
+  transformSource: SourceTransform = keepSource,
 ): Promise<LoadedShapes> {
   return loadShapesFromEntries(
     files.map((file) => ({ file, name: basename(file) })),
     idConfig,
     exclude,
+    (file) => readFile(file, "utf8"),
+    transformSource,
   );
 }
 
@@ -124,6 +150,7 @@ export async function loadShapes(
   inputDir: string,
   idConfig: ShapeIdConfig = DEFAULT_SHAPE_ID,
   exclude: readonly string[] = [],
+  transformSource: SourceTransform = keepSource,
 ): Promise<LoadedShapes> {
   const files = await walkSvgFiles(inputDir);
   if (files.length === 0) {
@@ -136,5 +163,7 @@ export async function loadShapes(
     })),
     idConfig,
     exclude,
+    (file) => readFile(file, "utf8"),
+    transformSource,
   );
 }

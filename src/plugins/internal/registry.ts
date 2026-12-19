@@ -2,6 +2,7 @@ import type { SvgforgeConfig } from "../../config/schema.ts";
 import type { Plugin } from "../types.ts";
 import { ariaPlugin } from "./aria.ts";
 import { manifestPlugin } from "./manifest.ts";
+import { resvgPlugin } from "./resvg.ts";
 import { isPluginEnabled } from "./settings.ts";
 import { sortPlugin } from "./sort.ts";
 import { titlePlugin } from "./title.ts";
@@ -46,21 +47,25 @@ export const INTERNAL_PLUGINS: readonly InternalPlugin[] = [
     plugin: titlePlugin,
     defaultEnabled: true,
   },
+  {
+    name: resvgPlugin.name,
+    description: "measure sources without dimensions via @resvg/resvg-js",
+    plugin: resvgPlugin,
+    defaultEnabled: false,
+  },
 ];
 
 /**
- * Internal plugins (enabled by default) followed by the user's plugins,
- * filtered by the config. Unknown names and duplicate names are errors:
- * a plugin is addressed by its unique name, so it must exist exactly once.
+ * All internal plugins plus the user's plugins, filtered by the config.
+ * Unknown names and duplicate names are errors: a plugin is addressed by
+ * its unique name, so it must exist exactly once.
  */
 export function resolvePlugins(
   config: SvgforgeConfig,
   userPlugins: readonly Plugin[] = [],
 ): Plugin[] {
   const plugins = [
-    ...INTERNAL_PLUGINS.filter((entry) => entry.defaultEnabled).map(
-      (entry) => entry.plugin,
-    ),
+    ...INTERNAL_PLUGINS.map((entry) => entry.plugin),
     ...userPlugins,
   ];
   const names = new Set<string>();
@@ -77,5 +82,10 @@ export function resolvePlugins(
       );
     }
   }
-  return plugins.filter((plugin) => isPluginEnabled(config, plugin.name));
+  const defaults = new Map(
+    INTERNAL_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]),
+  );
+  return plugins.filter((plugin) =>
+    isPluginEnabled(config, plugin.name, defaults.get(plugin.name) ?? true),
+  );
 }

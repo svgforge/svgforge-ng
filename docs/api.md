@@ -115,7 +115,7 @@ Mode markup and how each sprite is consumed (`<img>`, CSS background, mask,
 | `svgo`                          | `true`            | run SVGO optimization (`false` skips it)                                                                   |
 | `svgoOptions`                   | preset-default    | merged over a discovered `svgo.config.*`; non-serializable values force in-process optimization      |
 | `namespaceIds`                  | `true`            | prefix inner `id`s per shape (`<shapeId>--<id>`) and rewrite `url(#…)`/`href="#…"` references              |
-| `plugins`                       | all on            | toggle plugins by name: `false` disables, `{ enabled: false }` too; internal plugins (`aria`, `manifest`, `sort`, `title`) run first, your own are always added |
+| `plugins`                       | all on            | toggle plugins by name: `false` disables, `{ enabled: false }` too; internal plugins (`aria`, `manifest`, `sort`, `title`, `resvg` off by default) run first, your own are always added |
 | `shape.id.separator`            | `"--"`            | join nested directories, e.g. `actions/new.svg` → `actions--new` (empty string disables)                   |
 | `shape.id.generator`            | `"%s"`            | template string (`%s` = id, appended if missing) or a function `(name) => id`                              |
 | `shape.id.whitespace`           | `"_"`             | replacement for whitespace in file names                                                                   |

@@ -13,7 +13,8 @@ A plugin has a `name` and handlers for one or more pipeline hooks. Each hook
 receives the immutable pipeline state and returns the next state:
 
 ```
-load + validate → auto-title → [shape:loaded]
+read inputs → [source:loaded]
+  → parse + validate → [shape:loaded]
   → SVGO + id namespacing → [shape:optimized]
   → render all modes → [sprite:rendered]
   → write files
@@ -21,12 +22,18 @@ load + validate → auto-title → [shape:loaded]
 
 | Hook | Runs | Typical use |
 | --- | --- | --- |
+| `source:loaded` | once per input file, before parsing | rewrite the raw SVG (fill in dimensions, normalize markup) |
 | `shape:loaded` | after loading (ids assigned, titles added) | rename, filter, dedupe, reorder shapes |
 | `shape:optimized` | after SVGO/namespacing (unchanged shapes if both are off) | adjust optimized markup, collect metadata |
 | `sprite:rendered` | after all modes rendered, before writing | add/rewrite artifacts (extra files, manifests) |
 
 ```js
-// PipelineState — what every hook receives and returns
+// SourceState — the source:loaded hook, once per input file
+{
+  input: { file: string, name: string, xml: string }, // xml is the raw SVG text
+}
+
+// PipelineState — what every other hook receives and returns
 {
   shapes: readonly Shape[],              // id, viewBox, width, height, innerSvg, rootAttrs
   artifacts: Readonly<Record<string, string>>, // file name → content (filled at sprite:rendered)
@@ -61,6 +68,7 @@ run before your plugins, so your hooks always see their result:
 | `manifest` | on | writes `manifest.json` next to the sprite: one entry per shape id with `viewBox`, `width`, `height`. File name via `"manifest": { "file": "meta/icons.json" }` |
 | `sort` | on | sorts shapes by id before optimizing/rendering, so output does not depend on file-system order |
 | `title` | on | prepends `<title>` with the shape id when missing; replaces the removed `shape.accessibility.autoTitle` |
+| `resvg` | **off** | fills missing `width`/`height` (or unparseable units) by rendering the source with `@resvg/resvg-js`; enable with `"resvg": true` after installing it (`pnpm add @resvg/resvg-js`). Programmatic `measure(xml)` in its settings replaces the renderer |
 
 Toggle them (or any plugin passed to `run()`) by name in the config file. The
 name is the plugin's id and the namespace for its settings:

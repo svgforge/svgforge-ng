@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { resolveConfig } from "../../src/config/schema.ts";
 import { ariaPlugin } from "../../src/plugins/internal/aria.ts";
@@ -8,9 +10,11 @@ import {
   isPluginEnabled,
   resolvePlugins,
 } from "../../src/plugins/internal/registry.ts";
+import { resvgPlugin } from "../../src/plugins/internal/resvg.ts";
 import { sortPlugin } from "../../src/plugins/internal/sort.ts";
 import { titlePlugin } from "../../src/plugins/internal/title.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
+import { repoRoot } from "../helpers.ts";
 
 const userPlugin = definePlugin({ name: "mine", hooks: {} });
 
@@ -61,10 +65,22 @@ describe("resolvePlugins", () => {
     assert.deepEqual(names, ["manifest", "sort", "title", "mine"]);
   });
 
+  it("keeps resvg off by default and enables it via config", () => {
+    const byDefault = resolvePlugins(resolveConfig({}), []).map(
+      (plugin) => plugin.name,
+    );
+    assert.ok(!byDefault.includes("resvg"));
+    const enabled = resolvePlugins(
+      resolveConfig({ plugins: { resvg: true } }),
+      [],
+    ).map((plugin) => plugin.name);
+    assert.deepEqual(enabled, ["aria", "manifest", "sort", "title", "resvg"]);
+  });
+
   it("rejects an unknown plugin name", () => {
     assert.throws(
       () => resolvePlugins(resolveConfig({ plugins: { nope: false } })),
-      /unknown plugin "nope" \(known: aria, manifest, sort, title\)/,
+      /unknown plugin "nope" \(known: aria, manifest, resvg, sort, title\)/,
     );
   });
 
@@ -79,6 +95,19 @@ describe("resolvePlugins", () => {
   it("registers every internal plugin under its plugin name", () => {
     for (const entry of INTERNAL_PLUGINS) {
       assert.equal(entry.name, entry.plugin.name);
+    }
+  });
+
+  it("documents every internal plugin in the folder README", () => {
+    const readme = readFileSync(
+      join(repoRoot(), "src", "plugins", "internal", "README.md"),
+      "utf8",
+    );
+    for (const entry of INTERNAL_PLUGINS) {
+      assert.ok(
+        readme.includes(`\`${entry.name}\``),
+        `README.md does not document ${entry.name}`,
+      );
     }
   });
 });
@@ -273,5 +302,72 @@ describe("title plugin", () => {
       { config: resolveConfig({}) },
     );
     assert.equal(state.shapes[0]?.innerSvg, inner);
+  });
+});
+
+describe("resvg plugin", () => {
+  const hook = resvgPlugin.hooks["source:loaded"] as NonNullable<
+    (typeof resvgPlugin.hooks)["source:loaded"]
+  >;
+  const measured: string[] = [];
+  const measure = async (
+    xml: string,
+  ): Promise<{ width: number; height: number }> => {
+    measured.push(xml);
+    return { width: 24, height: 12 };
+  };
+
+  async function load(
+    xml: string,
+    measureFn: typeof measure | ((xml: string) => Promise<undefined>) = measure,
+  ): Promise<string> {
+    const state = await hook(
+      { input: { file: "a.svg", name: "a.svg", xml } },
+      { config: resolveConfig({ plugins: { resvg: { measure: measureFn } } }) },
+    );
+    return state.input.xml;
+  }
+
+  it("adds width and height when there is no viewBox or size", async () => {
+    measured.length = 0;
+    const xml = '<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>';
+    assert.equal(
+      await load(xml),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12"><circle r="4"/></svg>',
+    );
+    assert.equal(measured.length, 1);
+  });
+
+  it("keeps a viewBox source untouched without measuring", async () => {
+    measured.length = 0;
+    const xml = '<svg viewBox="0 0 8 8"><circle r="4"/></svg>';
+    assert.equal(await load(xml), xml);
+    assert.equal(measured.length, 0);
+  });
+
+  it("keeps a complete size untouched without measuring", async () => {
+    measured.length = 0;
+    const xml = '<svg width="8" height="8"><circle r="4"/></svg>';
+    assert.equal(await load(xml), xml);
+    assert.equal(measured.length, 0);
+  });
+
+  it("adds only the missing attribute", async () => {
+    assert.equal(
+      await load('<svg width="8"><circle r="4"/></svg>'),
+      '<svg width="8" height="12"><circle r="4"/></svg>',
+    );
+  });
+
+  it("handles self-closing roots and unparseable units", async () => {
+    assert.equal(
+      await load('<svg width="100%"/>'),
+      '<svg width="100%" height="12"/>',
+    );
+  });
+
+  it("leaves the source alone when measuring returns undefined", async () => {
+    const xml = "<svg><circle/></svg>";
+    assert.equal(await load(xml, async () => undefined), xml);
   });
 });

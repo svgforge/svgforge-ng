@@ -19,7 +19,7 @@ import { resolveSvgoOptions } from "../optimize/svgo-config.ts";
 import { resolvePlugins } from "../plugins/internal/registry.ts";
 import { runHook } from "../plugins/runner.ts";
 import type { PipelineState, Plugin } from "../plugins/types.ts";
-import type { ShapeEntry } from "../shapes/load.ts";
+import type { ShapeEntry, SourceInput } from "../shapes/load.ts";
 import {
   loadShapes,
   loadShapesFromEntries,
@@ -138,11 +138,36 @@ export async function run(
           overrides.contents?.[file] !== undefined
             ? Promise.resolve(overrides.contents[file] as string)
             : readFile(file, "utf8");
+  const transformSource = async (input: SourceInput): Promise<string> => {
+    const state = await runHook(
+      activePlugins,
+      "source:loaded",
+      { input },
+      context,
+    );
+    return state.input.xml;
+  };
   const loadedShapes = overrides.entries
-    ? await loadShapesFromEntries(overrides.entries, idConfig, exclude, read)
+    ? await loadShapesFromEntries(
+        overrides.entries,
+        idConfig,
+        exclude,
+        read,
+        transformSource,
+      )
     : overrides.files
-      ? await loadShapesFromFiles(overrides.files, idConfig, exclude)
-      : await loadShapes(config.inputDir ?? ".", idConfig, exclude);
+      ? await loadShapesFromFiles(
+          overrides.files,
+          idConfig,
+          exclude,
+          transformSource,
+        )
+      : await loadShapes(
+          config.inputDir ?? ".",
+          idConfig,
+          exclude,
+          transformSource,
+        );
   // Faulty files from loading; optimize failures are appended later. The
   // log file (when configured) is written before every abort, so failed
   // runs still leave the complete list behind.

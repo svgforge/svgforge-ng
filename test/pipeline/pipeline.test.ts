@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../../src/pipeline/run.ts";
+import { definePlugin } from "../../src/plugins/types.ts";
 import { fixtureDir, makeTempDir, removeDir } from "../helpers.ts";
 
 describe("run", () => {
@@ -429,6 +430,50 @@ describe("run", () => {
     } finally {
       await removeDir(withAria);
       await removeDir(withoutAria);
+    }
+  });
+
+  it("rewrites raw sources through the source:loaded hook", async () => {
+    const dir = await makeTempDir("svgforge-source-");
+    try {
+      await writeFile(
+        join(dir, "nodims.svg"),
+        '<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>',
+      );
+      const inject = definePlugin({
+        name: "inject-size",
+        hooks: {
+          "source:loaded": (state) => ({
+            input: {
+              ...state.input,
+              xml: state.input.xml.replace(
+                "<svg ",
+                '<svg width="8" height="7" ',
+              ),
+            },
+          }),
+        },
+      });
+      const result = await run(
+        {
+          inputDir: dir,
+          dest: join(dir, "out"),
+          svgo: false,
+          mode: { symbol: {} },
+        },
+        [inject],
+      );
+      assert.equal(result.processed, 1);
+      const manifest = JSON.parse(
+        await readFile(join(dir, "out", "manifest.json"), "utf8"),
+      ) as Record<string, unknown>;
+      assert.deepEqual(manifest.nodims, {
+        viewBox: "0 0 8 7",
+        width: 8,
+        height: 7,
+      });
+    } finally {
+      await removeDir(dir);
     }
   });
 

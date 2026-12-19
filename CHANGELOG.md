@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `manifest` internal plugin: writes `manifest.json` (id, viewBox, size per shape); file via `plugins.manifest.file`.
 - `sort` internal plugin: sorts shapes by id for deterministic sprite output.
 - Breaking: `shape.accessibility.autoTitle` removed; disable title injection with `plugins: { title: false }`.
+- `source:loaded` hook: plugins can rewrite raw SVG sources per input file before parsing.
+- `resvg` internal plugin (off by default): fills missing dimensions with `@resvg/resvg-js`; install it and enable with `plugins: { resvg: true }`.
 - Plugin hooks receive a `HookContext` with the resolved config as second argument; `runHook()` takes it as fourth parameter.
 
 ## 0.9.2

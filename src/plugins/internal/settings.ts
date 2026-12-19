@@ -2,12 +2,17 @@ import type { SvgforgeConfig } from "../../config/schema.ts";
 
 /**
  * Whether the `plugins` config entry enables a plugin. `false` disables it;
- * `true`, an object without `enabled: false`, or no entry keeps it on.
+ * `true`, an object without `enabled: false`, or no entry falls back to the
+ * plugin's default (internal plugins: on except resvg; user plugins: on).
  */
-export function isPluginEnabled(config: SvgforgeConfig, name: string): boolean {
+export function isPluginEnabled(
+  config: SvgforgeConfig,
+  name: string,
+  defaultEnabled = true,
+): boolean {
   const entry = config.plugins?.[name];
   if (entry === undefined) {
-    return true;
+    return defaultEnabled;
   }
   if (typeof entry === "boolean") {
     return entry;
