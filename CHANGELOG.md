@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shape ids accept Unicode letters/digits (NFC-normalized); leading-digit ids (XML NCName) are now faulty.
 - `view`/`stack` keep the original `viewBox` (fixes clipping when display size ≠ viewBox or origin ≠ 0).
 - Source-root attributes (`fill`, `stroke`, `role`, `aria-*`, …) preserved via `Shape.rootAttrs`; root-painted icons no longer invisible/black.
+- Plugin hooks receive a `HookContext` with the resolved config as second argument; `runHook()` takes it as fourth parameter.
 
 ## 0.9.2
 

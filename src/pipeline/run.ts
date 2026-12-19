@@ -110,6 +110,7 @@ export async function run(
   overrides: RunOverrides = {},
 ): Promise<RunResult> {
   const config = resolveConfig(input);
+  const context = { config };
   const svgoOptions = config.svgo
     ? await resolveSvgoOptions(config.svgoOptions)
     : undefined;
@@ -170,7 +171,7 @@ export async function run(
     shapes: titled,
     artifacts: {},
   };
-  const loaded = await runHook(plugins, "shape:loaded", initial);
+  const loaded = await runHook(plugins, "shape:loaded", initial, context);
   overrides.onProgress?.(0, loaded.shapes.length);
   // Shapes stream through optimize + namespace with bounded in-flight
   // tasks; a failing shape does not abort its siblings. Failures are
@@ -229,7 +230,7 @@ export async function run(
   const optimizedState = await runHook(plugins, "shape:optimized", {
     shapes: preparedShapes,
     artifacts: loaded.artifacts,
-  });
+  }, context);
   const artifacts: Record<string, string> = {};
   const variables = asVariables(config.variables);
   const tmpl = (name: string) =>
@@ -255,7 +256,7 @@ export async function run(
   const rendered = await runHook(plugins, "sprite:rendered", {
     shapes: optimizedState.shapes,
     artifacts,
-  });
+  }, context);
   const files = config.dryRun
     ? Object.keys(rendered.artifacts).map((name) => join(config.dest, name))
     : await writeArtifacts(config.dest, rendered.artifacts);

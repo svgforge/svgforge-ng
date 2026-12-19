@@ -31,7 +31,15 @@ load + validate → auto-title → [shape:loaded]
   shapes: readonly Shape[],              // id, viewBox, width, height, innerSvg, rootAttrs
   artifacts: Readonly<Record<string, string>>, // file name → content (filled at sprite:rendered)
 }
+
+// HookContext — second argument, read-only
+{
+  config: SvgforgeConfig,                // defaults, config file and CLI overrides merged
+}
 ```
+
+Reach for `context.config` when a hook needs settings instead of shapes, for
+example the active modes (`context.config.mode` or `resolveModes(context.config)`).
 
 Rules:
 
@@ -51,7 +59,7 @@ gives you types in TypeScript:
 
 ```js
 // prefix-ids.js
-import { definePlugin } from "@svgforge/svgforge-ng";
+import { definePlugin, resolveConfig } from "@svgforge/svgforge-ng";
 
 export function prefixIds(prefix) {
   return definePlugin({
@@ -219,7 +227,10 @@ import { prefixIds } from "./prefix-ids.js";
 test("prefixes ids", () => {
   const plugin = prefixIds("icon-");
   const shape = { id: "circle", viewBox: "0 0 8 8", width: 8, height: 8, innerSvg: "<circle/>" };
-  const next = plugin.hooks["shape:loaded"]({ shapes: [shape], artifacts: {} });
+  const next = plugin.hooks["shape:loaded"](
+    { shapes: [shape], artifacts: {} },
+    { config: resolveConfig({}) },
+  );
   assert.equal(next.shapes[0].id, "icon-circle");
 });
 ```

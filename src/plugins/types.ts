@@ -1,3 +1,4 @@
+import type { SvgforgeConfig } from "../config/schema.ts";
 import type { Shape } from "../shapes/shape.ts";
 
 export type Hook = "shape:loaded" | "shape:optimized" | "sprite:rendered";
@@ -7,8 +8,17 @@ export interface PipelineState {
   readonly artifacts: Readonly<Record<string, string>>;
 }
 
+/**
+ * Read-only input for hooks: the resolved config (defaults, config file and
+ * CLI overrides merged), so a plugin can query settings like the active modes.
+ */
+export interface HookContext {
+  readonly config: SvgforgeConfig;
+}
+
 export type HookFn = (
   state: PipelineState,
+  context: HookContext,
 ) => PipelineState | Promise<PipelineState>;
 
 export interface Plugin {

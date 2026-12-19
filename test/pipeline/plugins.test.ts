@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { resolveConfig } from "../../src/config/schema.ts";
 import { runHook } from "../../src/plugins/runner.ts";
-import type { PipelineState } from "../../src/plugins/types.ts";
+import type { HookContext, PipelineState } from "../../src/plugins/types.ts";
 import { definePlugin, PluginError } from "../../src/plugins/types.ts";
 
 const empty: PipelineState = { shapes: [], artifacts: {} };
+const context: HookContext = { config: resolveConfig({}) };
 
 describe("runHook", () => {
   it("threads state through plugins in order", async () => {
@@ -27,14 +29,22 @@ describe("runHook", () => {
         },
       },
     });
-    const result = await runHook([first, second], "shape:loaded", empty);
+    const result = await runHook(
+      [first, second],
+      "shape:loaded",
+      empty,
+      context,
+    );
     assert.deepEqual(seen, ["first", "second"]);
     assert.deepEqual(result.artifacts, { "a.txt": "a", "b.txt": "b" });
   });
 
   it("skips plugins without the hook", async () => {
     const plugin = definePlugin({ name: "other", hooks: {} });
-    assert.equal(await runHook([plugin], "shape:loaded", empty), empty);
+    assert.equal(
+      await runHook([plugin], "shape:loaded", empty, context),
+      empty,
+    );
   });
 
   it("wraps plugin errors with plugin and hook", async () => {
@@ -46,7 +56,7 @@ describe("runHook", () => {
         },
       },
     });
-    const error = await runHook([bad], "shape:loaded", empty).then(
+    const error = await runHook([bad], "shape:loaded", empty, context).then(
       () => undefined,
       (caught: unknown) => caught,
     );
@@ -58,6 +68,22 @@ describe("runHook", () => {
       /Plugin "bad" failed in hook "shape:loaded" \(boom\)/,
     );
     assert.equal((error.cause as Error).message, "boom");
+  });
+
+  it("passes the resolved config to hooks", async () => {
+    const plugin = definePlugin({
+      name: "reader",
+      hooks: {
+        "shape:loaded": (state, ctx) => ({
+          ...state,
+          artifacts: { mode: JSON.stringify(ctx.config.mode ?? null) },
+        }),
+      },
+    });
+    const withMode = await runHook([plugin], "shape:loaded", empty, {
+      config: resolveConfig({ mode: { stack: {} } }),
+    });
+    assert.equal(withMode.artifacts.mode, '{"stack":{}}');
   });
 });
 
