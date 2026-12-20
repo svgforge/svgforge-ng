@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="divergent"><title>divergent</title><rect x="4" y="4" width="40" height="40" rx="6"/></g>
+    <g id="offset"><title>offset</title><circle cx="60" cy="70" r="40"/></g>
+    <g id="root-attrs" fill="none" stroke="currentColor" stroke-width="2"><title>root-attrs</title><circle cx="12" cy="12" r="9"/></g>
+  </defs>
+</svg>

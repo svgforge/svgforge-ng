@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><style>:root>svg{display:none}:root>svg:target{display:block}</style>
+  <svg id="divergent" viewBox="0 0 48 48"><title>divergent</title><rect x="4" y="4" width="40" height="40" rx="6"/></svg>
+  <svg id="offset" viewBox="10 20 100 100"><title>offset</title><circle cx="60" cy="70" r="40"/></svg>
+  <svg id="root-attrs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><title>root-attrs</title><circle cx="12" cy="12" r="9"/></svg>
+</svg>
