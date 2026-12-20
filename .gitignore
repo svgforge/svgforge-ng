@@ -3,4 +3,5 @@ dist/
 tsconfig.tsbuildinfo
 examples/*/out/
 coverage/
+.dev-install
 /WORKX

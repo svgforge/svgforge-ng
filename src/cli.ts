@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import { parseCliArgs } from "./cli/args.ts";
 import { buildHelp } from "./cli/flags.ts";
@@ -39,7 +39,11 @@ function readVersion(): string {
     const pkg = JSON.parse(
       readFileSync(new URL("../package.json", import.meta.url), "utf8"),
     ) as { version?: unknown };
-    return typeof pkg.version === "string" ? pkg.version : "unknown";
+    const version = typeof pkg.version === "string" ? pkg.version : "unknown";
+    // `pnpm install-dev` leaves this marker in the linked checkout.
+    return existsSync(new URL("../.dev-install", import.meta.url))
+      ? `${version}-dev`
+      : version;
   } catch {
     return "unknown";
   }
