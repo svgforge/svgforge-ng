@@ -315,7 +315,7 @@ describe("renderHtmlExample", () => {
     const dir = fileURLToPath(new URL("../../templates/", import.meta.url));
     const html = await renderHtmlExample("symbol", [circle], {
       spriteFile: "sprite.symbol.svg",
-      cssFile: false,
+      cssFile: "sprite.symbol.css",
       exampleFile: "sprite.symbol.html",
       shell: `${dir}example.vto`,
       figure: `${dir}figures/symbol.vto`,

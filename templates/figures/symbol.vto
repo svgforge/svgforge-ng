@@ -4,7 +4,7 @@
 
 <figure>
   <div class="icon-box">
-    <svg{{ if cssFile }} class="svg-{{ cssId }}-dims{{ if state }}:{{ state }}{{ /if }}"{{ /if }} width="{{ shape.width }}" height="{{ shape.height }}">
+    <svg class="svg-{{ cssId }}-dims{{ if state }}:{{ state }}{{ /if }}" width="{{ shape.width }}" height="{{ shape.height }}">
       <use href="{{ spriteFile }}#{{ shape.id }}"></use>
     </svg>
   </div>

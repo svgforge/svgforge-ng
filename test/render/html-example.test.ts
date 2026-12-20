@@ -32,7 +32,7 @@ describe("renderHtmlExample", () => {
   it("renders the shipped shell and figures", async () => {
     const html = await renderHtmlExample("symbol", shapes, {
       spriteFile: "sprite.symbol.svg",
-      cssFile: false,
+      cssFile: "sprite.symbol.css",
       exampleFile: "sprite.symbol.html",
       shell,
       figure: symbolFigure,
@@ -52,7 +52,7 @@ describe("renderHtmlExample", () => {
       );
       const html = await renderHtmlExample("symbol", shapes, {
         spriteFile: "sprite.symbol.svg",
-        cssFile: false,
+        cssFile: "sprite.symbol.css",
         exampleFile: "sprite.symbol.html",
         shell,
         figure,

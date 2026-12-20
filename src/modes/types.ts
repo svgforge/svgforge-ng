@@ -7,7 +7,7 @@ export interface ModeFiles {
   readonly stylesheetTemplate: string;
   readonly shell: string;
   readonly figure: string;
-  readonly cssFile: string | false;
+  readonly cssFile: string;
   readonly exampleFile: string | false;
   readonly variables: Record<string, unknown>;
 }

@@ -29,14 +29,12 @@ export async function renderDefs(
     })
   ).content;
   const artifacts: Record<string, string> = { [files.spriteFile]: svg };
-  if (files.cssFile !== false) {
-    artifacts[files.cssFile] = (
-      await env.run(resolve(files.stylesheetTemplate), {
-        ...{ shapes: dims(shapes) },
-        ...files.variables,
-      })
-    ).content;
-  }
+  artifacts[files.cssFile] = (
+    await env.run(resolve(files.stylesheetTemplate), {
+      ...{ shapes: dims(shapes) },
+      ...files.variables,
+    })
+  ).content;
   if (files.exampleFile !== false) {
     artifacts[files.exampleFile] = await renderHtmlExample("defs", shapes, {
       spriteFile: files.spriteFile,

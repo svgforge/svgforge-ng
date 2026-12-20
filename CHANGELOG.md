@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Plugin hooks receive a `HookContext` with the resolved config as second argument; `runHook()` takes it as fourth parameter.
 - Root-attribute parsing matches exact names (`stroke-width` no longer read as `width`) and tolerates `>` inside values.
 - `defs`: example previews use the shape viewBox (no clipping), and `preserveAspectRatio` is no longer emitted on the `<g>`.
+- `ModeFiles.cssFile` is a `string`; the dims stylesheet is always written.
 
 ## 0.9.2
 

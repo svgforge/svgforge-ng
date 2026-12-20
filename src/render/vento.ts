@@ -26,7 +26,7 @@ export const env = createVento({
 
 export interface HtmlFiles {
   readonly spriteFile: string;
-  readonly cssFile: string | false;
+  readonly cssFile: string;
   /** Where the example is written; sprite and CSS URLs are relative to it. */
   readonly exampleFile: string;
   readonly shell: string;
@@ -49,10 +49,7 @@ export async function renderHtmlExample(
     title: `${mode} sprite preview`,
     shapes,
     spriteFile: relativeUrl(files.exampleFile, files.spriteFile),
-    cssFile:
-      files.cssFile === false
-        ? false
-        : relativeUrl(files.exampleFile, files.cssFile),
+    cssFile: relativeUrl(files.exampleFile, files.cssFile),
     figure: files.figure,
     date: new Date().toUTCString(),
     ...files.variables,

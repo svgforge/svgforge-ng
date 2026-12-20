@@ -1,10 +1,8 @@
 {{- layout "./example/layout.vto" { title } -}}
 
-  {{- if cssFile -}}
-    {{ slot head |> trim }}
-      <link rel="stylesheet" href="{{ cssFile }}">
-    {{ /slot -}}
-  {{- /if }}
+  {{ slot head |> trim }}
+    <link rel="stylesheet" href="{{ cssFile }}">
+  {{ /slot -}}
 
   <section>
     <ul class="grid">
