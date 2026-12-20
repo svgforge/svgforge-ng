@@ -15,28 +15,13 @@ function isMeasure(value: unknown): value is Measure {
   return typeof value === "function";
 }
 
-/** The slice of the resvg API this plugin uses. */
-interface ResvgInstance {
-  readonly width: number;
-  readonly height: number;
-}
-interface ResvgConstructor {
-  new (svg: string): ResvgInstance;
-}
-
-// Optional peer dependency: the specifier stays dynamic so TypeScript does
-// not require the package in the dev install. It resolves at runtime when a
-// consumer has it installed.
-const RESVG_MODULE = "@resvg/resvg-js";
-
-let resvgModule: Promise<{ Resvg: ResvgConstructor } | undefined> | undefined;
+let resvgModule:
+  | Promise<typeof import("@resvg/resvg-js") | undefined>
+  | undefined;
 
 /** Resolve the optional package once; a failed import stays cached too. */
-function loadResvg(): Promise<{ Resvg: ResvgConstructor } | undefined> {
-  resvgModule ??= import(RESVG_MODULE).then(
-    (mod) => mod as { Resvg: ResvgConstructor },
-    () => undefined,
-  );
+function loadResvg(): Promise<typeof import("@resvg/resvg-js") | undefined> {
+  resvgModule ??= import("@resvg/resvg-js").catch(() => undefined);
   return resvgModule;
 }
 
