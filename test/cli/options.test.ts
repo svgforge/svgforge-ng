@@ -313,7 +313,10 @@ describe("cli options and modes", {
         "--no-svgo",
       );
       assert.equal(result.status, 0);
-      assert.match(result.stderr, /^version\s+svgforge-ng \d+\.\d+\.\d+$/m);
+      assert.match(
+        result.stderr,
+        /^version\s+svgforge-ng \d+\.\d+\.\d+(-dev)?$/m,
+      );
     } finally {
       await removeDir(dir);
     }
