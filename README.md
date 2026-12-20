@@ -117,7 +117,7 @@ See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, 
 - [`docs/svgo.md`](docs/svgo.md) — config discovery, precedence, and SVGO plugin recipes.
 - [`docs/differences-svg-sprite.md`](docs/differences-svg-sprite.md) — what changed vs `svg-sprite`/`svgforge`, with migration notes.
 - [`docs/performance.md`](docs/performance.md) — worker pool, throughput and memory numbers.
-- [`examples/`](examples/) — runnable plugin examples.
+- [`docs/examples/`](docs/examples/) — runnable plugin examples.
 - [`templates/`](templates/) — Vento templates and how to override them.
 
 ## Differences

@@ -163,7 +163,7 @@ node build.js
 ```
 
 That is the whole plugin contract. The runnable examples in
-[`examples/`](../examples/README.md) use only the public API.
+[`docs/examples/`](examples/README.md) use only the public API.
 
 ## Recipes
 
@@ -276,5 +276,5 @@ For end-to-end tests, run `run()` against a temp `dest` with
 ## See also
 
 - [API reference — Plugins](api.md#plugins) (hook table, `PluginError`)
-- [`examples/`](../examples/README.md) — runnable `prefix-ids`, `spriter`
+- [`docs/examples/`](examples/README.md) — runnable `prefix-ids`, `spriter`
 - [API reference — full docs](api.md)

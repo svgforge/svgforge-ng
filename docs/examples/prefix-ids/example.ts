@@ -18,7 +18,7 @@ function prefixIds(prefix: string): Plugin {
 
 const result = await run(
   {
-    inputDir: "../../fixtures/icons",
+    inputDir: "../../../fixtures/icons",
     dest: "./out",
     mode: { symbol: {} },
   },

@@ -24,7 +24,7 @@ function prefixIds(prefix: string): Plugin {
 // incrementally, inspect, then compile once.
 const spriter = new Spriter({ dest: "./out", mode: { symbol: {} } });
 
-for (const file of globSync("../../fixtures/icons/*.svg").sort()) {
+for (const file of globSync("../../../fixtures/icons/*.svg").sort()) {
   const name = file.split("/").slice(-1).join();
   spriter.add(file, name, await readFile(file));
 }
