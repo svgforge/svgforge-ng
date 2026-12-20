@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sort` built-in plugin: sorts shapes by id for deterministic sprite output.
 - Breaking: `shape.accessibility.autoTitle` removed; disable title injection with `plugins: { title: false }`.
 - `source:loaded` hook: plugins can rewrite raw SVG sources per input file before parsing.
-- `resvg` built-in plugin (off by default): fills missing dimensions with `@resvg/resvg-js`; install it and enable with `plugins: { resvg: true }`.
+- `resvg` built-in plugin (off by default): measures missing or unparseable dimensions with `@resvg/resvg-js`; install it and enable with `plugins: { resvg: true }`.
 - `contain` built-in plugin (off by default): fits all shapes onto one canvas (uniform scale, centered); size via `plugins.contain.size`.
 - Plugin hooks receive a `HookContext` with the resolved config as second argument; `runHook()` takes it as fourth parameter.
 - Root-attribute parsing matches exact names (`stroke-width` no longer read as `width`) and tolerates `>` inside values.

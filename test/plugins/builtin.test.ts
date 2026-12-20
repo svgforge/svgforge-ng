@@ -409,13 +409,27 @@ describe("resvg plugin", () => {
     assert.equal(await load('<svg width="8'), '<svg width="8');
   });
 
-  it("leaves the source alone when the renderer is unavailable", async () => {
-    const xml = "<svg><circle/></svg>";
+  it("measures a source without any size with the real renderer", async (t) => {
+    const available = await import("@resvg/resvg-js").then(
+      () => true,
+      () => false,
+    );
+    if (!available) {
+      return t.skip("@resvg/resvg-js is not installed");
+    }
+    const xml =
+      '<svg xmlns="http://www.w3.org/2000/svg"><path d="m 2.9 1 c -1.6 0 -3 1.3 -3 3 v 8 c 0 1.6 1.3 3 3 3 h 10"/></svg>';
     const state = await hook(
       { input: { file: "a.svg", name: "a.svg", xml } },
       { config: resolveConfig({}) },
     );
-    assert.equal(state.input.xml, xml);
+    const match =
+      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)">/.exec(
+        state.input.xml,
+      );
+    assert.ok(match, state.input.xml);
+    assert.ok(Number(match[1]) > 0);
+    assert.ok(Number(match[2]) > 0);
   });
 });
 

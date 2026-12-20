@@ -17,7 +17,8 @@ function isMeasure(value: unknown): value is Measure {
 
 /** The slice of the resvg API this plugin uses. */
 interface ResvgInstance {
-  render(): RenderedSize;
+  readonly width: number;
+  readonly height: number;
 }
 interface ResvgConstructor {
   new (svg: string): ResvgInstance;
@@ -28,8 +29,22 @@ interface ResvgConstructor {
 // consumer has it installed.
 const RESVG_MODULE = "@resvg/resvg-js";
 
+let resvgModule: Promise<{ Resvg: ResvgConstructor } | undefined> | undefined;
+
+/** Resolve the optional package once; a failed import stays cached too. */
+function loadResvg(): Promise<{ Resvg: ResvgConstructor } | undefined> {
+  resvgModule ??= import(RESVG_MODULE).then(
+    (mod) => mod as { Resvg: ResvgConstructor },
+    () => undefined,
+  );
+  return resvgModule;
+}
+
 /**
- * Render with `@resvg/resvg-js` (peer dependency, imported lazily). A missing
+ * Measure with `@resvg/resvg-js` (peer dependency, imported lazily). resvg
+ * lays the source out itself: it resolves units the parser does not accept
+ * (`em`, `%`, `pt`) and falls back to the content bounding box when the source
+ * has no size at all. Reading `width`/`height` skips rasterization. A missing
  * package or an unrenderable source returns `undefined`: the parser then
  * reports the file as faulty with its usual reason.
  */
@@ -37,10 +52,12 @@ async function measureWithResvg(
   xml: string,
 ): Promise<RenderedSize | undefined> {
   try {
-    const { Resvg } = (await import(RESVG_MODULE)) as {
-      Resvg: ResvgConstructor;
-    };
-    return new Resvg(xml).render();
+    const resvg = await loadResvg();
+    if (resvg === undefined) {
+      return undefined;
+    }
+    const layout = new resvg.Resvg(xml);
+    return { width: layout.width, height: layout.height };
   } catch {
     return undefined;
   }

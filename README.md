@@ -37,8 +37,10 @@ Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compat
 
 ```sh
 # Install global, remove -g if you like to add in only in your project
-
 npm install -g @svgforge/svgforge-ng
+
+# If you use the resvg plugin (width / height calculation)
+npm install -g @resvg/resvg-js
 ```
 
 ## CLI usage
