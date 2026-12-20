@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="148" height="100" viewBox="0 0 148 100" aria-hidden="true" focusable="false">
+<svg xmlns="http://www.w3.org/2000/svg" width="1172" height="768" viewBox="0 0 1172 768" aria-hidden="true" focusable="false">
   <style>:root>svg{display:none}:root>view:target+svg{display:block}</style>
   <view id="divergent" viewBox="0 0 24 24"/>
   <svg x="0" y="0" width="24" height="24" viewBox="0 0 48 48"><title>divergent</title><rect x="4" y="4" width="40" height="40" rx="6"/></svg>
-  <view id="offset" viewBox="24 0 100 100"/>
-  <svg x="24" y="0" width="100" height="100" viewBox="10 20 100 100"><title>offset</title><circle cx="60" cy="70" r="40"/></svg>
-  <view id="root-attrs" viewBox="124 0 24 24"/>
-  <svg x="124" y="0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><title>root-attrs</title><circle cx="12" cy="12" r="9"/></svg>
+  <view id="large" viewBox="24 0 1024 768"/>
+  <svg x="24" y="0" width="1024" height="768" viewBox="0 0 1024 768"><title>large</title>
+  <rect width="1024" height="768" fill="#eef2ff"/>
+  <circle cx="512" cy="384" r="300" fill="#4f7cff" opacity="0.6"/>
+  <path d="M100 700 L512 80 L924 700 Z" fill="none" stroke="#12305a" stroke-width="12"/>
+</svg>
+  <view id="offset" viewBox="1048 0 100 100"/>
+  <svg x="1048" y="0" width="100" height="100" viewBox="10 20 100 100"><title>offset</title><circle cx="60" cy="70" r="40"/></svg>
+  <view id="root-attrs" viewBox="1148 0 24 24"/>
+  <svg x="1148" y="0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><title>root-attrs</title><circle cx="12" cy="12" r="9"/></svg>
 </svg>
