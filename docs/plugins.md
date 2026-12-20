@@ -68,7 +68,7 @@ run before your plugins, so your hooks always see their result:
 | `manifest` | on | writes `manifest.json` next to the sprite: one entry per shape id with `viewBox`, `width`, `height`. File name via `"manifest": { "file": "meta/icons.json" }` |
 | `sort` | on | sorts shapes by id before optimizing/rendering, so output does not depend on file-system order |
 | `title` | on | prepends `<title>` with the shape id when missing; replaces the removed `shape.accessibility.autoTitle` |
-| `contain` | **off** | fits every shape onto one canvas like CSS `object-fit: contain` (centered); canvas via `plugins.contain.size` (number or `{ width, height }`), default the largest shape |
+| `contain` | **off** | fits every shape onto one canvas with one uniform scale, centered (may scale up); canvas via `plugins.contain.size` (number or `{ width, height }`), default the bounding size of all shapes |
 | `resvg` | **off** | fills missing `width`/`height` (or unparseable units) by rendering the source with `@resvg/resvg-js`; enable with `"resvg": true` after installing it (`pnpm add @resvg/resvg-js`). Programmatic `measure(xml)` in its settings replaces the renderer |
 
 Toggle them (or any plugin passed to `run()`) by name in the config file. The

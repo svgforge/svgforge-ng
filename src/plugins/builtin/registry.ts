@@ -44,7 +44,7 @@ export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
   },
   {
     name: containPlugin.name,
-    description: "fit shapes onto one canvas (object-fit: contain)",
+    description: "fit shapes onto one canvas (uniform scale, centered)",
     plugin: containPlugin,
     defaultEnabled: false,
   },

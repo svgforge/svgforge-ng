@@ -32,7 +32,7 @@ function parseSize(size: unknown): Size | undefined {
   return undefined;
 }
 
-/** Configured canvas, else the largest shape so nothing gets scaled up. */
+/** Configured canvas, else the bounding size of all shapes together. */
 function canvasFor(shapes: readonly Shape[], size: unknown): Size {
   return (
     parseSize(size) ?? {
@@ -71,10 +71,10 @@ function parseViewBox(viewBox: string): ViewBox {
 }
 
 /**
- * Fit one shape into the canvas like CSS `object-fit: contain`, centered:
- * uniform scale, aspect ratio kept, leftover space split evenly. The shape's
- * viewBox becomes the canvas and the content is wrapped in one transform
- * group; display size follows the canvas.
+ * Fit one shape into the canvas with one uniform scale, centered: aspect
+ * ratio kept, leftover space split evenly. The shape's viewBox becomes the
+ * canvas and the content is wrapped in one transform group; display size
+ * follows the canvas.
  */
 function contain(shape: Shape, canvas: Size): Shape {
   const box = parseViewBox(shape.viewBox);
@@ -99,10 +99,10 @@ function contain(shape: Shape, canvas: Size): Shape {
 }
 
 /**
- * Normalizes every shape onto one canvas (`object-fit: contain`, centered) so
- * icons with different aspect ratios or non-zero viewBox origins share the
- * same coordinate space and display size. Runs before `title`, which then
- * puts the generated `<title>` outside the transform group.
+ * Normalizes every shape onto one canvas (uniform scale, centered) so icons
+ * with different aspect ratios or non-zero viewBox origins share the same
+ * coordinate space and display size. Runs before `title`, which then puts the
+ * generated `<title>` outside the transform group.
  */
 export const containPlugin: Plugin = definePlugin({
   name: "contain",
