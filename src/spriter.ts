@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import type { SvgforgeConfig } from "./config/schema.ts";
 import { resolveConfig } from "./config/schema.ts";
-import { type RunResult, run } from "./pipeline/run.ts";
+import { type RunResult, run, sourceTransform } from "./pipeline/run.ts";
+import { resolvePlugins } from "./plugins/builtin/registry.ts";
 import type { Plugin } from "./plugins/types.ts";
 import { loadShapesFromEntries } from "./shapes/load.ts";
 import type { Shape, ShapeIdConfig } from "./shapes/shape.ts";
@@ -58,11 +59,16 @@ export class Spriter {
 
   /** Inspect the loaded shapes (ids, dimensions) before compiling. */
   async shapes(): Promise<readonly Shape[]> {
+    const transformSource = sourceTransform(
+      resolvePlugins(this.config, this.plugins),
+      { config: this.config },
+    );
     const loaded = await loadShapesFromEntries(
       this.entries,
       this.idConfig(),
       [],
       this.read,
+      transformSource,
     );
     return loaded.shapes;
   }

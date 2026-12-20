@@ -72,6 +72,29 @@ describe("Spriter", () => {
     assert.doesNotMatch(shape?.innerSvg ?? "", /<title/);
   });
 
+  it("applies source:loaded plugins to inspected shapes", async () => {
+    const inject = definePlugin({
+      name: "inject-size",
+      hooks: {
+        "source:loaded": (state) => ({
+          input: {
+            ...state.input,
+            xml: state.input.xml.replace("<svg ", '<svg width="4" height="4" '),
+          },
+        }),
+      },
+    });
+    const spriter = new Spriter({ dest: "out" }, [inject]);
+    spriter.add(
+      "sized.svg",
+      "sized.svg",
+      '<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"/></svg>',
+    );
+    const [shape] = await spriter.shapes();
+    assert.equal(shape?.width, 4);
+    assert.equal(shape?.height, 4);
+  });
+
   it("validates add() arguments eagerly", () => {
     const spriter = new Spriter({ dest: "out" });
     assert.throws(() => spriter.add("", "a.svg", circle), /non-empty path/);

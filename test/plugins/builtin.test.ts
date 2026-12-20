@@ -172,6 +172,31 @@ describe("aria plugin", () => {
     const css = ".svg-a { width: 1px }";
     assert.equal((await render({ "sprite.css": css }))["sprite.css"], css);
   });
+
+  it("does not stop at > inside a quoted attribute", async () => {
+    const out = await render({
+      "sprite.svg": '<svg data-x="a>b"><circle/></svg>',
+      "sprite.html": '<svg data-x="a>b"></svg>',
+    });
+    assert.equal(
+      out["sprite.svg"],
+      '<svg data-x="a>b" aria-hidden="true" focusable="false"><circle/></svg>',
+    );
+    assert.equal(
+      out["sprite.html"],
+      '<svg data-x="a>b" aria-hidden="true"></svg>',
+    );
+  });
+
+  it("does not treat data-role or data-aria as intent", async () => {
+    const out = await render({
+      "sprite.svg": '<svg data-role="x" data-aria-hidden="y"></svg>',
+    });
+    assert.equal(
+      out["sprite.svg"],
+      '<svg data-role="x" data-aria-hidden="y" aria-hidden="true" focusable="false"></svg>',
+    );
+  });
 });
 
 describe("manifest plugin", () => {
@@ -364,6 +389,13 @@ describe("resvg plugin", () => {
     assert.equal(
       await load('<svg width="100%"/>'),
       '<svg width="100%" height="12"/>',
+    );
+  });
+
+  it("does not stop at > inside a quoted attribute", async () => {
+    assert.equal(
+      await load('<svg data-x="a>b"><circle r="4"/></svg>'),
+      '<svg data-x="a>b" width="24" height="12"><circle r="4"/></svg>',
     );
   });
 

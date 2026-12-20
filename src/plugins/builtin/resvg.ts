@@ -1,3 +1,4 @@
+import { startTagEnd } from "../../internal/xml.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";
@@ -41,8 +42,23 @@ async function measureWithResvg(
   }
 }
 
-function rootTag(xml: string): string | undefined {
-  return /<svg\b[^>]*>/.exec(xml)?.[0];
+interface RootTag {
+  readonly start: number;
+  readonly end: number;
+  readonly tag: string;
+}
+
+/** First `<svg>` start tag; its end is found quote-aware. */
+function rootTag(xml: string): RootTag | undefined {
+  const start = xml.indexOf("<svg");
+  if (start === -1) {
+    return undefined;
+  }
+  const end = startTagEnd(xml, start);
+  if (end === -1) {
+    return undefined;
+  }
+  return { start, end, tag: xml.slice(start, end + 1) };
 }
 
 function attr(tag: string, name: string): string | undefined {
@@ -59,31 +75,30 @@ function length(value: string | undefined): number | undefined {
  * measuring; with either one the parser derives both dimensions.
  */
 function needsSize(xml: string): boolean {
-  const tag = rootTag(xml);
-  if (tag === undefined || attr(tag, "viewBox") !== undefined) {
+  const root = rootTag(xml);
+  if (root === undefined || attr(root.tag, "viewBox") !== undefined) {
     return false;
   }
   return (
-    length(attr(tag, "width")) === undefined ||
-    length(attr(tag, "height")) === undefined
+    length(attr(root.tag, "width")) === undefined ||
+    length(attr(root.tag, "height")) === undefined
   );
 }
 
 /** Add the missing `width`/`height` attributes to the root tag. */
 function withSize(xml: string, size: RenderedSize): string {
-  const tag = rootTag(xml);
-  if (tag === undefined) {
+  const root = rootTag(xml);
+  if (root === undefined) {
     return xml;
   }
   const attrs = [
-    attr(tag, "width") === undefined ? ` width="${size.width}"` : "",
-    attr(tag, "height") === undefined ? ` height="${size.height}"` : "",
+    attr(root.tag, "width") === undefined ? ` width="${size.width}"` : "",
+    attr(root.tag, "height") === undefined ? ` height="${size.height}"` : "",
   ].join("");
-  const patched = tag.endsWith("/>")
-    ? tag.replace(/\/>$/, `${attrs}/>`)
-    : tag.replace(/>$/, `${attrs}>`);
-  const start = xml.indexOf(tag);
-  return xml.slice(0, start) + patched + xml.slice(start + tag.length);
+  const patched = root.tag.endsWith("/>")
+    ? root.tag.replace(/\/>$/, `${attrs}/>`)
+    : root.tag.replace(/>$/, `${attrs}>`);
+  return xml.slice(0, root.start) + patched + xml.slice(root.end + 1);
 }
 
 /**

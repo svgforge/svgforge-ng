@@ -18,8 +18,8 @@ import {
 import { resolveSvgoOptions } from "../optimize/svgo-config.ts";
 import { resolvePlugins } from "../plugins/builtin/registry.ts";
 import { runHook } from "../plugins/runner.ts";
-import type { PipelineState, Plugin } from "../plugins/types.ts";
-import type { ShapeEntry, SourceInput } from "../shapes/load.ts";
+import type { HookContext, PipelineState, Plugin } from "../plugins/types.ts";
+import type { ShapeEntry, SourceTransform } from "../shapes/load.ts";
 import {
   loadShapes,
   loadShapesFromEntries,
@@ -105,6 +105,20 @@ function asVariables(value: unknown): Record<string, unknown> {
     : {};
 }
 
+/**
+ * Source transform for the `source:loaded` hook, shared by `run()` and
+ * `Spriter.shapes()` so both apply the same plugins to raw inputs.
+ */
+export function sourceTransform(
+  plugins: readonly Plugin[],
+  context: HookContext,
+): SourceTransform {
+  return async (input) => {
+    const state = await runHook(plugins, "source:loaded", { input }, context);
+    return state.input.xml;
+  };
+}
+
 export async function run(
   input: unknown,
   plugins: readonly Plugin[] = [],
@@ -138,15 +152,7 @@ export async function run(
           overrides.contents?.[file] !== undefined
             ? Promise.resolve(overrides.contents[file] as string)
             : readFile(file, "utf8");
-  const transformSource = async (input: SourceInput): Promise<string> => {
-    const state = await runHook(
-      activePlugins,
-      "source:loaded",
-      { input },
-      context,
-    );
-    return state.input.xml;
-  };
+  const transformSource = sourceTransform(activePlugins, context);
   const loadedShapes = overrides.entries
     ? await loadShapesFromEntries(
         overrides.entries,

@@ -1,3 +1,4 @@
+import { startTagEnd } from "../../internal/xml.ts";
 import { definePlugin } from "../types.ts";
 
 /**
@@ -14,32 +15,47 @@ const FIGURE_ARIA = 'aria-hidden="true"';
 
 /** Whether the tag declares its own role/aria attributes. */
 function hasAriaIntent(tag: string): boolean {
-  return /\b(?:role|aria-[a-z]+)=/.test(tag);
+  return /(?:^|\s)(?:role|aria-[a-z]+)=/.test(tag);
 }
 
 function patchTag(tag: string, attrs: string): string {
   return hasAriaIntent(tag) ? tag : tag.replace(/>$/, ` ${attrs}>`);
 }
 
+/**
+ * Patches `<svg>` start tags, up to `limit`. The tag end is found
+ * quote-aware, so a `>` inside an attribute value does not end it early.
+ */
+function patchSvgTags(
+  markup: string,
+  attrs: string,
+  limit = Number.POSITIVE_INFINITY,
+): string {
+  let out = "";
+  let rest = markup;
+  for (let count = 0; count < limit; count++) {
+    const start = rest.indexOf("<svg");
+    if (start === -1) {
+      break;
+    }
+    const end = startTagEnd(rest, start);
+    if (end === -1) {
+      break;
+    }
+    out += rest.slice(0, start) + patchTag(rest.slice(start, end + 1), attrs);
+    rest = rest.slice(end + 1);
+  }
+  return out + rest;
+}
+
 /** Patch only the container (first) `<svg>` tag of a sprite artifact. */
 function patchRoot(markup: string): string {
-  const match = /<svg\b[^>]*>/.exec(markup);
-  if (match === null) {
-    return markup;
-  }
-  const tag = match[0];
-  return (
-    markup.slice(0, match.index) +
-    patchTag(tag, SPRITE_ROOT_ARIA) +
-    markup.slice(match.index + tag.length)
-  );
+  return patchSvgTags(markup, SPRITE_ROOT_ARIA, 1);
 }
 
 /** Patch every `<svg>` tag of an example page; all of them are figures. */
 function patchFigures(markup: string): string {
-  return markup.replaceAll(/<svg\b[^>]*>/g, (tag) =>
-    patchTag(tag, FIGURE_ARIA),
-  );
+  return patchSvgTags(markup, FIGURE_ARIA);
 }
 
 export const ariaPlugin = definePlugin({

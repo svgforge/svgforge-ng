@@ -43,6 +43,14 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
   `svgo.config.{js,mjs,cjs}` from cwd upward, `svgoOptions` overrides it.
 - Only English in code, comments, docs, CLI strings, or commit messages.
 
+## Code style
+
+- Clean and self-explanatory: clear names and small functions; comments stay
+  for the non-obvious *why* and the API contract (JSDoc), never a restatement
+  of the code.
+- Keep it compact everywhere: code, commit messages (subject line only),
+  CHANGELOG (one line per change) and docs.
+
 ## Guardrails
 
 - Breaking changes (removing/renaming public API, CLI flags, config keys, output
@@ -57,8 +65,8 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
 - Staging first: stage the exact files/hunks, show `git diff --cached --stat` and
   the staged content, and get explicit approval of that scope BEFORE `git commit`.
   Never add files to a commit on your own judgment (e.g. plan/backlog docs).
-- Anti-prose gate — run before every commit: commit messages stay short (one-line
-  subject, at most one short paragraph) and new CHANGELOG entries are ONE line
-  per user-visible change (no wrapped/multi-line prose); docs stay compact too.
+- Anti-prose gate — run before every commit: commit messages are the subject
+  line only (no body paragraph) and new CHANGELOG entries are ONE line per
+  user-visible change (no wrapped/multi-line prose); docs stay compact too.
   Check staged CHANGELOG additions for continuation lines:
   `git diff --cached -- CHANGELOG.md | grep -E '^\+  +\S'` must be empty.
