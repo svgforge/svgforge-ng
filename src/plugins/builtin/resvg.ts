@@ -11,6 +11,10 @@ export interface RenderedSize {
 /** Measure an SVG source; `undefined` means "cannot measure, leave it". */
 export type Measure = (xml: string) => Promise<RenderedSize | undefined>;
 
+function isMeasure(value: unknown): value is Measure {
+  return typeof value === "function";
+}
+
 /** The slice of the resvg API this plugin uses. */
 interface ResvgInstance {
   render(): RenderedSize;
@@ -116,10 +120,7 @@ export const resvgPlugin: Plugin = definePlugin({
         return state;
       }
       const configured = pluginSettings(context.config, "resvg").measure;
-      const measure: Measure =
-        typeof configured === "function"
-          ? (configured as Measure)
-          : measureWithResvg;
+      const measure = isMeasure(configured) ? configured : measureWithResvg;
       const size = await measure(input.xml);
       if (size === undefined) {
         return state;

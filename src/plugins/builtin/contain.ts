@@ -1,50 +1,73 @@
+import { z } from "zod";
 import type { Shape } from "../../shapes/shape.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin } from "../types.ts";
 import { definePlugin } from "../types.ts";
 
-interface Canvas {
+interface Size {
   readonly width: number;
   readonly height: number;
 }
 
-function positive(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value > 0
-    ? value
-    : undefined;
+function isPositive(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-/** `size` setting: a square number, `{ width, height }`, or the set's maximum. */
-function canvasFor(shapes: readonly Shape[], size: unknown): Canvas {
-  const square = positive(size);
-  if (square !== undefined) {
-    return { width: square, height: square };
+/** `size` setting: a square number or `{ width, height }`. */
+function parseSize(size: unknown): Size | undefined {
+  if (isPositive(size)) {
+    return { width: size, height: size };
   }
-  if (typeof size === "object" && size !== null) {
-    const { width, height } = size as Record<string, unknown>;
-    const w = positive(width);
-    const h = positive(height);
-    if (w !== undefined && h !== undefined) {
-      return { width: w, height: h };
+  if (typeof size !== "object" || size === null) {
+    return undefined;
+  }
+  if (
+    "width" in size &&
+    "height" in size &&
+    isPositive(size.width) &&
+    isPositive(size.height)
+  ) {
+    return { width: size.width, height: size.height };
+  }
+  return undefined;
+}
+
+/** Configured canvas, else the largest shape so nothing gets scaled up. */
+function canvasFor(shapes: readonly Shape[], size: unknown): Size {
+  return (
+    parseSize(size) ?? {
+      width: Math.max(...shapes.map((shape) => shape.width)),
+      height: Math.max(...shapes.map((shape) => shape.height)),
     }
-  }
-  return {
-    width: Math.max(...shapes.map((shape) => shape.width)),
-    height: Math.max(...shapes.map((shape) => shape.height)),
-  };
+  );
 }
 
-function parseViewBox(viewBox: string): [number, number, number, number] {
-  const parts = viewBox
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  return [
-    parts[0] as number,
-    parts[1] as number,
-    parts[2] as number,
-    parts[3] as number,
-  ];
+interface ViewBox {
+  readonly minX: number;
+  readonly minY: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const ViewBoxSchema = z.tuple([
+  z.number(),
+  z.number(),
+  z.number().positive(),
+  z.number().positive(),
+]);
+
+function parseViewBox(viewBox: string): ViewBox {
+  const parsed = ViewBoxSchema.safeParse(
+    viewBox
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number),
+  );
+  if (!parsed.success) {
+    throw new Error(`invalid shape viewBox "${viewBox}"`);
+  }
+  const [minX, minY, width, height] = parsed.data;
+  return { minX, minY, width, height };
 }
 
 /**
@@ -53,16 +76,16 @@ function parseViewBox(viewBox: string): [number, number, number, number] {
  * viewBox becomes the canvas and the content is wrapped in one transform
  * group; display size follows the canvas.
  */
-function contain(shape: Shape, canvas: Canvas): Shape {
-  const [minX, minY, boxWidth, boxHeight] = parseViewBox(shape.viewBox);
-  const scale = Math.min(canvas.width / boxWidth, canvas.height / boxHeight);
-  const x = (canvas.width - boxWidth * scale) / 2 - minX * scale;
-  const y = (canvas.height - boxHeight * scale) / 2 - minY * scale;
+function contain(shape: Shape, canvas: Size): Shape {
+  const box = parseViewBox(shape.viewBox);
+  const scale = Math.min(canvas.width / box.width, canvas.height / box.height);
+  const x = (canvas.width - box.width * scale) / 2 - box.minX * scale;
+  const y = (canvas.height - box.height * scale) / 2 - box.minY * scale;
   const fits =
-    minX === 0 &&
-    minY === 0 &&
-    boxWidth === canvas.width &&
-    boxHeight === canvas.height;
+    box.minX === 0 &&
+    box.minY === 0 &&
+    box.width === canvas.width &&
+    box.height === canvas.height;
   if (fits) {
     return shape;
   }
