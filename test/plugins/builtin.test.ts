@@ -403,6 +403,20 @@ describe("resvg plugin", () => {
     const xml = "<svg><circle/></svg>";
     assert.equal(await load(xml, async () => undefined), xml);
   });
+
+  it("ignores markup without a usable svg root", async () => {
+    assert.equal(await load("no svg here"), "no svg here");
+    assert.equal(await load('<svg width="8'), '<svg width="8');
+  });
+
+  it("leaves the source alone when the renderer is unavailable", async () => {
+    const xml = "<svg><circle/></svg>";
+    const state = await hook(
+      { input: { file: "a.svg", name: "a.svg", xml } },
+      { config: resolveConfig({}) },
+    );
+    assert.equal(state.input.xml, xml);
+  });
 });
 
 describe("contain plugin", () => {
@@ -490,5 +504,17 @@ describe("contain plugin", () => {
     assert.deepEqual(await apply([], 24), []);
     const [s] = await apply([shape("a", "0 0 8 8", 8, 8)], -5);
     assert.equal(s?.viewBox, "0 0 8 8");
+  });
+
+  it("falls back to the largest shape for an unusable size object", async () => {
+    const [s] = await apply([shape("a", "0 0 8 8", 8, 8)], { width: 0 });
+    assert.equal(s?.viewBox, "0 0 8 8");
+  });
+
+  it("rejects a malformed shape viewBox", async () => {
+    await assert.rejects(
+      apply([shape("bad", "0 0", 8, 8)], 24),
+      /invalid shape viewBox/,
+    );
   });
 });
