@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `contain` built-in plugin (off by default): fits all shapes onto one canvas (uniform scale, centered); size via `plugins.contain.size`.
 - Plugin hooks receive a `HookContext` with the resolved config as second argument; `runHook()` takes it as fourth parameter.
 - Root-attribute parsing matches exact names (`stroke-width` no longer read as `width`) and tolerates `>` inside values.
+- `defs`: example previews use the shape viewBox (no clipping), and `preserveAspectRatio` is no longer emitted on the `<g>`.
 
 ## 0.9.2
 

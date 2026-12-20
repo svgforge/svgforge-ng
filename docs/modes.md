@@ -49,6 +49,13 @@ a 0×0 root, without per-shape viewBox — the older svg-sprite format. Keep it
 for compatibility with tooling that expects `<g id>`; `symbol` is the better
 default for new work.
 
+Because a `<g>` has no viewport, consumers must supply the viewBox themselves
+(the example page does):
+
+```html
+<svg viewBox="0 0 24 24" width="24" height="24"><use href="sprite.defs.svg#icon"/></svg>
+```
+
 ## Custom properties
 
 `symbol` and `defs` are the only modes that expose custom properties: the
