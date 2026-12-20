@@ -16,16 +16,16 @@ You can easily create plugins and do almost anything you want.
 | per-mode `dest` dirs | `mode.<mode>.dest` + `svg/…` subdirs | one flat `dest`; only the file name is configurable | `mode.<mode>.sprite` |
 | custom CSS selectors | `mode.<mode>.prefix` (`.svg-%s`), `dimensions` (`-dims`, `true`, `""`) | fixed `.svg-<id>-dims` (+ `:state` from `~`) | custom `stylesheet` template |
 | cache busting (`bust`) | content-hash file names | never hashed | hash in your build step |
-| manifests (`manifest`) | `sprite.<mode>.manifest.json` | none | `sprite:rendered` plugin |
+| manifests (`manifest`) | `sprite.<mode>.manifest.json` | built-in `manifest` plugin: `manifest.json` (id, viewBox, size per shape) | `plugins.manifest.file`, or disable it by name |
 | inline sprites (`inline`) | extra `style="position:absolute"` sprite variant for HTML embedding | defs/symbol sprites are always inline-capable (hidden + `aria-hidden`, works embedded and via `href`) | embed `artifacts[sprite]` directly |
 | `stack.rootviewbox` | optional root `viewBox` | always rendered | — |
 | custom `render.*` outputs | `render.scss`, `render.<name>` + `layout`/`import` | only the dims stylesheet and the example page | `sprite:rendered` plugin |
 | multi-sprite per mode | `mode: { a: { mode: "view" } }` | one sprite per mode | run again with another `dest` |
 | rich example documents | file sizes, copy buttons, inline hints, per-mode layouts | single shell + figure per mode | custom `example`/`figure` templates |
-| `shape.dimension.*` | `maxWidth`/`maxHeight` scaling, `precision`, `attributes` | no geometry engine; dims are read-only | pre-scale sources; `precision` via `svgoOptions` |
+| `shape.dimension.*` | `maxWidth`/`maxHeight` scaling, `precision`, `attributes` | no geometry engine; dims are read-only; missing dims via the `resvg` plugin (optional peer) | pre-scale sources; `precision` via `svgoOptions` |
 | `shape.spacing.*` | `padding` + `box` (`content`/`padding`/`icon`) | none | pad sources before building |
-| `shape.meta` | meta file with titles/descriptions | none (internal `title` plugin only) | `<title>` in sources or `shape:loaded` plugin |
-| `shape.sort` / `dedupe` / `dest` | custom order, dedupe, intermediate files | alphabetical order, no dedupe, no intermediates | `shape:loaded` plugin |
+| `shape.meta` | meta file with titles/descriptions | none (built-in `title` plugin only) | `<title>` in sources or `shape:loaded` plugin |
+| `shape.sort` / `dedupe` / `dest` | custom order, dedupe, intermediate files | alphabetical order via the built-in `sort` plugin, no dedupe, no intermediates | `sort` plugin; `shape:loaded` plugin |
 | custom `shape.id.pseudo` | configurable `~` separator | only `~` accepted (hardcoded `~`, dims → `:state`) | rename files to use `~` |
 | class namespacing | `svg.namespaceClassnames` | classes never namespaced (only `id`/`url()`/`href`/`aria-*`) | scope classes in sources |
 | `svg.namespaceIDPrefix` | extra id prefix | none | `shape.id.generator: "prefix-%s"` |
@@ -42,6 +42,6 @@ You can easily create plugins and do almost anything you want.
 | `--ignore` / `--filter` | glob include/exclude | not supported | filter before `run()` |
 | `--log` / custom logger | `info`/`verbose`/`debug` | warnings + summary on stderr (`--quiet` silences); faulty inputs optionally in a log file | `--log-file <path>` |
 | short geometry flags | `-w/-h/-p/-b/-m` | not supported | — |
-| resvg dimension fallback | render without dims | `FaultyFilesError` naming every faulty file | add dims to sources |
+| resvg dimension fallback | render without dims | faulty unless the `resvg` plugin is enabled | `pnpm add @resvg/resvg-js` + `plugins: { resvg: true }`, or add dims to sources |
 | XML entities | `<!ENTITY …>` | faulty file (`FaultyFilesError`, same xmldom as old) | expand entities before building |
 | unknown CLI options | yargs ignores them silently | hard error naming the option | fix the typo (deliberate: fail fast beats silent ignore) |
