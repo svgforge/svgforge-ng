@@ -41,6 +41,7 @@ const result = await run(
 // result.excluded   — input files skipped because they live under dest
 // result.faulty     — input files dropped ({ file, reason }), e.g. invalid XML
 // result.logFile    — faulty-file log written this run (when `logFile` is set)
+// result.plugins    — names of the plugins that ran, in run order
 // result.workers    — SVGO worker count used (1 = in-process)
 ```
 
@@ -293,7 +294,7 @@ freely, but prefer `run()` unless you really need the pieces.
 | `shouldParallelize(shapes, options?)`                                                                                                                                                                           | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                     |
 | `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                      |
 | `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content` |
-| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
+| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
 | `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config }`)                                                                                                      |
 
 ## Errors

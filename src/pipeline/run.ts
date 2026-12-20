@@ -35,6 +35,8 @@ export interface RunResult {
   readonly processed: number;
   readonly excluded: number;
   readonly workers: number;
+  /** Names of the plugins that ran, in run order (built-in first). */
+  readonly plugins: readonly string[];
   /** Input files that were dropped (never rendered into a sprite). */
   readonly faulty: readonly ShapeFault[];
   /** Path of the faulty-file log written this run, if any. */
@@ -307,6 +309,7 @@ export async function run(
     processed: loadedShapes.shapes.length - failures.length,
     excluded: loadedShapes.excluded,
     workers: useWorkers ? Math.min(poolSize, loaded.shapes.length) : 1,
+    plugins: activePlugins.map((plugin) => plugin.name),
     faulty,
     ...(logFile === undefined ? {} : { logFile }),
   };

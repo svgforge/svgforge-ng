@@ -168,6 +168,7 @@ try {
     })),
     files: result.files.length,
     outputs: result.files,
+    plugins: result.plugins,
     dest: result.config.dest,
     elapsedMs: Date.now() - startedAt,
     ...(result.workers > 1 ? { concurrency: result.workers } : {}),

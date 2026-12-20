@@ -70,6 +70,20 @@ describe("formatSummary", () => {
     }
   });
 
+  it("lists the active plugins after the modes", () => {
+    const lines = formatSummary({
+      ...base,
+      modes: [{ mode: "symbol", example: true }],
+      plugins: ["aria", "sort", "resvg"],
+    });
+    assert.equal(lines[2], "plugins   aria, sort, resvg");
+    assert.equal(lines[3], "output    3 files → ./src/tango");
+  });
+
+  it("omits the plugin row without plugins", () => {
+    assert.ok(formatSummary(base).every((line) => !line.startsWith("plugins")));
+  });
+
   it("omits the version row without a cli version", () => {
     const lines = formatSummary(base);
     assert.equal(lines.length, 4);

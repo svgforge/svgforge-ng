@@ -25,6 +25,8 @@ export interface SummaryStats {
   readonly processed: number;
   readonly skipped?: number;
   readonly modes?: readonly SummaryMode[];
+  /** Names of the plugins that were active, in run order. */
+  readonly plugins?: readonly string[];
   readonly files: number;
   readonly outputs?: readonly string[];
   readonly dest: string;
@@ -73,9 +75,14 @@ export function formatSummary(stats: SummaryStats): string[] {
     modes.length === 0
       ? [["modes", "none"]]
       : modes.map((mode, index) => [index === 0 ? "modes" : "", mode]);
+  const pluginRow =
+    stats.plugins === undefined || stats.plugins.length === 0
+      ? []
+      : [["plugins", stats.plugins.join(", ")]];
   const entries: string[][] = [
     ["shapes", `${stats.processed} processed${excluded}`],
     ...modeRows,
+    ...pluginRow,
     [
       "output",
       `${stats.files} file${stats.files === 1 ? "" : "s"} → ${stats.dest}`,

@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Root-attribute parsing matches exact names (`stroke-width` no longer read as `width`) and tolerates `>` inside values.
 - `defs`: example previews use the shape viewBox (no clipping), and `preserveAspectRatio` is no longer emitted on the `<g>`.
 - `ModeFiles.cssFile` is a `string`; the dims stylesheet is always written.
+- The CLI summary lists the active plugins; `run()` exposes them as `result.plugins`.
 
 ## 0.9.2
 
