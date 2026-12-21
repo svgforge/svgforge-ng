@@ -1,5 +1,6 @@
 import type { Element as XmlElement } from "@xmldom/xmldom";
-import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
+import { DOMParser } from "@xmldom/xmldom";
+import { serializeChildNodes } from "../internal/xml.ts";
 import type { Shape } from "./shape.ts";
 import { shapeToSvg } from "./shape.ts";
 
@@ -127,19 +128,11 @@ export function namespaceShapeIds(shape: Shape): Shape {
     }
   });
 
-  const serializer = new XMLSerializer();
-  const parts: string[] = [];
-  const children = root.childNodes;
-  for (let index = 0; index < children.length; index++) {
-    const child = children[index];
-    if (child) {
-      parts.push(serializer.serializeToString(child));
-    }
-  }
   return {
     ...shape,
-    innerSvg: parts
-      .join("")
-      .replaceAll(' xmlns="http://www.w3.org/2000/svg"', ""),
+    innerSvg: serializeChildNodes(root).replaceAll(
+      ' xmlns="http://www.w3.org/2000/svg"',
+      "",
+    ),
   };
 }

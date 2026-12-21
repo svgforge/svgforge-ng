@@ -1,4 +1,4 @@
-import { startTagEnd } from "../../internal/xml.ts";
+import { startTagEnd, tagAttributes } from "../../internal/xml.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";
@@ -68,7 +68,7 @@ function rootTag(xml: string): RootTag | undefined {
 }
 
 function attr(tag: string, name: string): string | undefined {
-  return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+  return tagAttributes(tag).get(name);
 }
 
 function length(value: string | undefined): number | undefined {

@@ -1,5 +1,11 @@
-import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
-import { startTagEnd, unescapeXmlAttr } from "../internal/xml.ts";
+import { DOMParser } from "@xmldom/xmldom";
+import {
+  serializeChildNodes,
+  startTagEnd,
+  stripNamespaceDeclarations,
+  tagAttributes,
+  unescapeXmlAttr,
+} from "../internal/xml.ts";
 import type { Shape, ShapeIdConfig } from "./shape.ts";
 import { DEFAULT_SHAPE_ID, ShapeError, shapeId } from "./shape.ts";
 
@@ -105,15 +111,8 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
     return { ...parseShape(`<shape:${shape.id}>`, xml), id: shape.id };
   }
   const rootTag = xml.slice(0, openEnd + 1);
-  // Exact attribute names: a plain `${name}="` search would read
-  // `stroke-width` as `width`.
-  const attrs: Record<string, string> = {};
-  for (const [, name, value] of rootTag.matchAll(/ ([^\s=/>]+)="([^"]*)"/g)) {
-    if (name !== undefined && value !== undefined) {
-      attrs[name] = value;
-    }
-  }
-  const attr = (name: string): string | undefined => attrs[name];
+  const attrs = tagAttributes(rootTag);
+  const attr = (name: string): string | undefined => attrs.get(name);
   const rawViewBox = attr("viewBox");
   const box = parseViewBox(rawViewBox ?? null);
   const attrWidth = parseLength(attr("width") ?? null);
@@ -129,7 +128,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
   // some onto children or drop defaults). Values are entity-decoded so the
   // record stays consistent with the DOM path and re-escapes cleanly.
   const rootAttrs: Record<string, string> = {};
-  for (const [name, value] of Object.entries(attrs)) {
+  for (const [name, value] of attrs) {
     if (name.startsWith("xmlns:")) {
       rootNamespaces[name] = value;
     } else if (!isStructuralAttr(name)) {
@@ -141,9 +140,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
     viewBox,
     width,
     height,
-    innerSvg: xml
-      .slice(openEnd + 1, closeStart)
-      .replaceAll(/ xmlns(?::[^\s=]+)?="[^"]*"/g, ""),
+    innerSvg: stripNamespaceDeclarations(xml.slice(openEnd + 1, closeStart)),
     ...(Object.keys(rootNamespaces).length > 0 ? { rootNamespaces } : {}),
     ...(Object.keys(rootAttrs).length > 0 ? { rootAttrs } : {}),
   };
@@ -168,15 +165,7 @@ export function parseNamedShape(
     );
   }
 
-  const serializer = new XMLSerializer();
-  const parts: string[] = [];
-  const children = root.childNodes;
-  for (let index = 0; index < children.length; index++) {
-    const child = children[index];
-    if (child) {
-      parts.push(serializer.serializeToString(child));
-    }
-  }
+  const innerSvg = serializeChildNodes(root);
 
   // Preserve root namespace declarations for the SVGO transport:
   // `removeEditorsNSData` only strips prefixes declared via `xmlns:*`
@@ -209,7 +198,7 @@ export function parseNamedShape(
     // transport document root (see `shapeToSvg`) already declares them, so
     // drop the redundant copies. Editor prefixes are stripped by SVGO based
     // on the root declarations; non-editor ones stay on the root.
-    innerSvg: parts.join("").replaceAll(/ xmlns(?::[^\s=]+)?="[^"]*"/g, ""),
+    innerSvg: stripNamespaceDeclarations(innerSvg),
     ...(Object.keys(rootNamespaces).length > 0 ? { rootNamespaces } : {}),
     ...(Object.keys(rootAttrs).length > 0 ? { rootAttrs } : {}),
   };
