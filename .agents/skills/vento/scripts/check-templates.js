@@ -13,7 +13,6 @@
  *   [E004] endif / endfor / elif …          -> closers are {{ /if }}, else if
  *   [E005] for x in y                       -> Vento uses {{ for x of y }}
  *   [E006] unbalanced blocks                -> missing / extra closing tags
- *   [E007] default inside a layout block    -> compile error, put it in the layout file
  *   [E008] slot outside a layout            -> slots only exist inside {{ layout }}
  *   [E009] unterminated tag                 -> missing }}
  *   [E010] stray }} in plain text           -> probably an extra closing delimiter
@@ -456,9 +455,6 @@ function lintFile(file, source) {
 
     // default
     if (/^default\b/.test(code)) {
-      if (layoutDepth > 0) {
-        err(tag.start, "E007", "{{ default }} inside a {{ layout }} block fails to compile", "put the default tag in the layout target file instead");
-      }
       const isInline = hasTopLevelAssign(code);
       if (!isInline) {
         pushBlock("default", "/default", tag.start);

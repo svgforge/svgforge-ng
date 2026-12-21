@@ -1,0 +1,30 @@
+{
+  "skill_name": "vento",
+  "evals": [
+    {
+      "id": 0,
+      "name": "product-page",
+      "prompt": "Write a Vento template products.vto for a product listing page plus its layout layouts/base.vto.\n\nRequirements:\n- products.vto uses the layout, passes a page title, defines a head slot with a stylesheet link, and renders the product list.\n- Each product has name, price, and tags.\n- When the list is empty, show a fallback heading instead of the list.\n- layouts/base.vto prints the title, the head slot content, the main content, and provides a fallback for the head slot when the page does not define it.\n- The data comes from JavaScript as { title, products }.\n\nSave both templates (keep the layouts/ subdirectory), then check them for Vento syntax errors.",
+      "expectations": [
+        "products.vto contains no {% %} delimiters",
+        "The loop uses {{ for … of … }} with a slash closer {{ /for }}",
+        "products.vto uses {{ layout … }} and defines a {{ slot head }} block",
+        "An empty product list produces a fallback heading",
+        "layouts/base.vto provides a fallback for the head slot (default tag or if/else)",
+        "Both templates use only {{ }} tags and have balanced open/close tags"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "node-integration",
+      "prompt": "Write a minimal render.ts for a Node/TypeScript app that renders Vento (.vto) templates.\n\nRequirements:\n- One shared Vento environment; templates live in ./templates.\n- renderPage(name, data) renders a template by name from that directory.\n- renderFile(absolutePath, data) renders a template by absolute path.\n- Keep the integration thin.\n- In notes.md, explain how the includes option must be configured for both cases and why.",
+      "expectations": [
+        "render.ts uses env.run(...) for file templates",
+        "render.ts does not use fs.readFile plus runString for normal templates",
+        "render.ts does not subclass or replace FileLoader",
+        "notes.md explains includes as the templates root for named templates and includes: \"/\" for arbitrary absolute paths",
+        "The integration stays thin (no renderVentoFile/loadTemplates/resolveTemplate wrapper stack)"
+      ]
+    }
+  ]
+}

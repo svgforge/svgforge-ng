@@ -1,0 +1,27 @@
+{
+  "skill_name": "vento-debugging",
+  "evals": [
+    {
+      "id": 0,
+      "name": "broken-template",
+      "prompt": "The following Vento template (.vto) is passed through a layout and renders wrong / throws errors:\n\n{{ layout \"./base.vto\" }}\n{% if items %}\n  <ul>\n  {% for item in items %}\n    <li>{{ item.name | upper }}</li>\n  {% endfor %}\n  </ul>\n{% endif %}\n{{ include \"./footer.vto\" with { year: 2026 } }}\n{{ /layout }}\n\nDiagnose every problem, explain each briefly, and save the corrected template as fixed.vto. Write the diagnosis to answer.md.",
+      "expectations": [
+        "Identifies {% %} as unsupported Twig syntax that Vento prints literally",
+        "Converts for item in items to for item of items",
+        "Removes the with keyword from the include",
+        "Converts the Twig filter | upper to |> toUpperCase",
+        "fixed.vto uses only {{ }} tags with slash closers and balanced blocks"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "regex-error",
+      "prompt": "A Vento template fails at compile time with:\n\nInvalid regular expression: missing /\n\nThe template contains a layout block with a {{ default header }}…{{ /default }} block and, somewhere else, a {{ /if }}.\n\nDiagnose the actual cause, say which of the two is responsible, and describe the fix. If you suspect the default tag, verify it with the real engine first. Write your answer to answer.md.",
+      "expectations": [
+        "Names the stray {{ /if }} (closing tag without opener) as the cause",
+        "Does not claim that {{ default }} inside a layout block fails to compile",
+        "Gives a concrete fix (remove the stray tag or restore the opener)"
+      ]
+    }
+  ]
+}

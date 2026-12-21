@@ -1,6 +1,9 @@
 ---
 name: vento
-description: Use when writing, editing, or reviewing VentoJS templates (.vto files) or configuring the vento engine in JS/Deno/Node code. Vento looks like Twig/Jinja/Nunjucks but differs critically — only {{ }} delimiters exist ({% %} does NOT work), no macro tag (use function/import/export), no `with` on include/layout, pipes use |>, and autoescaping is OFF by default.
+description: Use when writing, editing, or reviewing VentoJS templates (.vto files), or integrating/configuring the Vento engine in JS/TS/Node/Deno code. Covers syntax, template data flow, env.run/includes, and common integration anti-patterns. Vento looks like Twig/Jinja/Nunjucks but differs critically — only {{ }} delimiters exist ({% %} does NOT work), no macro tag (use function/import/export), no `with` on include/layout, pipes use |>, and autoescaping is OFF by default.
+metadata:
+  version: "0.8.0"
+  tested_ventojs: "2.4.0-2.4.2"
 ---
 
 # Vento (.vto templates)
@@ -139,20 +142,19 @@ Pipes apply to slotted/unslotted content: `{{ slot header |> toUpperCase }}`.
 
 ### default
 
-Assigns a value only if the variable is `undefined`/`null` (great for optional
-slots — put it in the **layout target file**, see warning):
+Assigns a value only if the variable is `undefined`/`null` (typically used in
+the layout target file for optional slots):
 
 ```vto
 {{ default header = "<h1>Fallback</h1>" }}     ← inline
 {{ default header }}                            ← block
 <h1>No header defined</h1>
 {{ /default }}
+{{ header }}                                    ← default only assigns
 ```
 
-> [!warning]
-> Do NOT use `{{ default … }}` inside a caller's `{{ layout }}…{{ /layout }}
-> block — it fails to compile (`Invalid regular expression: missing /`).
-> Use it in the layout file itself.
+`default` only assigns the variable — without printing it, the slot and the
+fallback never reach the page.
 
 ### function (replaces macros)
 
@@ -242,15 +244,56 @@ import vento from "ventojs";                    // npm i ventojs (or Deno HTTP i
 const env = vento({
   dataVarname: "it",        // name of the data object in templates
   autoDataVarname: true,    // true: {{ title }} resolves to it.title automatically
-  includes: "./templates",  // dir for bare-path includes
+  includes: "./templates",  // dir for bare-path includes/layout/import resolution
   autoescape: false,
   strict: false,            // true: ReferenceError on undefined vars (debugging)
 });
+
 const result = await env.run("page.vto", { title: "Hi" });  // result.content
-await env.runString("{{ x }}", { x: 1 });                   // string templates
+await env.runString("{{ x }}", { x: 1 });                   // inline source only
 env.cache.clear();                                          // dev reload
-env.filters.myFilter = fn;
 ```
+
+## App integration pattern (Node/TS)
+
+Keep Vento usage minimal. The template engine already does rendering; TS/JS should
+only create the environment, load data, and call `env.run`.
+
+```js
+import { resolve } from "node:path";
+import vento from "ventojs";
+
+const env = vento({ includes: "/", autoescape: true });
+
+export async function renderPage(file, data) {
+  const { content } = await env.run(resolve(file), data);
+  return content;
+}
+```
+
+Rules:
+- **TS/JS owns data and entry point.** `.vto` owns markup, loops, conditions,
+  includes/layouts, slots, and small presentation shaping.
+- **Use `env.run(file, data)` for file templates.** Do not `readFile` +
+  `runString` for normal filesystem templates.
+- **No custom loader for normal filesystem rendering.** Vento's file loader
+  resolves relative includes/layouts/imports from the current template. With the
+  default FileLoader, non-relative paths are resolved under `includes`; set
+  `includes` to your templates root for bare names, or `includes: "/"` when
+  rendering arbitrary absolute template paths. Prefer relative paths inside
+  templates (`./partial.vto`) so they stay portable.
+- **Do not precompute template-display fields in TS** when the template can do
+  it. Pass domain data and shape it in `.vto` with `{{ for }}`, `{{ set }}`,
+  expressions, destructuring, and normal JS methods.
+- **No wrapper layers** like `renderVentoFile`, `loadTemplates`,
+  `resolveTemplate`, virtual template registries, or giant data-mapping helpers
+  unless they solve a real cross-cutting concern. If a wrapper exists, keep it
+  thin (env + `env.run`).
+- **Do not register helper names that conflict with Vento built-ins.** `escape`
+  is a built-in filter; with `autoescape: true` use `|> safe` for trusted HTML.
+- **Consult Vento docs before inventing integration code.** If a solution needs a
+  loader patch, path hack, or TS-side template compiler, re-check the Vento API
+  first.
 
 ## Data model
 
@@ -260,10 +303,34 @@ env.filters.myFilter = fn;
 - Extra include/layout data merges over parent data for that subtree only.
 - Avoid variables starting with `__` (reserved internals: `__env`, `__exports`, …).
 
-## Lint templates with scripts/check-templates.js
+## Integration anti-patterns
 
-Run this repo-bundled linter after creating or editing `.vto` files
-(`scripts/check-templates.js` is relative to this skill's directory):
+These are common mistakes when integrating Vento into JS/TS apps:
+
+| Anti-pattern | Do instead |
+| --- | --- |
+| `readFile` + `env.runString(src, data, path)` for normal templates | `env.run(path, data)` |
+| Custom `FileLoader` subclass to "fix" absolute path resolution | `vento({ includes: "/" })` or a proper templates root; let Vento resolve |
+| Pre-mapping domain objects in TS into template-only display fields (derived ids, flags, formatted labels, first/last markers) | Pass domain data; compute display fields in `.vto` with `{{ set }}`, `{{ for }}`, and JS expressions |
+| Building TS wrapper APIs: `renderVentoFile`, `loadTemplates`, `resolveTemplate`, virtual template registries | Keep integration to env creation + `env.run`; add wrappers only for real cross-cutting concerns |
+| Registering `escape`/other built-in filter names as custom helpers/data values | Use Vento built-ins: `|> escape`, `|> safe`, `autoescape` |
+| Putting loops/conditionals in TS that produce HTML/template data structures | Use Vento `{{ for }}`, `{{ if }}`, `{{ layout }}`, `{{ include }}` |
+
+Example — do presentation shaping in the template, not TS:
+
+```vto
+{{ for item of items }}
+  {{ set [name, variant] = item.id.split(":") }}
+  <li class="{{ name }}{{ if variant }} is-{{ variant }}{{ /if }}">
+    {{ item.label }}
+  </li>
+{{ /for }}
+```
+
+## Lint templates with check-templates.js
+
+Run the bundled linter after creating or editing `.vto` files
+(`scripts/check-templates.js` lives in this skill's directory):
 
 ```bash
 node <skill-dir>/scripts/check-templates.js [files-or-dirs…]   # no args = scan cwd recursively
@@ -271,9 +338,9 @@ node <skill-dir>/scripts/check-templates.js [files-or-dirs…]   # no args = sca
 
 It statically detects: `{% %}` delimiters (E001), `with {…}` on include/layout
 (E002), `macro` tags (E003), `endif`/`elif` closers (E004), `for … in` (E005),
-unbalanced blocks (E006), `default` inside layout blocks (E007), slots outside
-layouts (E008), unterminated/stray delimiters (E009/E010), Twig filters like
-`| upper` (W102) and `loop.index` (W103). If the `ventojs` package is
+unbalanced blocks (E006), slots outside layouts (E008), unterminated/stray
+delimiters (E009/E010), Twig filters like `| upper` (W102) and `loop.index`
+(W103). If the `ventojs` package is
 resolvable from the scanned project, every file is additionally compiled by
 the real engine (C001). Exit code 1 when errors were found; use `--no-smoke`
 to skip the compile pass.

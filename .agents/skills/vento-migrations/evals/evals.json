@@ -1,0 +1,28 @@
+{
+  "skill_name": "vento-migrations",
+  "evals": [
+    {
+      "id": 0,
+      "name": "v1-to-v2",
+      "prompt": "We are upgrading a Deno project from Vento 1.x to 2.x. Current code:\n\nimport { Environment } from \"ventojs/src/environment.js\";\nimport { FileLoader } from \"ventojs/src/loaders/file.js\";\n\nconst env = new Environment({\n  loader: new FileLoader(\"./templates\"),\n  useWith: true,\n});\n\nconst html = env.runStringSync(template, data);\n\nenv.tags.push(function myTag(env, code, output, tokens) {\n  const [, tagCode, position] = code.match(/^mytag\\s+([\\s\\S]+)$/) ?? [];\n  const tmpOutput = \"\";\n  env.compileTokens(tokens, tmpOutput, [\"/mytag\"]);\n  if (tokens.length && (tokens[0][0] !== \"tag\" || tokens[0][1] !== \"/mytag\")) {\n    throw new Error(\"missing closing tag\");\n  }\n  return `output += \"mytag: ${tagCode}\";`;\n});\n\nMigrate the code to Vento 2.x and write the result to migrated.ts. In answer.md, list the breaking changes that affect this code.",
+      "expectations": [
+        "Replaces runStringSync with await env.runString(...)",
+        "Removes useWith",
+        "Updates imports from /src/ to /core/ and /loaders/",
+        "Uses the new tag signature (env, token, output, tokens) and reads code from token",
+        "Calls compileTokens(tokens, out, \"/mytag\") with a string closer"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "adopt-2x-features",
+      "prompt": "Our project is on Vento 2.4. Show, with short runnable snippets, how to:\n\n1. enable strict mode while debugging undefined variables,\n2. provide fallback content for a layout slot,\n3. use a negated filter in an if,\n4. what changed for the empty filter in 2.4 compared to 2.3.\n\nWrite the snippets and a one-line explanation each to answer.md.",
+      "expectations": [
+        "Shows strict: true",
+        "Shows {{ default … }} for slot fallback content",
+        "Shows a negated filter such as |> !empty",
+        "States that empty matches empty objects since 2.4"
+      ]
+    }
+  ]
+}

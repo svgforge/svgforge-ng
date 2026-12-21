@@ -13,6 +13,8 @@ import vento from "https://cdn.jsdelivr.net/gh/ventojs/vento@2.4.0/mod.ts"; // D
 import vento from "https://cdn.jsdelivr.net/npm/ventojs@2.4.0/web.js";      // browser
 ```
 
+The CDN examples pin 2.4.0 — use the version your project actually runs.
+
 ## Options
 
 ```js
@@ -28,7 +30,7 @@ const env = vento({
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `includes` | current working dir | Bare names (`"card.vto"`) resolve here; relative paths (`"./c.vto"`) resolve against the *current template's* directory. An object value is used as a `Loader` directly. |
+| `includes` | current working dir | Root for bare names. Relative paths (`"./c.vto"`) resolve against the *current template's* directory. With the default FileLoader, paths starting with `/` are also resolved under `includes`, so use `includes: "/"` when rendering arbitrary absolute filesystem paths. An object value is used as a `Loader` directly. |
 | `dataVarname` | `"it"` | Also the parameter name of compiled functions. |
 | `autoescape` | `false` | When on, every printed expression is escaped unless piped through `\|> safe`. |
 | `autoDataVarname` | `true` | With `false`, only `{{ it.x }}` works and unknown identifiers throw. |
@@ -77,7 +79,10 @@ Built-ins (`ventojs/loaders/*.js`):
   from ES modules whose default export is `(env) => Template`.
 
 Resolution rules (FileLoader): `"./x.vto"` joins against the including file's
-directory; absolute paths are kept; everything else is joined under `includes`.
+directory; other paths (including `/abs/...`) are joined under `includes`. This
+means rendering an arbitrary absolute template path with the default FileLoader
+requires `includes: "/"` (or a custom loader). For normal app templates, set
+`includes` to the templates directory and call `env.run("page.vto", data)`.
 
 ## Complete tag reference
 
@@ -157,9 +162,7 @@ Same-name slots concatenate; unslotted content goes to `content`; a
 inherited data.
 
 > `{{ default var = fallback }}` / block form assigns only for
-> `undefined`/`null`. Place it in the **layout target file** — inside a
-> caller's layout block it fails to compile ("Invalid regular expression:
-> missing /").
+> `undefined`/`null`.
 
 ### function
 

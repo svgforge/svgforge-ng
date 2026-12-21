@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "vento": {
+      "commit": "62cecd649534ff5b7a0f6ca1f3e332e56ec8e896",
+      "computedHash": "1ad8efeadf6045572c6a939c0a1380c256604bac9c5156c6705080bf907d1727",
+      "skillPath": "skills/vento/SKILL.md",
+      "source": "SpotlightOn/vento-skills",
+      "sourceType": "github"
+    },
+    "vento-debugging": {
+      "commit": "62cecd649534ff5b7a0f6ca1f3e332e56ec8e896",
+      "computedHash": "8ab2eb876d34a59c41279379744f2a2765cdd1bae48b347b9124c23dd26e0d89",
+      "skillPath": "skills/vento-debugging/SKILL.md",
+      "source": "SpotlightOn/vento-skills",
+      "sourceType": "github"
+    },
+    "vento-migrations": {
+      "commit": "62cecd649534ff5b7a0f6ca1f3e332e56ec8e896",
+      "computedHash": "901c5a48f72306caf607aec551d8bd6c6c865d6f6b7f685483bbc0274f84c94a",
+      "skillPath": "skills/vento-migrations/SKILL.md",
+      "source": "SpotlightOn/vento-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
