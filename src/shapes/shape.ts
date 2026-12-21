@@ -127,6 +127,18 @@ export function shapeId(
   ).normalize("NFC");
 }
 
+/**
+ * Split a shape id at its `~` pseudo separator: `icon~hover` becomes the CSS
+ * class id `icon` and the pseudo class `:hover`.
+ */
+export function splitShapeId(id: string): {
+  readonly cssId: string;
+  readonly pseudoClass: string;
+} {
+  const [base, state] = id.split("~");
+  return { cssId: base ?? id, pseudoClass: state ? `:${state}` : "" };
+}
+
 /** A faulty input file: which file and why it could not be used. */
 export interface ShapeFault {
   readonly file: string;

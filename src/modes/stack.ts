@@ -1,18 +1,13 @@
 import { resolve } from "node:path";
-import { env, renderHtmlExample } from "../render/vento.ts";
+import { env } from "../render/vento.ts";
 import type { Shape } from "../shapes/shape.ts";
-import { serializeAttrs } from "../shapes/shape.ts";
-import { dims } from "./dims.ts";
-import type { Mode, ModeFiles } from "./types.ts";
+import { renderArtifacts } from "./shared/artifacts.ts";
+import type { ShapeItem } from "./shared/items.ts";
+import { shapeItem } from "./shared/items.ts";
+import type { Mode, ModeFiles } from "./shared/types.ts";
 
-export interface StackItem {
-  readonly id: string;
-  readonly viewBox: string;
-  readonly attrs: string;
-  readonly width: number;
-  readonly height: number;
-  readonly inner: string;
-}
+/** One stacked shape, with the shared layout template fields. */
+export type StackItem = ShapeItem;
 
 export interface StackLayout {
   readonly shapes: readonly StackItem[];
@@ -26,14 +21,7 @@ export function layoutStack(shapes: readonly Shape[]): StackLayout {
   const items = shapes.map((shape) => {
     width = Math.max(width, shape.width);
     height = Math.max(height, shape.height);
-    return {
-      id: shape.id,
-      viewBox: shape.viewBox,
-      attrs: serializeAttrs(shape.rootAttrs),
-      width: shape.width,
-      height: shape.height,
-      inner: shape.innerSvg,
-    };
+    return shapeItem(shape);
   });
   return { shapes: items, width, height };
 }
@@ -48,24 +36,7 @@ export async function renderStack(
       ...files.variables,
     })
   ).content;
-  const artifacts: Record<string, string> = { [files.spriteFile]: svg };
-  artifacts[files.cssFile] = (
-    await env.run(resolve(files.stylesheetTemplate), {
-      ...{ shapes: dims(shapes) },
-      ...files.variables,
-    })
-  ).content;
-  if (files.exampleFile !== false) {
-    artifacts[files.exampleFile] = await renderHtmlExample("stack", shapes, {
-      spriteFile: files.spriteFile,
-      cssFile: files.cssFile,
-      exampleFile: files.exampleFile,
-      shell: files.shell,
-      figure: files.figure,
-      variables: files.variables,
-    });
-  }
-  return artifacts;
+  return renderArtifacts("stack", svg, shapes, files);
 }
 
 export const stackMode: Mode = { name: "stack", render: renderStack };

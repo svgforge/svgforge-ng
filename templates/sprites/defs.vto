@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
   <defs>{{ for s of shapes }}
-    <g id="{{ s.id }}"{{ s.attrs |> safe }}>{{ s.inner |> safe }}</g>{{ /for }}
+    <g id="{{ s.id }}"{{ for [name, value] of s.attrs }} {{ name }}="{{ value }}"{{ /for }}>{{ s.inner |> safe }}</g>{{ /for }}
   </defs>
 </svg>

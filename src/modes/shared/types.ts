@@ -1,5 +1,5 @@
-import type { ModeName } from "../config/schema.ts";
-import type { Shape } from "../shapes/shape.ts";
+import type { ModeName } from "../../config/schema.ts";
+import type { Shape } from "../../shapes/shape.ts";
 
 export interface ModeFiles {
   readonly spriteFile: string;

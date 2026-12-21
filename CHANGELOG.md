@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Breaking: template data `attrs` is now `[name, value]` pairs; custom templates must loop over them instead of `|> safe`.
+
 ## 0.9.3
 
 - `--log-file` / `logFile`: log faulty inputs (`"file"; reason`) to a file; written even on failure, never on `--dry-run`.

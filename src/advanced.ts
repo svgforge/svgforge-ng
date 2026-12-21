@@ -10,8 +10,8 @@ export type { ProgressBar } from "./cli/progress.ts";
 export { createProgressBar } from "./cli/progress.ts";
 export type { SummaryMode, SummaryStats } from "./cli/report.ts";
 export { formatSummary, printSummary } from "./cli/report.ts";
-export { getMode } from "./modes/registry.ts";
-export type { Mode, ModeFiles } from "./modes/types.ts";
+export { getMode } from "./modes/index.ts";
+export type { Mode, ModeFiles } from "./modes/shared/types.ts";
 export type {
   OptimizeStreamHooks,
   OptimizeStreamItem,

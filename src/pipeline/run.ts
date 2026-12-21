@@ -5,7 +5,7 @@ import type { SvgforgeConfig } from "../config/schema.ts";
 import { resolveConfig, resolveModes } from "../config/schema.ts";
 import { ensureDir } from "../internal/fs.ts";
 import { writeArtifacts } from "../internal/write.ts";
-import { getMode } from "../modes/registry.ts";
+import { getMode } from "../modes/index.ts";
 import {
   optimizeShapesStream,
   shouldParallelize,

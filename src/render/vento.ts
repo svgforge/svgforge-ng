@@ -3,6 +3,7 @@ import createVento from "ventojs";
 import { FileLoader } from "ventojs/loaders/file.js";
 import type { ModeName } from "../config/schema.ts";
 import type { Shape } from "../shapes/shape.ts";
+import { splitShapeId } from "../shapes/shape.ts";
 
 /**
  * Template files are addressed by absolute path: shipped templates live next
@@ -47,7 +48,7 @@ export async function renderHtmlExample(
   const { content } = await env.run(resolve(files.shell), {
     mode,
     title: `${mode} sprite preview`,
-    shapes,
+    shapes: shapes.map((shape) => ({ ...shape, ...splitShapeId(shape.id) })),
     spriteFile: relativeUrl(files.exampleFile, files.spriteFile),
     cssFile: relativeUrl(files.exampleFile, files.cssFile),
     figure: files.figure,

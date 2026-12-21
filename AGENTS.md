@@ -45,6 +45,9 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
 
 ## Code style
 
+- Before writing new code, search for an existing helper or duplicate
+  (`grep src/`); after finishing, re-check for duplicates. The same logic in
+  two places belongs in one shared utility, not a copy.
 - Clean and self-explanatory: clear names and small functions; comments stay
   for the non-obvious *why* and the API contract (JSDoc), never a restatement
   of the code.
@@ -66,7 +69,7 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
   the staged content, and get explicit approval of that scope BEFORE `git commit`.
   Never add files to a commit on your own judgment (e.g. plan/backlog docs).
 - Anti-prose gate — run before every commit: commit messages are the subject
-  line only (no body paragraph) and new CHANGELOG entries are ONE line per
-  user-visible change (no wrapped/multi-line prose); docs stay compact too.
+  line only (no body paragraph) and CHANGELOG entries stay short and compact
+  (one line preferred, wrapping allowed); docs stay compact too.
   Check staged CHANGELOG additions for continuation lines:
   `git diff --cached -- CHANGELOG.md | grep -E '^\+  +\S'` must be empty.

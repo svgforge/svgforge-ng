@@ -1,3 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ width }} {{ height }}"><style>:root>svg{display:none}:root>svg:target{display:block}</style>{{ for s of shapes }}
-  <svg id="{{ s.id }}" viewBox="{{ s.viewBox }}"{{ s.attrs |> safe }}>{{ s.inner |> safe }}</svg>{{ /for }}
+  <svg id="{{ s.id }}" viewBox="{{ s.viewBox }}"{{ for [name, value] of s.attrs }} {{ name }}="{{ value }}"{{ /for }}>{{ s.inner |> safe }}</svg>{{ /for }}
 </svg>

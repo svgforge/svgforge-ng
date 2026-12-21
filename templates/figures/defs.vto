@@ -1,10 +1,7 @@
 {{- import { figcaption } from "../example/figcaption.vto" -}}
-{{- set [base, state] = shape.id.split("~") -}}
-{{- set cssId = base -}}
-
 <figure>
   <div class="icon-box">
-    <svg class="svg-{{ cssId }}-dims{{ if state }}:{{ state }}{{ /if }}" width="{{ shape.width }}" height="{{ shape.height }}" viewBox="{{ shape.viewBox }}">
+    <svg class="svg-{{ shape.cssId }}-dims{{ shape.pseudoClass }}" width="{{ shape.width }}" height="{{ shape.height }}" viewBox="{{ shape.viewBox }}">
       <use href="{{ spriteFile }}#{{ shape.id }}"></use>
     </svg>
   </div>

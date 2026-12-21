@@ -1,17 +1,13 @@
 import { resolve } from "node:path";
-import { env, renderHtmlExample } from "../render/vento.ts";
+import { env } from "../render/vento.ts";
 import type { Shape } from "../shapes/shape.ts";
-import { serializeAttrs } from "../shapes/shape.ts";
-import { dims } from "./dims.ts";
-import type { Mode, ModeFiles } from "./types.ts";
+import { renderArtifacts } from "./shared/artifacts.ts";
+import type { ShapeItem } from "./shared/items.ts";
+import { shapeItem } from "./shared/items.ts";
+import type { Mode, ModeFiles } from "./shared/types.ts";
 
-export interface ViewItem {
-  readonly id: string;
-  readonly viewBox: string;
-  readonly attrs: string;
-  readonly width: number;
-  readonly height: number;
-  readonly inner: string;
+/** A shape placed at its horizontal offset in the view strip. */
+export interface ViewItem extends ShapeItem {
   readonly x: number;
 }
 
@@ -28,15 +24,7 @@ export function layoutViewStrip(shapes: readonly Shape[]): ViewLayout {
     height = Math.max(height, shape.height);
   }
   const items = shapes.map((shape) => {
-    const placed = {
-      id: shape.id,
-      viewBox: shape.viewBox,
-      attrs: serializeAttrs(shape.rootAttrs),
-      width: shape.width,
-      height: shape.height,
-      inner: shape.innerSvg,
-      x,
-    };
+    const placed = { ...shapeItem(shape), x };
     x += shape.width;
     return placed;
   });
@@ -62,24 +50,7 @@ export async function renderView(
       ...files.variables,
     })
   ).content;
-  const artifacts: Record<string, string> = { [files.spriteFile]: svg };
-  artifacts[files.cssFile] = (
-    await env.run(resolve(files.stylesheetTemplate), {
-      ...{ shapes: dims(shapes) },
-      ...files.variables,
-    })
-  ).content;
-  if (files.exampleFile !== false) {
-    artifacts[files.exampleFile] = await renderHtmlExample("view", shapes, {
-      spriteFile: files.spriteFile,
-      cssFile: files.cssFile,
-      exampleFile: files.exampleFile,
-      shell: files.shell,
-      figure: files.figure,
-      variables: files.variables,
-    });
-  }
-  return artifacts;
+  return renderArtifacts("view", svg, shapes, files);
 }
 
 export const viewMode: Mode = { name: "view", render: renderView };
