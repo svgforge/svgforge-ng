@@ -1,5 +1,8 @@
 import { DOMParser } from "@xmldom/xmldom";
 import {
+  eachAttribute,
+  parseLength,
+  readViewBox,
   serializeChildNodes,
   startTagEnd,
   stripNamespaceDeclarations,
@@ -25,43 +28,6 @@ const STRUCTURAL_ROOT_ATTRS = new Set([
 
 function isStructuralAttr(name: string): boolean {
   return STRUCTURAL_ROOT_ATTRS.has(name) || name.startsWith("xmlns:");
-}
-
-function parseLength(value: string | null): number | undefined {
-  if (value === null) {
-    return undefined;
-  }
-  const match = /^\s*(\d+(?:\.\d+)?)\s*(px)?\s*$/.exec(value);
-  if (!match || match[1] === undefined) {
-    return undefined;
-  }
-  return Number(match[1]);
-}
-
-function parseViewBox(
-  value: string | null,
-): { width: number; height: number } | undefined {
-  if (value === null) {
-    return undefined;
-  }
-  const parts = value
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) {
-    return undefined;
-  }
-  const width = parts[2];
-  const height = parts[3];
-  if (
-    width === undefined ||
-    height === undefined ||
-    width <= 0 ||
-    height <= 0
-  ) {
-    return undefined;
-  }
-  return { width, height };
 }
 
 function parseXml(file: string, xml: string, problems: string[]) {
@@ -114,7 +80,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
   const attrs = tagAttributes(rootTag);
   const attr = (name: string): string | undefined => attrs.get(name);
   const rawViewBox = attr("viewBox");
-  const box = parseViewBox(rawViewBox ?? null);
+  const box = readViewBox(rawViewBox);
   const attrWidth = parseLength(attr("width") ?? null);
   const attrHeight = parseLength(attr("height") ?? null);
   const width = attrWidth ?? box?.width ?? shape.width;
@@ -153,7 +119,7 @@ export function parseNamedShape(
   xml: string,
 ): Shape {
   const root = parseDocument(file, xml);
-  const box = parseViewBox(root.getAttribute("viewBox"));
+  const box = readViewBox(root.getAttribute("viewBox"));
   const attrWidth = parseLength(root.getAttribute("width"));
   const attrHeight = parseLength(root.getAttribute("height"));
   const width = attrWidth ?? box?.width;
@@ -174,18 +140,13 @@ export function parseNamedShape(
   // separately so they reach the sprite's per-shape root element.
   const rootNamespaces: Record<string, string> = {};
   const rootAttrs: Record<string, string> = {};
-  const attrs = root.attributes;
-  for (let index = 0; index < attrs.length; index++) {
-    const attr = attrs.item(index);
-    if (!attr) {
-      continue;
-    }
+  eachAttribute(root, (attr) => {
     if (attr.name.startsWith("xmlns:")) {
       rootNamespaces[attr.name] = attr.value;
     } else if (!isStructuralAttr(attr.name)) {
       rootAttrs[attr.name] = attr.value;
     }
-  }
+  });
 
   return {
     id: shapeId(name, idConfig),

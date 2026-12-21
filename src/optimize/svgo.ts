@@ -1,12 +1,9 @@
 import type { Config as SvgoConfig } from "svgo";
 import { optimize } from "svgo";
+import { isRecord } from "../internal/guards.ts";
 import { parseOptimizedShape } from "../shapes/parse.ts";
 import type { Shape } from "../shapes/shape.ts";
 import { shapeToSvg } from "../shapes/shape.ts";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Default SVGO configuration: preset-default (keeping `role` attributes for

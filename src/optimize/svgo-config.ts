@@ -1,9 +1,6 @@
 import type { Config as SvgoConfig } from "svgo";
 import { loadConfig } from "svgo";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+import { isRecord } from "../internal/guards.ts";
 
 /**
  * SVGO options for one run. A `svgo.config.{js,mjs,cjs}` file is discovered

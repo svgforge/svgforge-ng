@@ -9,14 +9,11 @@ import { createProgressBar } from "./cli/progress.ts";
 import { printSummary } from "./cli/report.ts";
 import { loadConfigFile } from "./config/loader.ts";
 import { resolveModes } from "./config/schema.ts";
+import { isRecord } from "./internal/guards.ts";
 import { FaultyFilesError, faultLines, run } from "./pipeline/run.ts";
 import type { ShapeFault } from "./shapes/shape.ts";
 
 const HELP = buildHelp();
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** Deep-merge CLI overrides onto the config file contents (CLI wins). */
 function mergeConfig(

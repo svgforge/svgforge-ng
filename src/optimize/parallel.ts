@@ -1,4 +1,5 @@
 import type { Config as SvgoConfig } from "svgo";
+import { isRecord } from "../internal/guards.ts";
 import type { Shape } from "../shapes/shape.ts";
 import {
   isSerializable,
@@ -211,8 +212,4 @@ export async function optimizeShapesParallel(
     workers: Math.min(poolSize, shapes.length),
     parallel: true,
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -1,4 +1,4 @@
-import { startTagEnd, tagAttributes } from "../../internal/xml.ts";
+import { parseLength, startTagEnd, tagAttributes } from "../../internal/xml.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";
@@ -71,11 +71,6 @@ function attr(tag: string, name: string): string | undefined {
   return tagAttributes(tag).get(name);
 }
 
-function length(value: string | undefined): number | undefined {
-  const match = /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/.exec(value ?? "");
-  return match?.[1] === undefined ? undefined : Number(match[1]);
-}
-
 /**
  * Only sources without a viewBox and without a complete numeric size need
  * measuring; with either one the parser derives both dimensions.
@@ -86,8 +81,8 @@ function needsSize(xml: string): boolean {
     return false;
   }
   return (
-    length(attr(root.tag, "width")) === undefined ||
-    length(attr(root.tag, "height")) === undefined
+    parseLength(attr(root.tag, "width")) === undefined ||
+    parseLength(attr(root.tag, "height")) === undefined
   );
 }
 

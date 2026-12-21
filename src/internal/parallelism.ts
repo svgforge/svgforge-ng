@@ -1,4 +1,5 @@
 import { availableParallelism, totalmem } from "node:os";
+import { isPositive } from "./guards.ts";
 
 /**
  * Number of CPU cores available to the process.
@@ -13,9 +14,7 @@ export function coreCount(cores: number = availableParallelism()): number {
 function readConstrainedMemory(): number | undefined {
   try {
     const value = process.constrainedMemory?.();
-    return typeof value === "number" && Number.isFinite(value) && value > 0
-      ? value
-      : undefined;
+    return isPositive(value) ? value : undefined;
   } catch {
     return undefined;
   }

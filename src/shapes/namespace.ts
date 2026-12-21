@@ -1,6 +1,6 @@
 import type { Element as XmlElement } from "@xmldom/xmldom";
 import { DOMParser } from "@xmldom/xmldom";
-import { serializeChildNodes } from "../internal/xml.ts";
+import { eachAttribute, serializeChildNodes } from "../internal/xml.ts";
 import type { Shape } from "./shape.ts";
 import { shapeToSvg } from "./shape.ts";
 
@@ -80,17 +80,12 @@ export function namespaceShapeIds(shape: Shape): Shape {
         element.appendChild(doc.createTextNode(rewritten));
       }
     }
-    const attrs = element.attributes;
     const updates: {
       name: string;
       value: string;
       removeNamespaced?: string;
     }[] = [];
-    for (let index = 0; index < attrs.length; index++) {
-      const attr = attrs.item(index);
-      if (!attr) {
-        continue;
-      }
+    eachAttribute(element, (attr) => {
       // xlink:href becomes plain href, so the result never carries an
       // unbound namespace prefix.
       if (attr.localName === "href" && attr.namespaceURI === XLINK_NAMESPACE) {
@@ -104,7 +99,7 @@ export function namespaceShapeIds(shape: Shape): Shape {
             removeNamespaced: attr.name,
           });
         }
-        continue;
+        return;
       }
       let value = rewriteUrl(attr.value, renamed);
       if (attr.name === "href" && value.startsWith("#")) {
@@ -119,7 +114,7 @@ export function namespaceShapeIds(shape: Shape): Shape {
       if (value !== attr.value) {
         updates.push({ name: attr.name, value });
       }
-    }
+    });
     for (const update of updates) {
       if (update.removeNamespaced !== undefined) {
         element.removeAttribute(update.removeNamespaced);

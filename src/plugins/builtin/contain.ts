@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { isPositive } from "../../internal/guards.ts";
+import { readViewBox } from "../../internal/xml.ts";
 import type { Shape } from "../../shapes/shape.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin } from "../types.ts";
@@ -7,10 +8,6 @@ import { definePlugin } from "../types.ts";
 interface Size {
   readonly width: number;
   readonly height: number;
-}
-
-function isPositive(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
 /** `size` setting: a square number or `{ width, height }`. */
@@ -42,34 +39,6 @@ function canvasFor(shapes: readonly Shape[], size: unknown): Size {
   );
 }
 
-interface ViewBox {
-  readonly minX: number;
-  readonly minY: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-const ViewBoxSchema = z.tuple([
-  z.number(),
-  z.number(),
-  z.number().positive(),
-  z.number().positive(),
-]);
-
-function parseViewBox(viewBox: string): ViewBox {
-  const parsed = ViewBoxSchema.safeParse(
-    viewBox
-      .trim()
-      .split(/[\s,]+/)
-      .map(Number),
-  );
-  if (!parsed.success) {
-    throw new Error(`invalid shape viewBox "${viewBox}"`);
-  }
-  const [minX, minY, width, height] = parsed.data;
-  return { minX, minY, width, height };
-}
-
 /**
  * Fit one shape into the canvas with one uniform scale, centered: aspect
  * ratio kept, leftover space split evenly. The shape's viewBox becomes the
@@ -77,7 +46,10 @@ function parseViewBox(viewBox: string): ViewBox {
  * follows the canvas.
  */
 function contain(shape: Shape, canvas: Size): Shape {
-  const box = parseViewBox(shape.viewBox);
+  const box = readViewBox(shape.viewBox);
+  if (box === undefined) {
+    throw new Error(`invalid shape viewBox "${shape.viewBox}"`);
+  }
   const scale = Math.min(canvas.width / box.width, canvas.height / box.height);
   const x = (canvas.width - box.width * scale) / 2 - box.minX * scale;
   const y = (canvas.height - box.height * scale) / 2 - box.minY * scale;
