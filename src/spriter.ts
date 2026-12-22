@@ -38,11 +38,7 @@ export class Spriter {
       throw new Error("Spriter.add: name must be a non-empty string");
     }
     const content =
-      typeof svg === "string"
-        ? svg
-        : Buffer.isBuffer(svg)
-          ? svg.toString("utf8")
-          : undefined;
+      typeof svg === "string" ? svg : Buffer.isBuffer(svg) ? svg.toString("utf8") : undefined;
     if (content === undefined) {
       throw new Error("Spriter.add: SVG contents must be a string or Buffer");
     }
@@ -59,10 +55,9 @@ export class Spriter {
 
   /** Inspect the loaded shapes (ids, dimensions) before compiling. */
   async shapes(): Promise<readonly Shape[]> {
-    const transformSource = sourceTransform(
-      resolvePlugins(this.config, this.plugins),
-      { config: this.config },
-    );
+    const transformSource = sourceTransform(resolvePlugins(this.config, this.plugins), {
+      config: this.config,
+    });
     const loaded = await loadShapesFromEntries(
       this.entries,
       resolveShapeIdConfig(this.config.shape?.id),
@@ -86,8 +81,6 @@ export class Spriter {
 
   private read = (file: string): Promise<string> => {
     const content = this.contents[file];
-    return content !== undefined
-      ? Promise.resolve(content)
-      : readFile(file, "utf8");
+    return content !== undefined ? Promise.resolve(content) : readFile(file, "utf8");
   };
 }

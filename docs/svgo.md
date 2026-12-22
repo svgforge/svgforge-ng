@@ -85,16 +85,16 @@ export default {
 
 Useful plugins:
 
-| Plugin                     | Use                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `addAttributesToSVGElement`| add `fill`, `stroke`, `class`, … to the root                                                         |
-| `removeAttrs`              | strip editor-specific attributes (`data-name`, `xml:space`, …)                                       |
-| `removeDimensions`         | drop `width`/`height` and keep `viewBox`                                                             |
-| `removeViewBox`            | standalone plugin; removes the viewBox — do not add it for sprites                                   |
-| `prefixIds`                | extra id prefix; svgforge already namespaces ids per shape (`namespaceIds`), so normally not needed   |
-| `convertColors`            | normalize colors (`currentColor`, hex → short)                                                       |
-| `removeElementsByAttr`     | drop elements by attribute value                                                                     |
-| `sortAttrs`                | deterministic attribute order                                                                        |
+| Plugin                      | Use                                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| `addAttributesToSVGElement` | add `fill`, `stroke`, `class`, … to the root                                                        |
+| `removeAttrs`               | strip editor-specific attributes (`data-name`, `xml:space`, …)                                      |
+| `removeDimensions`          | drop `width`/`height` and keep `viewBox`                                                            |
+| `removeViewBox`             | standalone plugin; removes the viewBox — do not add it for sprites                                  |
+| `prefixIds`                 | extra id prefix; svgforge already namespaces ids per shape (`namespaceIds`), so normally not needed |
+| `convertColors`             | normalize colors (`currentColor`, hex → short)                                                      |
+| `removeElementsByAttr`      | drop elements by attribute value                                                                    |
+| `sortAttrs`                 | deterministic attribute order                                                                       |
 
 See the [SVGO plugin list](https://svgo.dev/docs/plugins/) for params and the
 full set.

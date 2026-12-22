@@ -12,9 +12,7 @@ const LABEL_WIDTH = 10;
 
 /** Truncate a line to the summary width with an ellipsis. */
 function fit(line: string): string {
-  return line.length <= MAX_LINE_WIDTH
-    ? line
-    : `${line.slice(0, MAX_LINE_WIDTH - 1)}…`;
+  return line.length <= MAX_LINE_WIDTH ? line : `${line.slice(0, MAX_LINE_WIDTH - 1)}…`;
 }
 
 /** One mode row of the summary. */
@@ -60,21 +58,12 @@ export function formatSummary(stats: SummaryStats): string[] {
     .join(", ");
   const excluded = extras === "" ? "" : ` (${extras})`;
   const modes = (stats.modes ?? []).map(describeMode);
-  const versionRow = stats.cliVersion
-    ? [["version", `svgforge-ng ${stats.cliVersion}`]]
-    : [];
+  const versionRow = stats.cliVersion ? [["version", `svgforge-ng ${stats.cliVersion}`]] : [];
   const logRow =
     stats.log !== undefined
-      ? [
-          [
-            "log",
-            `${stats.log}${stats.faulty ? ` (${stats.faulty} faulty)` : ""}`,
-          ],
-        ]
+      ? [["log", `${stats.log}${stats.faulty ? ` (${stats.faulty} faulty)` : ""}`]]
       : [];
-  const concurrency = stats.concurrency
-    ? ` (concurrency ${stats.concurrency})`
-    : "";
+  const concurrency = stats.concurrency ? ` (concurrency ${stats.concurrency})` : "";
   const modeRows: string[][] =
     modes.length === 0
       ? [["modes", "none"]]
@@ -87,17 +76,12 @@ export function formatSummary(stats: SummaryStats): string[] {
     ["shapes", `${stats.processed} processed${excluded}`],
     ...modeRows,
     ...pluginRow,
-    [
-      "output",
-      `${stats.files} file${stats.files === 1 ? "" : "s"} → ${stats.dest}`,
-    ],
+    ["output", `${stats.files} file${stats.files === 1 ? "" : "s"} → ${stats.dest}`],
     ...logRow,
     ["elapsed", `${(stats.elapsedMs / 1000).toFixed(2)}s${concurrency}`],
     ...versionRow,
   ];
-  return entries.map(([label, value]) =>
-    fit(`${label?.padEnd(LABEL_WIDTH)}${value}`),
-  );
+  return entries.map(([label, value]) => fit(`${label?.padEnd(LABEL_WIDTH)}${value}`));
 }
 
 /**

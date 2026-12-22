@@ -19,7 +19,5 @@ export interface Mode {
   render(
     shapes: readonly Shape[],
     files: ModeFiles,
-  ):
-    | Readonly<Record<string, string>>
-    | Promise<Readonly<Record<string, string>>>;
+  ): Readonly<Record<string, string>> | Promise<Readonly<Record<string, string>>>;
 }

@@ -67,4 +67,3 @@ Thanks to @KodYazicam for the first contribution (root-attribute parsing, [#13](
   like the other template paths.
 - Template includes resolve absolute paths as-is, `./` paths relative to the
   including template, and bare paths against the working directory.
-

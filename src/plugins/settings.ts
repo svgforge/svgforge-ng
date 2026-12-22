@@ -22,10 +22,7 @@ export function isPluginEnabled(
 }
 
 /** Per-plugin settings: the object entry, or an empty object. */
-export function pluginSettings(
-  config: SvgforgeConfig,
-  name: string,
-): Record<string, unknown> {
+export function pluginSettings(config: SvgforgeConfig, name: string): Record<string, unknown> {
   const entry = config.plugins?.[name];
   return isRecord(entry) ? entry : {};
 }

@@ -1,25 +1,25 @@
 # Sprite modes
 
 All modes hold the same shapes and the same optimized markup; they differ in
-*how the sprite is addressed*. Pick by consumption, not by taste:
+_how the sprite is addressed_. Pick by consumption, not by taste:
 
-| Mode | Sprite is | Use it with | Recolor with | Best for |
-| --- | --- | --- | --- | --- |
-| `symbol` | `<symbol id>` list in a 0×0 root | inline `<svg><use href="sprite.svg#id">` | `currentColor`, CSS vars | inline SVG, hover/theme colors |
-| `defs` | `<defs><g id>` list in a 0×0 root | inline `<svg><use href="sprite.svg#id">` | `currentColor`, CSS vars | same as `symbol`, older markup |
-| `stack` | nested `<svg id>` + `:target` CSS | `<img>`, CSS `background-image`, `mask-image` | `mask-image` | one sprite for many `<img>`/CSS icons |
-| `view` | laid-out sheet + `<view id>` regions | `<img>`, CSS `background-image`, `mask-image` | `mask-image` | fragment URLs, CSS-background icons |
+| Mode     | Sprite is                            | Use it with                                   | Recolor with             | Best for                              |
+| -------- | ------------------------------------ | --------------------------------------------- | ------------------------ | ------------------------------------- |
+| `symbol` | `<symbol id>` list in a 0×0 root     | inline `<svg><use href="sprite.svg#id">`      | `currentColor`, CSS vars | inline SVG, hover/theme colors        |
+| `defs`   | `<defs><g id>` list in a 0×0 root    | inline `<svg><use href="sprite.svg#id">`      | `currentColor`, CSS vars | same as `symbol`, older markup        |
+| `stack`  | nested `<svg id>` + `:target` CSS    | `<img>`, CSS `background-image`, `mask-image` | `mask-image`             | one sprite for many `<img>`/CSS icons |
+| `view`   | laid-out sheet + `<view id>` regions | `<img>`, CSS `background-image`, `mask-image` | `mask-image`             | fragment URLs, CSS-background icons   |
 
 ## Consumption matrix
 
 Checked in Chromium against generated sprites (`currentColor` icon):
 
-| | `<img src="…svg#id">` | `background-image` | `mask-image` | inline `<use>` | `currentColor` | custom properties |
-| --- | --- | --- | --- | --- | --- | --- |
-| `symbol` | no (blank) | no (blank) | no (blank) | yes | yes | yes |
-| `defs` | no (blank) | no (blank) | no (blank) | yes | yes | yes |
-| `stack` | yes | yes | yes | yes (see note) | only via `<use>` | only via `<use>` |
-| `view` | yes | yes | yes | no (blank) | no | no |
+|          | `<img src="…svg#id">` | `background-image` | `mask-image` | inline `<use>` | `currentColor`   | custom properties |
+| -------- | --------------------- | ------------------ | ------------ | -------------- | ---------------- | ----------------- |
+| `symbol` | no (blank)            | no (blank)         | no (blank)   | yes            | yes              | yes               |
+| `defs`   | no (blank)            | no (blank)         | no (blank)   | yes            | yes              | yes               |
+| `stack`  | yes                   | yes                | yes          | yes (see note) | only via `<use>` | only via `<use>`  |
+| `view`   | yes                   | yes                | yes          | no (blank)     | no               | no                |
 
 "no (blank)" means the browser loads the file but paints nothing: `symbol` and
 `defs` sprites are definition containers, not pictures.
@@ -71,9 +71,17 @@ Author the icon with a fallback, then theme it from the page:
 ```
 
 ```css
-.icon { width: 24px; height: 24px; }
-.theme-dark { --icon-fill: #eee; --icon-accent: #4af; }
-.icon:hover { --icon-fill: #f60; }
+.icon {
+  width: 24px;
+  height: 24px;
+}
+.theme-dark {
+  --icon-fill: #eee;
+  --icon-accent: #4af;
+}
+.icon:hover {
+  --icon-fill: #f60;
+}
 ```
 
 ```html

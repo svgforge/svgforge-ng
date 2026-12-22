@@ -24,10 +24,7 @@ function mergeConfig(
   const merged: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(overrides)) {
     const current = merged[key];
-    merged[key] =
-      isRecord(current) && isRecord(value)
-        ? mergeConfig(current, value)
-        : value;
+    merged[key] = isRecord(current) && isRecord(value) ? mergeConfig(current, value) : value;
   }
   return merged;
 }
@@ -35,14 +32,12 @@ function mergeConfig(
 /** Package version, suffixed with `-dev` for linked installs. */
 function readVersion(): string {
   try {
-    const pkg = JSON.parse(
-      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-    ) as { version?: unknown };
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+      version?: unknown;
+    };
     const version = typeof pkg.version === "string" ? pkg.version : "unknown";
     // `pnpm install-dev` leaves this marker in the linked checkout.
-    return existsSync(new URL("../.dev-install", import.meta.url))
-      ? `${version}-dev`
-      : version;
+    return existsSync(new URL("../.dev-install", import.meta.url)) ? `${version}-dev` : version;
   } catch {
     return "unknown";
   }
@@ -54,9 +49,7 @@ function readVariablesFile(path: string): Record<string, unknown> {
   try {
     parsed = JSON.parse(readFileSync(path, "utf8"));
   } catch (error) {
-    throw new Error(
-      `cannot read variables file "${path}" (${errorMessage(error)})`,
-    );
+    throw new Error(`cannot read variables file "${path}" (${errorMessage(error)})`);
   }
   if (!isRecord(parsed)) {
     throw new Error(`variables file "${path}" must contain a JSON object`);
@@ -100,10 +93,7 @@ function printWarnings(lines: readonly string[]): void {
 }
 
 /** Warning block lines: plain warnings, then faulty files as a list. */
-function warningLines(
-  warnings: readonly string[],
-  faulty: readonly ShapeFault[],
-): string[] {
+function warningLines(warnings: readonly string[], faulty: readonly ShapeFault[]): string[] {
   const lines = warnings.map((warning) => `warning: ${warning}`);
   if (faulty.length > 0) {
     const count = `${faulty.length} file${faulty.length === 1 ? "" : "s"}`;
@@ -128,10 +118,7 @@ try {
     process.exit(0);
   }
 
-  const fileConfig =
-    parsed.configPath === undefined
-      ? {}
-      : await loadConfigFile(parsed.configPath);
+  const fileConfig = parsed.configPath === undefined ? {} : await loadConfigFile(parsed.configPath);
   const config = mergeConfig(fileConfig, parsed.configOverrides);
   if (parsed.modes !== undefined) {
     config.mode = Object.fromEntries(parsed.modes.map((mode) => [mode, {}]));
@@ -188,9 +175,7 @@ try {
   }
   // Warnings trail the summary (or JSON): the result line stays the focus,
   // the list of skipped inputs reads as a footnote regardless of size.
-  printWarnings(
-    warningLines([...earlyWarnings, ...result.warnings], result.faulty),
-  );
+  printWarnings(warningLines([...earlyWarnings, ...result.warnings], result.faulty));
 } catch (error) {
   console.error(`error: ${describeError(error, configPath)}`);
   if (error instanceof FaultyFilesError && error.logFile !== undefined) {

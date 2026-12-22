@@ -128,8 +128,7 @@ describe("namespaceShapeIds", () => {
   it("rewrites aria-describedby references", () => {
     const shape: Shape = {
       ...base,
-      innerSvg:
-        '<g id="a"><desc id="d">text</desc><circle aria-describedby="d"/></g>',
+      innerSvg: '<g id="a"><desc id="d">text</desc><circle aria-describedby="d"/></g>',
     };
     const out = namespaceShapeIds(shape);
     assert.match(out.innerSvg, /aria-describedby="badge--d"/);

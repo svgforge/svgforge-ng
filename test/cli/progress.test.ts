@@ -9,9 +9,7 @@ interface FakeStream {
   setColumns(columns: number): void;
 }
 
-function fakeStream(
-  options: { isTTY?: boolean; columns?: number } = {},
-): FakeStream {
+function fakeStream(options: { isTTY?: boolean; columns?: number } = {}): FakeStream {
   const chunks: string[] = [];
   const state = {
     isTTY: options.isTTY ?? false,

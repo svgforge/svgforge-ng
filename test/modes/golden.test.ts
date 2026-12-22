@@ -25,11 +25,7 @@ describe("golden files", () => {
           readFile(join(out, file), "utf8"),
           readFile(join(goldenDir, file), "utf8"),
         ]);
-        assert.equal(
-          normalizeDate(actual),
-          normalizeDate(expected),
-          `golden mismatch: ${file}`,
-        );
+        assert.equal(normalizeDate(actual), normalizeDate(expected), `golden mismatch: ${file}`);
       }
     } finally {
       await removeDir(out);

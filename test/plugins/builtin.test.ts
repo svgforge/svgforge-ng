@@ -9,11 +9,7 @@ import { manifestPlugin } from "../../src/plugins/builtin/manifest.ts";
 import { resvgPlugin } from "../../src/plugins/builtin/resvg.ts";
 import { sortPlugin } from "../../src/plugins/builtin/sort.ts";
 import { titlePlugin } from "../../src/plugins/builtin/title.ts";
-import {
-  BUILTIN_PLUGINS,
-  isPluginEnabled,
-  resolvePlugins,
-} from "../../src/plugins/registry.ts";
+import { BUILTIN_PLUGINS, isPluginEnabled, resolvePlugins } from "../../src/plugins/registry.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
 import { repoRoot } from "../helpers.ts";
 
@@ -21,29 +17,19 @@ const userPlugin = definePlugin({ name: "mine", hooks: {} });
 
 describe("resolvePlugins", () => {
   it("includes built-in plugins by default, before user plugins", () => {
-    const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
-      (plugin) => plugin.name,
-    );
+    const names = resolvePlugins(resolveConfig({}), [userPlugin]).map((plugin) => plugin.name);
     assert.deepEqual(names, ["aria", "manifest", "sort", "title", "mine"]);
   });
 
   it("keeps built-in plugins when only user plugins are added", () => {
-    const names = resolvePlugins(resolveConfig({}), [userPlugin]).map(
-      (plugin) => plugin.name,
-    );
+    const names = resolvePlugins(resolveConfig({}), [userPlugin]).map((plugin) => plugin.name);
     assert.ok(names.includes("aria"));
   });
 
   it("disables a plugin with false and with enabled: false", () => {
+    assert.equal(isPluginEnabled(resolveConfig({ plugins: { aria: false } }), "aria"), false);
     assert.equal(
-      isPluginEnabled(resolveConfig({ plugins: { aria: false } }), "aria"),
-      false,
-    );
-    assert.equal(
-      isPluginEnabled(
-        resolveConfig({ plugins: { aria: { enabled: false } } }),
-        "aria",
-      ),
+      isPluginEnabled(resolveConfig({ plugins: { aria: { enabled: false } } }), "aria"),
       false,
     );
   });
@@ -60,21 +46,18 @@ describe("resolvePlugins", () => {
   });
 
   it("filters the resolved list by the config", () => {
-    const names = resolvePlugins(resolveConfig({ plugins: { aria: false } }), [
-      userPlugin,
-    ]).map((plugin) => plugin.name);
+    const names = resolvePlugins(resolveConfig({ plugins: { aria: false } }), [userPlugin]).map(
+      (plugin) => plugin.name,
+    );
     assert.deepEqual(names, ["manifest", "sort", "title", "mine"]);
   });
 
   it("keeps resvg off by default and enables it via config", () => {
-    const byDefault = resolvePlugins(resolveConfig({}), []).map(
+    const byDefault = resolvePlugins(resolveConfig({}), []).map((plugin) => plugin.name);
+    assert.ok(!byDefault.includes("resvg"));
+    const enabled = resolvePlugins(resolveConfig({ plugins: { resvg: true } }), []).map(
       (plugin) => plugin.name,
     );
-    assert.ok(!byDefault.includes("resvg"));
-    const enabled = resolvePlugins(
-      resolveConfig({ plugins: { resvg: true } }),
-      [],
-    ).map((plugin) => plugin.name);
     assert.deepEqual(enabled, ["aria", "manifest", "sort", "title", "resvg"]);
   });
 
@@ -100,15 +83,9 @@ describe("resolvePlugins", () => {
   });
 
   it("documents every built-in plugin in the folder README", () => {
-    const readme = readFileSync(
-      join(repoRoot(), "src", "plugins", "builtin", "README.md"),
-      "utf8",
-    );
+    const readme = readFileSync(join(repoRoot(), "src", "plugins", "builtin", "README.md"), "utf8");
     for (const entry of BUILTIN_PLUGINS) {
-      assert.ok(
-        readme.includes(`\`${entry.name}\``),
-        `README.md does not document ${entry.name}`,
-      );
+      assert.ok(readme.includes(`\`${entry.name}\``), `README.md does not document ${entry.name}`);
     }
   });
 });
@@ -118,22 +95,15 @@ describe("aria plugin", () => {
     (typeof ariaPlugin.hooks)["sprite:rendered"]
   >;
 
-  async function render(
-    artifacts: Record<string, string>,
-  ): Promise<Record<string, string>> {
-    const state = await hook(
-      { shapes: [], artifacts },
-      { config: resolveConfig({}) },
-    );
+  async function render(artifacts: Record<string, string>): Promise<Record<string, string>> {
+    const state = await hook({ shapes: [], artifacts }, { config: resolveConfig({}) });
     return { ...state.artifacts };
   }
 
   it("adds container aria to every sprite root", async () => {
     const out = await render({
-      "sprite.symbol.svg":
-        '<svg xmlns="http://www.w3.org/2000/svg"><symbol/></svg>',
-      "sprite.stack.svg":
-        '<svg xmlns="http://www.w3.org/2000/svg"><svg id="a"/></svg>',
+      "sprite.symbol.svg": '<svg xmlns="http://www.w3.org/2000/svg"><symbol/></svg>',
+      "sprite.stack.svg": '<svg xmlns="http://www.w3.org/2000/svg"><svg id="a"/></svg>',
     });
     assert.match(
       out["sprite.symbol.svg"] as string,
@@ -148,8 +118,7 @@ describe("aria plugin", () => {
 
   it("leaves a root with explicit role or aria intent alone", async () => {
     const out = await render({
-      "sprite.svg":
-        '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="icons"></svg>',
+      "sprite.svg": '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="icons"></svg>',
     });
     assert.equal(
       out["sprite.svg"],
@@ -159,8 +128,7 @@ describe("aria plugin", () => {
 
   it("hides every figure on example pages", async () => {
     const out = await render({
-      "sprite.html":
-        '<svg class="a"></svg><p>x</p><svg class="b" role="img"></svg>',
+      "sprite.html": '<svg class="a"></svg><p>x</p><svg class="b" role="img"></svg>',
     });
     assert.equal(
       out["sprite.html"],
@@ -182,10 +150,7 @@ describe("aria plugin", () => {
       out["sprite.svg"],
       '<svg data-x="a>b" aria-hidden="true" focusable="false"><circle/></svg>',
     );
-    assert.equal(
-      out["sprite.html"],
-      '<svg data-x="a>b" aria-hidden="true"></svg>',
-    );
+    assert.equal(out["sprite.html"], '<svg data-x="a>b" aria-hidden="true"></svg>');
   });
 
   it("does not treat data-role or data-aria as intent", async () => {
@@ -336,9 +301,7 @@ describe("resvg plugin", () => {
     (typeof resvgPlugin.hooks)["source:loaded"]
   >;
   const measured: string[] = [];
-  const measure = async (
-    xml: string,
-  ): Promise<{ width: number; height: number }> => {
+  const measure = async (xml: string): Promise<{ width: number; height: number }> => {
     measured.push(xml);
     return { width: 24, height: 12 };
   };
@@ -386,10 +349,7 @@ describe("resvg plugin", () => {
   });
 
   it("handles self-closing roots and unparseable units", async () => {
-    assert.equal(
-      await load('<svg width="100%"/>'),
-      '<svg width="100%" height="12"/>',
-    );
+    assert.equal(await load('<svg width="100%"/>'), '<svg width="100%" height="12"/>');
   });
 
   it("does not stop at > inside a quoted attribute", async () => {
@@ -457,9 +417,7 @@ describe("contain plugin", () => {
     shapes: ReturnType<typeof shape>[],
     size?: unknown,
   ): Promise<ReturnType<typeof shape>[]> {
-    const config = resolveConfig(
-      size === undefined ? {} : { plugins: { contain: { size } } },
-    );
+    const config = resolveConfig(size === undefined ? {} : { plugins: { contain: { size } } });
     const state = await hook({ shapes, artifacts: {} }, { config });
     return [...state.shapes];
   }
@@ -469,18 +427,12 @@ describe("contain plugin", () => {
     assert.equal(wide?.viewBox, "0 0 24 24");
     assert.equal(wide?.width, 24);
     assert.equal(wide?.height, 24);
-    assert.equal(
-      wide?.innerSvg,
-      '<g transform="translate(0 6) scale(0.5)"><circle/></g>',
-    );
+    assert.equal(wide?.innerSvg, '<g transform="translate(0 6) scale(0.5)"><circle/></g>');
   });
 
   it("compensates a non-zero viewBox origin", async () => {
     const [off] = await apply([shape("off", "10 20 10 10", 10, 10)], 24);
-    assert.equal(
-      off?.innerSvg,
-      '<g transform="translate(-24 -48) scale(2.4)"><circle/></g>',
-    );
+    assert.equal(off?.innerSvg, '<g transform="translate(-24 -48) scale(2.4)"><circle/></g>');
   });
 
   it("keeps shapes that already fill the canvas", async () => {
@@ -495,10 +447,7 @@ describe("contain plugin", () => {
       shape("wide", "0 0 40 20", 40, 20),
     ]);
     assert.equal(shapes[1]?.viewBox, "0 0 40 20");
-    assert.equal(
-      shapes[0]?.innerSvg,
-      '<g transform="translate(10 0) scale(2)"><circle/></g>',
-    );
+    assert.equal(shapes[0]?.innerSvg, '<g transform="translate(10 0) scale(2)"><circle/></g>');
   });
 
   it("accepts an explicit object size", async () => {
@@ -508,10 +457,7 @@ describe("contain plugin", () => {
     });
     assert.equal(tall?.viewBox, "0 0 30 20");
     assert.equal(tall?.width, 30);
-    assert.equal(
-      tall?.innerSvg,
-      '<g transform="translate(10 0) scale(1)"><circle/></g>',
-    );
+    assert.equal(tall?.innerSvg, '<g transform="translate(10 0) scale(1)"><circle/></g>');
   });
 
   it("ignores invalid sizes and empty sets", async () => {
@@ -526,9 +472,6 @@ describe("contain plugin", () => {
   });
 
   it("rejects a malformed shape viewBox", async () => {
-    await assert.rejects(
-      apply([shape("bad", "0 0", 8, 8)], 24),
-      /invalid shape viewBox/,
-    );
+    await assert.rejects(apply([shape("bad", "0 0", 8, 8)], 24), /invalid shape viewBox/);
   });
 });

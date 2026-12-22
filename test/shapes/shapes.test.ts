@@ -3,11 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { escapeXmlAttr } from "../../src/internal/xml.ts";
-import {
-  loadShapes,
-  loadShapesFromEntries,
-  loadShapesFromFiles,
-} from "../../src/shapes/load.ts";
+import { loadShapes, loadShapesFromEntries, loadShapesFromFiles } from "../../src/shapes/load.ts";
 import {
   DEFAULT_SHAPE_ID,
   ensureTitle,
@@ -48,10 +44,7 @@ describe("isValidShapeId", () => {
 
 describe("shapeId", () => {
   it("joins directories with the separator", () => {
-    assert.equal(
-      shapeId("actions/address-book-new.svg"),
-      "actions--address-book-new",
-    );
+    assert.equal(shapeId("actions/address-book-new.svg"), "actions--address-book-new");
   });
 
   it("replaces whitespace", () => {
@@ -103,16 +96,10 @@ describe("shapeId", () => {
       shapeId("mimetypes/application-rss+xml-symbolic.svg", clean),
       "mimetypes--application-rss-xml-symbolic",
     );
-    assert.equal(
-      shapeId("actions/Straße Ärg.svg", clean),
-      "actions--strasse-arg",
-    );
+    assert.equal(shapeId("actions/Straße Ärg.svg", clean), "actions--strasse-arg");
     assert.equal(shapeId("icon.min~hover_x.svg", clean), "icon-min-hover-x");
     assert.equal(shapeId("+.svg", clean), "");
-    assert.equal(
-      shapeId("a/b.svg", { ...clean, generator: "icon-%s" }),
-      "icon-a--b",
-    );
+    assert.equal(shapeId("a/b.svg", { ...clean, generator: "icon-%s" }), "icon-a--b");
   });
 
   it("trims dashes at the edges without a backtracking regex", () => {
@@ -142,8 +129,7 @@ describe("loadShapes", () => {
   it("walks subdirectories with relative ids", async () => {
     const dir = await makeTempDir("svgforge-sub-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await mkdir(join(dir, "actions"), { recursive: true });
       await writeFile(join(dir, "actions", "a.svg"), svg);
       const { shapes } = await loadShapes(dir);
@@ -159,8 +145,7 @@ describe("loadShapes", () => {
   it("excludes the output directory", async () => {
     const dir = await makeTempDir("svgforge-excl-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "a.svg"), svg);
       const out = join(dir, "out");
       await mkdir(out, { recursive: true });
@@ -192,10 +177,7 @@ describe("loadShapes", () => {
         join(dir, "a.svg"),
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>',
       );
-      await assert.rejects(
-        loadShapes(dir, undefined, [dir]),
-        /no \.svg files found/,
-      );
+      await assert.rejects(loadShapes(dir, undefined, [dir]), /no \.svg files found/);
     } finally {
       await removeDir(dir);
     }
@@ -240,8 +222,7 @@ describe("loadShapes", () => {
   it("keeps the first file on duplicate shape ids, faults the rest", async () => {
     const dir = await makeTempDir("svgforge-dup-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "a b.svg"), svg);
       await writeFile(join(dir, "a_b.svg"), svg);
       const { shapes, faulty } = await loadShapes(dir);
@@ -257,8 +238,7 @@ describe("loadShapes", () => {
   it("loads unicode ids without any option", async () => {
     const dir = await makeTempDir("svgforge-cjk-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await mkdir(join(dir, "图标"), { recursive: true });
       await writeFile(join(dir, "图标", "编辑.svg"), svg);
       const { shapes, faulty } = await loadShapes(dir);
@@ -275,8 +255,7 @@ describe("loadShapes", () => {
   it("rejects leading-digit ids as faulty", async () => {
     const dir = await makeTempDir("svgforge-digit-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "4ever.svg"), svg);
       const { shapes, faulty } = await loadShapes(dir);
       assert.equal(shapes.length, 0);
@@ -289,8 +268,7 @@ describe("loadShapes", () => {
   it("sanitizes ids when configured", async () => {
     const dir = await makeTempDir("svgforge-sanitize-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "app+rss.svg"), svg);
       const { shapes, faulty } = await loadShapes(dir, {
         ...DEFAULT_SHAPE_ID,
@@ -340,13 +318,10 @@ describe("loadShapesFromEntries", () => {
   it("keeps caller-provided names", async () => {
     const dir = await makeTempDir("svgforge-names-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       const file = join(dir, "a.svg");
       await writeFile(file, svg);
-      const { shapes } = await loadShapesFromEntries([
-        { file, name: "x/y.svg" },
-      ]);
+      const { shapes } = await loadShapesFromEntries([{ file, name: "x/y.svg" }]);
       assert.deepEqual(
         shapes.map((shape) => shape.id),
         ["x--y"],
@@ -359,8 +334,7 @@ describe("loadShapesFromEntries", () => {
   it("dedupes identical files", async () => {
     const dir = await makeTempDir("svgforge-dedupe-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       const file = join(dir, "a.svg");
       await writeFile(file, svg);
       const { shapes } = await loadShapesFromEntries([

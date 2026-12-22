@@ -2,11 +2,7 @@ import type { Config as SvgoConfig } from "svgo";
 import { asError } from "../internal/errors.ts";
 import { isRecord } from "../internal/guards.ts";
 import type { Shape } from "../shapes/shape.ts";
-import {
-  isSerializable,
-  optimizeInWorker,
-  resolveWorkerCount,
-} from "./pool.ts";
+import { isSerializable, optimizeInWorker, resolveWorkerCount } from "./pool.ts";
 import { DEFAULT_SVGO_CONFIG } from "./svgo.ts";
 
 /** Full-run result of the parallel optimizer. */
@@ -26,20 +22,14 @@ export const PARALLEL_MIN_BYTES = 200_000;
  * Whether worker parallelization pays off for these shapes and options.
  * Single shapes, tiny inputs and non-transferable options stay in-process.
  */
-export function shouldParallelize(
-  shapes: readonly Shape[],
-  options?: unknown,
-): boolean {
+export function shouldParallelize(shapes: readonly Shape[], options?: unknown): boolean {
   if (!isSerializable(options)) {
     return false;
   }
   if (shapes.length < 2) {
     return false;
   }
-  return (
-    shapes.reduce((sum, shape) => sum + shape.innerSvg.length, 0) >=
-    PARALLEL_MIN_BYTES
-  );
+  return shapes.reduce((sum, shape) => sum + shape.innerSvg.length, 0) >= PARALLEL_MIN_BYTES;
 }
 
 /** SVGO config for the worker: defaults merged with the user options. */
@@ -127,8 +117,7 @@ export async function* optimizeShapesStream(
   const cap = Math.max(1, poolSize) * 2;
   let next = 0;
   type Settled =
-    | { ok: true; index: number; shape: Shape }
-    | { ok: false; index: number; error: Error };
+    { ok: true; index: number; shape: Shape } | { ok: false; index: number; error: Error };
   const inFlight = new Map<number, Promise<Settled>>();
   const submit = (index: number): void => {
     const shape = shapes[index] as Shape;

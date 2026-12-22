@@ -27,11 +27,7 @@ function patchTag(tag: string, attrs: string): string {
  * Patches `<svg>` start tags, up to `limit`. The tag end is found
  * quote-aware, so a `>` inside an attribute value does not end it early.
  */
-function patchSvgTags(
-  markup: string,
-  attrs: string,
-  limit = Number.POSITIVE_INFINITY,
-): string {
+function patchSvgTags(markup: string, attrs: string, limit = Number.POSITIVE_INFINITY): string {
   let out = "";
   let rest = markup;
   for (let count = 0; count < limit; count++) {

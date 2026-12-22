@@ -37,10 +37,7 @@ describe("run", () => {
     const withoutTitle = await makeTempDir("svgforge-notitle-");
     try {
       await run({ inputDir: fixtureDir(), dest: withTitle, svgo: false });
-      const titled = await readFile(
-        join(withTitle, "sprite.symbol.svg"),
-        "utf8",
-      );
+      const titled = await readFile(join(withTitle, "sprite.symbol.svg"), "utf8");
       assert.match(titled, /<title>circle<\/title>/);
       await run({
         inputDir: fixtureDir(),
@@ -48,10 +45,7 @@ describe("run", () => {
         svgo: false,
         plugins: { title: false },
       });
-      const plain = await readFile(
-        join(withoutTitle, "sprite.symbol.svg"),
-        "utf8",
-      );
+      const plain = await readFile(join(withoutTitle, "sprite.symbol.svg"), "utf8");
       assert.doesNotMatch(plain, /<title/);
     } finally {
       await removeDir(withTitle);
@@ -89,11 +83,9 @@ describe("run", () => {
   it("renders explicit file lists", async () => {
     const out = await makeTempDir("svgforge-files-");
     try {
-      const result = await run(
-        { dest: out, mode: { stack: {} }, svgo: false },
-        [],
-        { files: [join(fixtureDir(), "circle.svg")] },
-      );
+      const result = await run({ dest: out, mode: { stack: {} }, svgo: false }, [], {
+        files: [join(fixtureDir(), "circle.svg")],
+      });
       assert.equal(result.files.length, 4);
       const svg = await readFile(join(out, "sprite.stack.svg"), "utf8");
       assert.match(svg, /id="circle"/);
@@ -146,10 +138,7 @@ describe("run", () => {
         join(dir, "tpl", "shell.vto"),
         "<html><body>{{ for shape of shapes }}{{ include figure { shape, spriteFile, mode, cssFile } }}{{ /for }}</body></html>",
       );
-      await writeFile(
-        join(dir, "figures", "figure.vto"),
-        '<b class="fig">{{ shape.id }}</b>',
-      );
+      await writeFile(join(dir, "figures", "figure.vto"), '<b class="fig">{{ shape.id }}</b>');
       process.chdir(dir);
       const out = join(dir, "out");
       await run({
@@ -243,12 +232,7 @@ describe("run", () => {
       });
       await assert.rejects(result, (error: unknown) => {
         assert.match((error as Error).message, /Cannot optimize 4 shape\(s\):/);
-        for (const name of [
-          "badge.svg",
-          "circle.svg",
-          "rect.svg",
-          "tall.svg",
-        ]) {
+        for (const name of ["badge.svg", "circle.svg", "rect.svg", "tall.svg"]) {
           assert.match((error as Error).message, new RegExp(name));
         }
         return true;
@@ -261,8 +245,7 @@ describe("run", () => {
   it("writes the faulty log before aborting in strict mode", async () => {
     const dir = await makeTempDir("svgforge-log-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       await writeFile(join(dir, "bad.svg"), "<not svg");
       const log = join(dir, "logs", "faulty.log");
@@ -288,8 +271,7 @@ describe("run", () => {
   it("continues with the valid files and logs the faulty ones", async () => {
     const dir = await makeTempDir("svgforge-cont-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       await writeFile(join(dir, "bad.svg"), "<not svg");
       const log = join(dir, "faulty.log");
@@ -304,10 +286,7 @@ describe("run", () => {
       assert.equal(result.processed, 1);
       assert.equal(result.faulty.length, 1);
       assert.equal(result.logFile, log);
-      const sprite = await readFile(
-        join(dir, "out", "sprite.symbol.svg"),
-        "utf8",
-      );
+      const sprite = await readFile(join(dir, "out", "sprite.symbol.svg"), "utf8");
       assert.match(sprite, /<symbol id="good"/);
       const body = await readFile(log, "utf8");
       assert.match(body, /^".*bad\.svg"; .+\n$/);
@@ -319,8 +298,7 @@ describe("run", () => {
   it("sorts the log by file and keeps each fault reason", async () => {
     const dir = await makeTempDir("svgforge-logdetails-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       await writeFile(join(dir, "z-bad.svg"), "<not svg");
       await writeFile(join(dir, "a-bad.svg"), "<also not svg");
@@ -338,9 +316,7 @@ describe("run", () => {
       assert.equal(result.faulty.length, 3);
       const lines = (await readFile(log, "utf8")).trimEnd().split("\n");
       assert.deepEqual(
-        lines
-          .map((line) => line.slice(1, line.indexOf('"', 2)))
-          .map((file) => basename(file)),
+        lines.map((line) => line.slice(1, line.indexOf('"', 2))).map((file) => basename(file)),
         ["3d-view.svg", "a-bad.svg", "z-bad.svg"],
       );
       assert.match(lines[0] as string, /"; invalid shape id '3d-view'$/);
@@ -376,8 +352,7 @@ describe("run", () => {
   it("skips the faulty log on a dry run", async () => {
     const dir = await makeTempDir("svgforge-drylog-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       await writeFile(join(dir, "bad.svg"), "<not svg");
       const log = join(dir, "faulty.log");
@@ -403,10 +378,7 @@ describe("run", () => {
     const withoutAria = await makeTempDir("svgforge-noaria-");
     try {
       await run({ inputDir: fixtureDir(), dest: withAria, svgo: false });
-      const sprite = await readFile(
-        join(withAria, "sprite.symbol.svg"),
-        "utf8",
-      );
+      const sprite = await readFile(join(withAria, "sprite.symbol.svg"), "utf8");
       assert.match(sprite, /^<svg[^>]*aria-hidden="true" focusable="false"/);
       const page = await readFile(join(withAria, "sprite.symbol.html"), "utf8");
       assert.match(page, /<svg[^>]*aria-hidden="true"/);
@@ -417,15 +389,9 @@ describe("run", () => {
         svgo: false,
         plugins: { aria: false },
       });
-      const plain = await readFile(
-        join(withoutAria, "sprite.symbol.svg"),
-        "utf8",
-      );
+      const plain = await readFile(join(withoutAria, "sprite.symbol.svg"), "utf8");
       assert.doesNotMatch(plain, /aria-hidden|focusable/);
-      const plainPage = await readFile(
-        join(withoutAria, "sprite.symbol.html"),
-        "utf8",
-      );
+      const plainPage = await readFile(join(withoutAria, "sprite.symbol.html"), "utf8");
       assert.doesNotMatch(plainPage, /aria-hidden/);
     } finally {
       await removeDir(withAria);
@@ -446,10 +412,7 @@ describe("run", () => {
           "source:loaded": (state) => ({
             input: {
               ...state.input,
-              xml: state.input.xml.replace(
-                "<svg ",
-                '<svg width="8" height="7" ',
-              ),
+              xml: state.input.xml.replace("<svg ", '<svg width="8" height="7" '),
             },
           }),
         },
@@ -480,8 +443,7 @@ describe("run", () => {
   it("omits the log when no file is faulty", async () => {
     const dir = await makeTempDir("svgforge-nolog-");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       const log = join(dir, "faulty.log");
       const result = await run({

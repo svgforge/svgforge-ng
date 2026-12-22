@@ -18,9 +18,7 @@ function isMeasure(value: unknown): value is Measure {
   return typeof value === "function";
 }
 
-let resvgModule:
-  | Promise<typeof import("@resvg/resvg-js") | undefined>
-  | undefined;
+let resvgModule: Promise<typeof import("@resvg/resvg-js") | undefined> | undefined;
 
 /** Resolve the optional package once; a failed import stays cached too. */
 function loadResvg(): Promise<typeof import("@resvg/resvg-js") | undefined> {
@@ -36,9 +34,7 @@ function loadResvg(): Promise<typeof import("@resvg/resvg-js") | undefined> {
  * package or an unrenderable source returns `undefined`: the parser then
  * reports the file as faulty with its usual reason.
  */
-async function measureWithResvg(
-  xml: string,
-): Promise<RenderedSize | undefined> {
+async function measureWithResvg(xml: string): Promise<RenderedSize | undefined> {
   try {
     const resvg = await loadResvg();
     if (resvg === undefined) {

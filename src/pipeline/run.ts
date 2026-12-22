@@ -8,29 +8,14 @@ import { ensureDir } from "../internal/fs.ts";
 import { isRecord } from "../internal/guards.ts";
 import { writeArtifacts } from "../internal/write.ts";
 import { getMode } from "../modes/index.ts";
-import {
-  optimizeShapesStream,
-  shouldParallelize,
-} from "../optimize/parallel.ts";
-import {
-  isSerializable,
-  prewarmPool,
-  resolveWorkerCount,
-} from "../optimize/pool.ts";
+import { optimizeShapesStream, shouldParallelize } from "../optimize/parallel.ts";
+import { isSerializable, prewarmPool, resolveWorkerCount } from "../optimize/pool.ts";
 import { resolveSvgoOptions } from "../optimize/svgo-config.ts";
 import { resolvePlugins } from "../plugins/registry.ts";
 import { runHook } from "../plugins/runner.ts";
 import type { HookContext, PipelineState, Plugin } from "../plugins/types.ts";
-import type {
-  LoadedShapes,
-  ShapeEntry,
-  SourceTransform,
-} from "../shapes/load.ts";
-import {
-  loadShapes,
-  loadShapesFromEntries,
-  loadShapesFromFiles,
-} from "../shapes/load.ts";
+import type { LoadedShapes, ShapeEntry, SourceTransform } from "../shapes/load.ts";
+import { loadShapes, loadShapesFromEntries, loadShapesFromFiles } from "../shapes/load.ts";
 import type { Shape, ShapeFault } from "../shapes/shape.ts";
 import { resolveShapeIdConfig } from "../shapes/shape.ts";
 
@@ -67,11 +52,7 @@ export class FaultyFilesError extends Error {
   readonly faults: readonly ShapeFault[];
   readonly logFile?: string;
 
-  constructor(
-    message: string,
-    faults: readonly ShapeFault[],
-    logFile?: string,
-  ) {
+  constructor(message: string, faults: readonly ShapeFault[], logFile?: string) {
     super(message);
     this.name = "FaultyFilesError";
     this.faults = faults;
@@ -118,10 +99,7 @@ function asVariables(value: unknown): Record<string, unknown> {
  * Source transform for the `source:loaded` hook, shared by `run()` and
  * `Spriter.shapes()` so both apply the same plugins to raw inputs.
  */
-export function sourceTransform(
-  plugins: readonly Plugin[],
-  context: HookContext,
-): SourceTransform {
+export function sourceTransform(plugins: readonly Plugin[], context: HookContext): SourceTransform {
   return async (input) => {
     const state = await runHook(plugins, "source:loaded", { input }, context);
     return state.input.xml;
@@ -137,9 +115,7 @@ export async function run(
   const config = resolveConfig(input);
   const activePlugins = resolvePlugins(config, plugins);
   const context = { config };
-  const svgoOptions = config.svgo
-    ? await resolveSvgoOptions(config.svgoOptions)
-    : undefined;
+  const svgoOptions = config.svgo ? await resolveSvgoOptions(config.svgoOptions) : undefined;
   const outRoot = resolve(config.dest);
   const exclude = outRoot === resolve(".") ? [] : [outRoot];
   const idConfig = resolveShapeIdConfig(config.shape?.id);
@@ -168,19 +144,9 @@ export async function run(
       transformSource,
     );
   } else if (overrides.files) {
-    loadedShapes = await loadShapesFromFiles(
-      overrides.files,
-      idConfig,
-      exclude,
-      transformSource,
-    );
+    loadedShapes = await loadShapesFromFiles(overrides.files, idConfig, exclude, transformSource);
   } else {
-    loadedShapes = await loadShapes(
-      config.inputDir ?? ".",
-      idConfig,
-      exclude,
-      transformSource,
-    );
+    loadedShapes = await loadShapes(config.inputDir ?? ".", idConfig, exclude, transformSource);
   }
   // Faulty files from loading; optimize failures are appended later. The
   // log file (when configured) is written before every abort, so failed
@@ -227,10 +193,7 @@ export async function run(
     ...(overrides.onProgress ? { onProgress: overrides.onProgress } : {}),
   })) {
     const shape = loaded.shapes[item.index];
-    const file =
-      loadedShapes.filesById.get(shape?.id ?? "") ??
-      shape?.id ??
-      `shape ${item.index}`;
+    const file = loadedShapes.filesById.get(shape?.id ?? "") ?? shape?.id ?? `shape ${item.index}`;
     if (item.error !== undefined) {
       failures.push({ file, reason: item.error.message });
       continue;
@@ -257,11 +220,7 @@ export async function run(
     : ordered;
   if (preparedShapes.length === 0) {
     const written = await writeFaultLog();
-    throw new FaultyFilesError(
-      `no valid shapes left (${faulty.length} faulty)`,
-      faulty,
-      written,
-    );
+    throw new FaultyFilesError(`no valid shapes left (${faulty.length} faulty)`, faulty, written);
   }
   overrides.onProgress?.(loaded.shapes.length, loaded.shapes.length);
   const optimizedState = await runHook(
@@ -275,8 +234,7 @@ export async function run(
   );
   const artifacts: Record<string, string> = {};
   const variables = asVariables(config.variables);
-  const tmpl = (name: string) =>
-    fileURLToPath(new URL(`../../templates/${name}`, import.meta.url));
+  const tmpl = (name: string) => fileURLToPath(new URL(`../../templates/${name}`, import.meta.url));
   for (const output of resolveModes(config)) {
     const { mode } = output;
     const t = config.templates;
@@ -285,8 +243,7 @@ export async function run(
       await getMode(mode).render(optimizedState.shapes, {
         spriteFile: output.sprite,
         spriteTemplate: t?.sprite?.[mode] ?? tmpl(`sprites/${mode}.vto`),
-        stylesheetTemplate:
-          t?.stylesheet?.[mode] ?? tmpl("example/stylesheet.css.vto"),
+        stylesheetTemplate: t?.stylesheet?.[mode] ?? tmpl("example/stylesheet.css.vto"),
         shell: t?.example?.[mode] ?? tmpl("example.vto"),
         figure: resolve(t?.figure?.[mode] ?? tmpl(`figures/${mode}.vto`)),
         cssFile: output.stylesheet,

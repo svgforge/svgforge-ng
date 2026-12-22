@@ -116,10 +116,7 @@ describe("printSummary", () => {
       },
     } as unknown as NodeJS.WriteStream;
     printSummary({ ...base, log: "f.log", faulty: 1 }, stream);
-    assert.equal(
-      written.length,
-      formatSummary({ ...base, log: "f.log", faulty: 1 }).length,
-    );
+    assert.equal(written.length, formatSummary({ ...base, log: "f.log", faulty: 1 }).length);
     assert.ok(written.every((line) => line.endsWith("\n")));
     assert.ok(written.some((line) => line.startsWith("log")));
   });

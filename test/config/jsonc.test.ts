@@ -19,45 +19,40 @@ async function load(text: string, name = "svgforge.json"): Promise<unknown> {
 
 describe("stripJsonc", () => {
   it("strips line comments", async () => {
-    assert.deepEqual(
-      await load('{\n// pick a mode\n"mode": {"symbol": {}} // trailing\n}'),
-      { mode: { symbol: {} } },
-    );
+    assert.deepEqual(await load('{\n// pick a mode\n"mode": {"symbol": {}} // trailing\n}'), {
+      mode: { symbol: {} },
+    });
   });
 
   it("strips multi-line block comments", async () => {
-    assert.deepEqual(
-      await load('{\n/* pick\na mode */\n"mode": {"symbol": {}}\n}'),
-      { mode: { symbol: {} } },
-    );
+    assert.deepEqual(await load('{\n/* pick\na mode */\n"mode": {"symbol": {}}\n}'), {
+      mode: { symbol: {} },
+    });
   });
 
   it("keeps comment markers inside strings", async () => {
-    assert.deepEqual(
-      await load('{"inputDir": "https://example.org/x", "dest": "a/*b*/c"}'),
-      { inputDir: "https://example.org/x", dest: "a/*b*/c" },
-    );
+    assert.deepEqual(await load('{"inputDir": "https://example.org/x", "dest": "a/*b*/c"}'), {
+      inputDir: "https://example.org/x",
+      dest: "a/*b*/c",
+    });
   });
 
   it("survives escaped quotes before comment markers", async () => {
-    assert.deepEqual(
-      await load('{"name": "a\\"//b", "mode": {"symbol": {}} // done\n}'),
-      { name: 'a"//b', mode: { symbol: {} } },
-    );
+    assert.deepEqual(await load('{"name": "a\\"//b", "mode": {"symbol": {}} // done\n}'), {
+      name: 'a"//b',
+      mode: { symbol: {} },
+    });
   });
 
   it("accepts trailing commas", async () => {
-    assert.deepEqual(
-      await load('{"mode": {"symbol": {}, "stack": {},}, "dryRun": false,}'),
-      { mode: { symbol: {}, stack: {} }, dryRun: false },
-    );
+    assert.deepEqual(await load('{"mode": {"symbol": {}, "stack": {},}, "dryRun": false,}'), {
+      mode: { symbol: {}, stack: {} },
+      dryRun: false,
+    });
   });
 
   it("keeps error positions after stripping", async () => {
-    await assert.rejects(
-      load('{\n// comment\n"mode": { "symbol": {},\n"oops"\n}'),
-      /line 5/,
-    );
+    await assert.rejects(load('{\n// comment\n"mode": { "symbol": {},\n"oops"\n}'), /line 5/);
   });
 
   it("rejects unterminated block comments", async () => {
@@ -65,10 +60,9 @@ describe("stripJsonc", () => {
   });
 
   it("reads .jsonc files", async () => {
-    assert.deepEqual(
-      await load('{\n// config\n"mode": {"symbol": {}}\n}', "svgforge.jsonc"),
-      { mode: { symbol: {} } },
-    );
+    assert.deepEqual(await load('{\n// config\n"mode": {"symbol": {}}\n}', "svgforge.jsonc"), {
+      mode: { symbol: {} },
+    });
   });
 
   it("still parses plain JSON", async () => {

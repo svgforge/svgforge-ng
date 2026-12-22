@@ -28,10 +28,7 @@ describe("setPath", () => {
         () => setPath(target, `${segment}.polluted`, true),
         /refusing prototype segment/,
       );
-      assert.throws(
-        () => setPath(target, `a.${segment}`, true),
-        /refusing prototype segment/,
-      );
+      assert.throws(() => setPath(target, `a.${segment}`, true), /refusing prototype segment/);
       assert.equal(({} as Record<string, unknown>).polluted, undefined);
       assert.deepEqual(target, {});
     });

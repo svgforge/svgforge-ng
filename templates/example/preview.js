@@ -1,4 +1,4 @@
-(function () {
+(() => {
   function onCopied(button) {
     button.classList.add("copied");
     button.textContent = "Copied";
@@ -11,9 +11,7 @@
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-copy]");
     if (button) {
-      navigator.clipboard
-        .writeText(button.dataset.copy.trim())
-        .then(() => onCopied(button));
+      navigator.clipboard.writeText(button.dataset.copy.trim()).then(() => onCopied(button));
     }
   });
 })();

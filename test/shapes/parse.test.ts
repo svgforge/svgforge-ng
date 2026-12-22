@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { optimize } from "svgo";
-import {
-  DEFAULT_SVGO_CONFIG,
-  optimizeShapes,
-} from "../../src/optimize/svgo.ts";
-import {
-  parseNamedShape,
-  parseOptimizedShape,
-  parseShape,
-} from "../../src/shapes/parse.ts";
+import { DEFAULT_SVGO_CONFIG, optimizeShapes } from "../../src/optimize/svgo.ts";
+import { parseNamedShape, parseOptimizedShape, parseShape } from "../../src/shapes/parse.ts";
 import type { Shape } from "../../src/shapes/shape.ts";
 
 const shape: Shape = {
@@ -141,9 +134,6 @@ describe("dimension parsing", () => {
   });
 
   it("rejects a root that is not <svg>", () => {
-    assert.throws(
-      () => parseShape("a.svg", "<html><body/></html>"),
-      /root element is not <svg>/,
-    );
+    assert.throws(() => parseShape("a.svg", "<html><body/></html>"), /root element is not <svg>/);
   });
 });

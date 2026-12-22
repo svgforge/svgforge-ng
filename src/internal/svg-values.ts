@@ -2,9 +2,7 @@
  * Numeric length of an SVG attribute value (`"12"`, `"12.5px"`);
  * `undefined` for other units or malformed values.
  */
-export function parseLength(
-  value: string | null | undefined,
-): number | undefined {
+export function parseLength(value: string | null | undefined): number | undefined {
   const match = /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/.exec(value ?? "");
   return match?.[1] === undefined ? undefined : Number(match[1]);
 }
@@ -21,9 +19,7 @@ export interface ViewBox {
  * Parse a `minX minY width height` viewBox; `undefined` unless it holds four
  * finite numbers with a positive size.
  */
-export function readViewBox(
-  value: string | null | undefined,
-): ViewBox | undefined {
+export function readViewBox(value: string | null | undefined): ViewBox | undefined {
   const parts = (value ?? "")
     .trim()
     .split(/[\s,]+/)

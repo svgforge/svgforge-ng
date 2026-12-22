@@ -16,10 +16,7 @@ export function serializeChildNodes(node: Node): string {
 }
 
 /** Visit every materialized attribute of `element`, in source order. */
-export function eachAttribute(
-  element: Element,
-  visit: (attr: Attr) => void,
-): void {
+export function eachAttribute(element: Element, visit: (attr: Attr) => void): void {
   const attrs = element.attributes;
   for (let index = 0; index < attrs.length; index++) {
     const attr = attrs.item(index);

@@ -5,10 +5,7 @@ import type { Shape } from "./shape.ts";
 import { shapeToSvg } from "./shape.ts";
 
 /** Visit every descendant element of `root`. */
-function eachElement(
-  root: XmlElement,
-  visit: (element: XmlElement) => void,
-): void {
+function eachElement(root: XmlElement, visit: (element: XmlElement) => void): void {
   const all = root.getElementsByTagName("*");
   for (let index = 0; index < all.length; index++) {
     const element = all.item(index);
@@ -30,29 +27,19 @@ const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
  * @param renamed - Original ids mapped to their namespaced ids.
  * @returns The value with every known reference rewritten.
  */
-function rewriteUrl(
-  value: string,
-  renamed: ReadonlyMap<string, string>,
-): string {
+function rewriteUrl(value: string, renamed: ReadonlyMap<string, string>): string {
   // \1 requires the closing quote to match the opening one, so broken
   // references like url('g) are left untouched.
-  return value.replace(
-    /url\(\s*(['"]?)#?([^)'"]*)\1\s*\)/g,
-    (match, _quote, id: string) =>
-      renamed.has(id) ? `url(#${renamed.get(id)})` : match,
+  return value.replace(/url\(\s*(['"]?)#?([^)'"]*)\1\s*\)/g, (match, _quote, id: string) =>
+    renamed.has(id) ? `url(#${renamed.get(id)})` : match,
   );
 }
 
 /** Rewrite space-separated id lists (`aria-*`). */
-function rewriteIdRefs(
-  value: string,
-  renamed: ReadonlyMap<string, string>,
-): string {
+function rewriteIdRefs(value: string, renamed: ReadonlyMap<string, string>): string {
   return value
     .split(/(\s+)/)
-    .map((token) =>
-      /^\s+$/.test(token) ? token : (renamed.get(token) ?? token),
-    )
+    .map((token) => (/^\s+$/.test(token) ? token : (renamed.get(token) ?? token)))
     .join("");
 }
 
@@ -61,10 +48,7 @@ export function namespaceShapeIds(shape: Shape): Shape {
   if (!shape.innerSvg.includes('id="')) {
     return shape;
   }
-  const doc = new DOMParser().parseFromString(
-    shapeToSvg(shape),
-    "image/svg+xml",
-  );
+  const doc = new DOMParser().parseFromString(shapeToSvg(shape), "image/svg+xml");
   const root = doc.documentElement;
   if (!root) {
     return shape;
@@ -105,9 +89,7 @@ export function namespaceShapeIds(shape: Shape): Shape {
       // xlink:href becomes plain href, so the result never carries an
       // unbound namespace prefix.
       if (attr.localName === "href" && attr.namespaceURI === XLINK_NAMESPACE) {
-        const ref = attr.value.startsWith("#")
-          ? attr.value.slice(1)
-          : undefined;
+        const ref = attr.value.startsWith("#") ? attr.value.slice(1) : undefined;
         if (ref !== undefined && renamed.has(ref)) {
           updates.push({
             name: "href",
@@ -141,9 +123,6 @@ export function namespaceShapeIds(shape: Shape): Shape {
 
   return {
     ...shape,
-    innerSvg: serializeChildNodes(root).replaceAll(
-      ' xmlns="http://www.w3.org/2000/svg"',
-      "",
-    ),
+    innerSvg: serializeChildNodes(root).replaceAll(' xmlns="http://www.w3.org/2000/svg"', ""),
   };
 }

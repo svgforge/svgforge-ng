@@ -33,10 +33,7 @@ describe("resolveWorkerCount", () => {
 
   it("rejects negative, fractional and non-numeric overrides", () => {
     for (const value of ["-1", "2.5", "abc", ""]) {
-      assert.equal(
-        resolveWorkerCount({ SVGFORGE_SVGO_WORKERS: value }),
-        resolveWorkerCount({}),
-      );
+      assert.equal(resolveWorkerCount({ SVGFORGE_SVGO_WORKERS: value }), resolveWorkerCount({}));
     }
   });
 });
@@ -209,10 +206,7 @@ describe("shouldParallelize", () => {
     assert.equal(shouldParallelize([shape("a")], undefined), false);
     assert.equal(shouldParallelize([shape("a"), shape("b")], undefined), false);
     assert.equal(shouldParallelize([big("a"), big("b")], undefined), true);
-    assert.equal(
-      shouldParallelize([big("a"), big("b")], { run: () => {} }),
-      false,
-    );
+    assert.equal(shouldParallelize([big("a"), big("b")], { run: () => {} }), false);
   });
 });
 
@@ -251,10 +245,7 @@ describe("optimizeShapesStream", () => {
 
   it("fuses namespacing into workers", async () => {
     const inputs = [
-      big(
-        "badge",
-        '<defs><linearGradient id="g"/></defs><circle fill="url(#g)"/>',
-      ),
+      big("badge", '<defs><linearGradient id="g"/></defs><circle fill="url(#g)"/>'),
       big("other"),
     ];
     const items = await collect(inputs, undefined, { namespace: true });

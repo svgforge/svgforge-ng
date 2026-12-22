@@ -50,9 +50,7 @@ export const DEFAULT_SHAPE_ID: ShapeIdConfig = {
 };
 
 /** Shape id options with defaults applied (config may set only some). */
-export function resolveShapeIdConfig(
-  partial?: Partial<ShapeIdConfig>,
-): ShapeIdConfig {
+export function resolveShapeIdConfig(partial?: Partial<ShapeIdConfig>): ShapeIdConfig {
   return {
     separator: partial?.separator ?? DEFAULT_SHAPE_ID.separator,
     generator: partial?.generator ?? DEFAULT_SHAPE_ID.generator,
@@ -111,16 +109,11 @@ export function isValidShapeId(id: string): boolean {
  * diacritics) before the segments are joined. A function generator receives
  * the relative path unchanged and owns the whole mapping.
  */
-export function shapeId(
-  name: string,
-  config: ShapeIdConfig = DEFAULT_SHAPE_ID,
-): string {
+export function shapeId(name: string, config: ShapeIdConfig = DEFAULT_SHAPE_ID): string {
   if (typeof config.generator === "function") {
     return config.generator(name);
   }
-  const template = config.generator.includes("%s")
-    ? config.generator
-    : `${config.generator}%s`;
+  const template = config.generator.includes("%s") ? config.generator : `${config.generator}%s`;
   if (config.sanitize) {
     const parts = name
       .replace(/\.svg$/, "")
@@ -129,9 +122,7 @@ export function shapeId(
       .filter(Boolean);
     return format(template, parts.join(config.separator));
   }
-  const pathname = config.separator
-    ? name.split("/").join(config.separator)
-    : name;
+  const pathname = config.separator ? name.split("/").join(config.separator) : name;
   // Compose to NFC so decomposed file names (e.g. macOS NFD) yield ids
   // whose accented letters are single `\p{L}` code points, not base + mark.
   return format(
@@ -179,9 +170,7 @@ export class ShapeError extends Error {
  * escaped. Empty string when there are none, so templates can append it
  * directly after the last fixed attribute.
  */
-export function serializeAttrs(
-  attrs: Readonly<Record<string, string>> | undefined,
-): string {
+export function serializeAttrs(attrs: Readonly<Record<string, string>> | undefined): string {
   if (attrs === undefined) {
     return "";
   }

@@ -2,10 +2,7 @@ import { availableParallelism } from "node:os";
 import process from "node:process";
 import { Worker } from "node:worker_threads";
 import { asError } from "../internal/errors.ts";
-import {
-  availableMemoryBytes,
-  defaultWorkerCount,
-} from "../internal/parallelism.ts";
+import { availableMemoryBytes, defaultWorkerCount } from "../internal/parallelism.ts";
 import type { Shape } from "../shapes/shape.ts";
 import type { SvgoResult, SvgoTask } from "./svgo-worker.ts";
 
@@ -20,10 +17,7 @@ const WORKER_PATH = new URL(
  * Conservative on purpose: anything exotic falls back to main-thread
  * optimization — correctness beats parallelism.
  */
-export function isSerializable(
-  value: unknown,
-  seen: Set<object> = new Set(),
-): boolean {
+export function isSerializable(value: unknown, seen: Set<object> = new Set()): boolean {
   if (value === null || typeof value !== "object") {
     return typeof value !== "function" && typeof value !== "symbol";
   }
@@ -71,9 +65,7 @@ const WORKER_VALUE_FLAGS = ["--max-old-space-size=", "--max-semi-space-size="];
 /** Parent flags a worker may receive; empty means "no flags". */
 function workerExecArgv(): string[] {
   return process.execArgv.filter(
-    (arg) =>
-      WORKER_FLAGS.has(arg) ||
-      WORKER_VALUE_FLAGS.some((prefix) => arg.startsWith(prefix)),
+    (arg) => WORKER_FLAGS.has(arg) || WORKER_VALUE_FLAGS.some((prefix) => arg.startsWith(prefix)),
   );
 }
 
@@ -101,10 +93,7 @@ export class SvgoPool {
   #nextTaskId = 0;
 
   /** Queue one SVGO task and resolve its shape. */
-  optimize(
-    task: Omit<SvgoTask, "id">,
-    poolSize: number,
-  ): Promise<{ index: number; shape: Shape }> {
+  optimize(task: Omit<SvgoTask, "id">, poolSize: number): Promise<{ index: number; shape: Shape }> {
     return new Promise<{ index: number; shape: Shape }>((resolve, reject) => {
       this.#queue.push({ id: this.#nextTaskId++, task, resolve, reject });
       this.#dispatch(poolSize);
@@ -213,10 +202,7 @@ export class SvgoPool {
       this.#rejectWorkerTask(worker, error);
     });
     worker.on("exit", () => {
-      this.#rejectWorkerTask(
-        worker,
-        new Error("SVGO worker exited unexpectedly"),
-      );
+      this.#rejectWorkerTask(worker, new Error("SVGO worker exited unexpectedly"));
       this.#workers.splice(this.#workers.indexOf(worker), 1);
       const idleIndex = this.#idle.indexOf(worker);
       if (idleIndex !== -1) {
@@ -269,9 +255,7 @@ export function terminatePool(): Promise<void> {
  * minus one, capped by available memory (`defaultWorkerCount`) so small
  * containers degrade to fewer (or zero) workers instead of OOMing.
  */
-export function resolveWorkerCount(
-  environment: NodeJS.ProcessEnv = process.env,
-): number {
+export function resolveWorkerCount(environment: NodeJS.ProcessEnv = process.env): number {
   const defaultCount = (): number =>
     defaultWorkerCount({
       cores: availableParallelism(),

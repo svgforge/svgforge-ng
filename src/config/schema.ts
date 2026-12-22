@@ -18,9 +18,7 @@ export type TemplatesConfig = z.infer<typeof TemplatesSchema>;
 
 const ModeConfigSchema = z.strictObject({
   sprite: z.string().min(1).optional(),
-  example: z
-    .union([z.string().min(1), z.literal(true), z.literal(false)])
-    .optional(),
+  example: z.union([z.string().min(1), z.literal(true), z.literal(false)]).optional(),
 });
 
 /** Output settings for one mode. */
@@ -48,9 +46,7 @@ export interface ResolvedMode {
  * sprite name (`icons.svg` → `icons.css`, `icons.html`) so a mode with a
  * custom sprite needs no further keys.
  */
-export function resolveModes(
-  config: Pick<SvgforgeConfig, "mode">,
-): ResolvedMode[] {
+export function resolveModes(config: Pick<SvgforgeConfig, "mode">): ResolvedMode[] {
   const modes = config.mode ?? DEFAULT_MODES;
   return Object.entries(modes).map(([mode, entry]) => {
     const sprite = resolveFileName(entry.sprite ?? `sprite.${mode}.svg`);
@@ -58,9 +54,7 @@ export function resolveModes(
     const example =
       entry.example === false
         ? false
-        : resolveFileName(
-            typeof entry.example === "string" ? entry.example : `${base}.html`,
-          );
+        : resolveFileName(typeof entry.example === "string" ? entry.example : `${base}.html`);
     return {
       mode: mode as ModeName,
       sprite,
@@ -76,11 +70,7 @@ export function resolveModes(
  */
 function resolveFileName(name: string): string {
   const normalized = normalize(name);
-  if (
-    isAbsolute(name) ||
-    normalized === ".." ||
-    normalized.startsWith(`..${sep}`)
-  ) {
+  if (isAbsolute(name) || normalized === ".." || normalized.startsWith(`..${sep}`)) {
     throw new Error(`output file "${name}" must stay inside dest`);
   }
   return normalized;
@@ -91,9 +81,7 @@ const ShapeIdSchema = z.strictObject({
   generator: z
     .union([
       z.string().min(1),
-      z.custom<(name: string) => string>(
-        (value) => typeof value === "function",
-      ),
+      z.custom<(name: string) => string>((value) => typeof value === "function"),
     ])
     .default("%s"),
   whitespace: z.string().default("_"),
@@ -131,9 +119,7 @@ const ConfigObjectSchema = z.strictObject({
   continueOnError: z.boolean().default(false),
 });
 
-const ConfigSchema = ConfigObjectSchema.transform(
-  ({ $schema: _schema, ...config }) => config,
-);
+const ConfigSchema = ConfigObjectSchema.transform(({ $schema: _schema, ...config }) => config);
 
 /** Fully resolved config, defaults applied. */
 export type SvgforgeConfig = z.infer<typeof ConfigSchema>;
@@ -161,9 +147,7 @@ export function configJsonSchema(): Record<string, unknown> {
 export const DEFAULT_MODES: ModeMap = { symbol: {} };
 
 /** Type-checked config helper for code-based configs. */
-export function defineConfig(
-  config: z.input<typeof ConfigSchema>,
-): SvgforgeConfig {
+export function defineConfig(config: z.input<typeof ConfigSchema>): SvgforgeConfig {
   return ConfigSchema.parse(config);
 }
 

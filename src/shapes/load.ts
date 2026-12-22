@@ -42,9 +42,7 @@ function faultReason(error: unknown): string {
 /** Whether `file` lies inside one of the excluded roots. */
 function isExcluded(file: string, exclude: readonly string[]): boolean {
   const resolved = resolve(file);
-  return exclude.some(
-    (root) => resolved === root || resolved.startsWith(root + sep),
-  );
+  return exclude.some((root) => resolved === root || resolved.startsWith(root + sep));
 }
 
 /** Recursively collect .svg files under `dir`. */
@@ -78,9 +76,7 @@ export async function loadShapesFromEntries(
   const shapes: Shape[] = [];
   const faulty: ShapeFault[] = [];
   let excluded = 0;
-  for (const { file, name } of [...entries].sort((a, b) =>
-    compareCodeUnits(a.file, b.file),
-  )) {
+  for (const { file, name } of [...entries].sort((a, b) => compareCodeUnits(a.file, b.file))) {
     const resolved = resolve(file);
     if (seenFiles.has(resolved)) {
       continue;

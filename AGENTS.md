@@ -49,7 +49,7 @@ Run CLI from source: `node --experimental-strip-types src/cli.ts --help`.
   (`grep src/`); after finishing, re-check for duplicates. The same logic in
   two places belongs in one shared utility, not a copy.
 - Clean and self-explanatory: clear names and small functions; comments stay
-  for the non-obvious *why* and the API contract (JSDoc), never a restatement
+  for the non-obvious _why_ and the API contract (JSDoc), never a restatement
   of the code.
 - Keep it compact everywhere: code, commit messages (subject line only),
   CHANGELOG (one line per change) and docs.

@@ -8,8 +8,7 @@ const rect: Shape = {
   viewBox: "0 0 48 24",
   width: 48,
   height: 24,
-  innerSvg:
-    '<rect x="1" y="1" width="46" height="22" fill="none" stroke="currentColor"/>',
+  innerSvg: '<rect x="1" y="1" width="46" height="22" fill="none" stroke="currentColor"/>',
 };
 
 describe("optimizeShapes", () => {
@@ -24,9 +23,7 @@ describe("optimizeShapes", () => {
   });
 
   it("strips titles by default", () => {
-    const [shape] = optimizeShapes([
-      { ...rect, innerSvg: "<title>t</title><rect/>" },
-    ]);
+    const [shape] = optimizeShapes([{ ...rect, innerSvg: "<title>t</title><rect/>" }]);
     assert.doesNotMatch(shape?.innerSvg ?? "", /<title/);
   });
 

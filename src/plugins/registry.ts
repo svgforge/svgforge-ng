@@ -72,10 +72,7 @@ export function resolvePlugins(
   config: SvgforgeConfig,
   userPlugins: readonly Plugin[] = [],
 ): Plugin[] {
-  const plugins = [
-    ...BUILTIN_PLUGINS.map((entry) => entry.plugin),
-    ...userPlugins,
-  ];
+  const plugins = [...BUILTIN_PLUGINS.map((entry) => entry.plugin), ...userPlugins];
   const names = new Set<string>();
   for (const plugin of plugins) {
     if (names.has(plugin.name)) {
@@ -85,14 +82,10 @@ export function resolvePlugins(
   }
   for (const name of Object.keys(config.plugins ?? {})) {
     if (!names.has(name)) {
-      throw new Error(
-        `unknown plugin "${name}" (known: ${[...names].sort().join(", ")})`,
-      );
+      throw new Error(`unknown plugin "${name}" (known: ${[...names].sort().join(", ")})`);
     }
   }
-  const defaults = new Map(
-    BUILTIN_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]),
-  );
+  const defaults = new Map(BUILTIN_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]));
   return plugins.filter((plugin) =>
     isPluginEnabled(config, plugin.name, defaults.get(plugin.name) ?? true),
   );

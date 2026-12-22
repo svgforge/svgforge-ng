@@ -126,10 +126,7 @@ export function buildParseOptions(): Record<
   string,
   { type: FlagType; multiple?: boolean; short?: string }
 > {
-  const options: Record<
-    string,
-    { type: FlagType; multiple?: boolean; short?: string }
-  > = {};
+  const options: Record<string, { type: FlagType; multiple?: boolean; short?: string }> = {};
   for (const flag of FLAGS) {
     options[flag.name] = {
       type: flag.type,
