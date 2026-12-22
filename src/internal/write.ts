@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { ensureDir } from "./fs.ts";
 
+/** Write artifact name/content pairs below `dest`; returns the written paths. */
 export async function writeArtifacts(
   dest: string,
   artifacts: Readonly<Record<string, string>>,

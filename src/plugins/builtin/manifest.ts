@@ -4,6 +4,7 @@ import { definePlugin } from "../types.ts";
 
 const DEFAULT_FILE = "manifest.json";
 
+/** Geometry entry for one shape id. */
 function manifestEntry(shape: Shape): Record<string, unknown> {
   return {
     viewBox: shape.viewBox,

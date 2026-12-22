@@ -2,6 +2,7 @@ import { basename } from "node:path";
 import { format } from "node:util";
 import { escapeXmlAttr } from "../internal/xml.ts";
 
+/** One loaded SVG shape: geometry, inner markup and root attributes. */
 export interface Shape {
   readonly id: string;
   readonly viewBox: string;
@@ -31,6 +32,7 @@ export interface Shape {
  */
 export type IdGenerator = string | ((name: string) => string);
 
+/** How shape ids are derived from input names. */
 export interface ShapeIdConfig {
   readonly separator: string;
   readonly generator: IdGenerator;
@@ -39,12 +41,25 @@ export interface ShapeIdConfig {
   readonly sanitize?: boolean;
 }
 
+/** Default id options: `--` separator, `_` for whitespace, no sanitizing. */
 export const DEFAULT_SHAPE_ID: ShapeIdConfig = {
   separator: "--",
   generator: "%s",
   whitespace: "_",
   sanitize: false,
 };
+
+/** Shape id options with defaults applied (config may set only some). */
+export function resolveShapeIdConfig(
+  partial?: Partial<ShapeIdConfig>,
+): ShapeIdConfig {
+  return {
+    separator: partial?.separator ?? DEFAULT_SHAPE_ID.separator,
+    generator: partial?.generator ?? DEFAULT_SHAPE_ID.generator,
+    whitespace: partial?.whitespace ?? DEFAULT_SHAPE_ID.whitespace,
+    sanitize: partial?.sanitize === true,
+  };
+}
 
 /**
  * Letters NFKD decomposition cannot fold to ASCII.
@@ -60,6 +75,7 @@ const SANITIZE_FOLDINGS: ReadonlyArray<readonly [string, string]> = [
   ["ł", "l"],
 ];
 
+/** Fold one path segment to a lowercase ASCII slug. */
 function sanitizeSegment(segment: string): string {
   let text = segment
     .normalize("NFKD")
@@ -77,6 +93,15 @@ function sanitizeSegment(segment: string): string {
 }
 
 /**
+ * A shape id is a fragment identifier and an XML `id` attribute: Unicode
+ * letters and digits plus `_.:~-`, and no leading digit (NCName start).
+ * Names must be NFC-normalized (decomposed combining marks are not letters).
+ */
+export function isValidShapeId(id: string): boolean {
+  return /^(?!\p{N})[\p{L}\p{N}_.:~-]+$/u.test(id);
+}
+
+/**
  * Derive a shape id from a relative path.
  *
  * With a string template the directory parts are joined with `separator`,
@@ -86,15 +111,6 @@ function sanitizeSegment(segment: string): string {
  * diacritics) before the segments are joined. A function generator receives
  * the relative path unchanged and owns the whole mapping.
  */
-/**
- * A shape id is a fragment identifier and an XML `id` attribute: Unicode
- * letters and digits plus `_.:~-`, and no leading digit (NCName start).
- * Names must be NFC-normalized (decomposed combining marks are not letters).
- */
-export function isValidShapeId(id: string): boolean {
-  return /^(?!\p{N})[\p{L}\p{N}_.:~-]+$/u.test(id);
-}
-
 export function shapeId(
   name: string,
   config: ShapeIdConfig = DEFAULT_SHAPE_ID,
@@ -145,6 +161,7 @@ export interface ShapeFault {
   readonly reason: string;
 }
 
+/** A single input file could not be used; carries the file and reason. */
 export class ShapeError extends Error {
   readonly file: string;
   readonly reason: string;
@@ -173,6 +190,7 @@ export function serializeAttrs(
     .join("");
 }
 
+/** Rebuild a standalone `<svg>` document from a shape (SVGO transport). */
 export function shapeToSvg(shape: Shape): string {
   // Internal SVGO transport document, not sprite output: the optimizer
   // needs a standalone `<svg>` (including root namespace declarations,

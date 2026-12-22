@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises";
 import type { SvgforgeConfig } from "./config/schema.ts";
 import { resolveConfig } from "./config/schema.ts";
 import { type RunResult, run, sourceTransform } from "./pipeline/run.ts";
-import { resolvePlugins } from "./plugins/builtin/registry.ts";
+import { resolvePlugins } from "./plugins/registry.ts";
 import type { Plugin } from "./plugins/types.ts";
 import { loadShapesFromEntries } from "./shapes/load.ts";
-import type { Shape, ShapeIdConfig } from "./shapes/shape.ts";
-import { DEFAULT_SHAPE_ID } from "./shapes/shape.ts";
+import type { Shape } from "./shapes/shape.ts";
+import { resolveShapeIdConfig } from "./shapes/shape.ts";
 
 /**
  * Stateful builder over the pure pipeline: collect shapes and plugins
@@ -65,7 +65,7 @@ export class Spriter {
     );
     const loaded = await loadShapesFromEntries(
       this.entries,
-      this.idConfig(),
+      resolveShapeIdConfig(this.config.shape?.id),
       [],
       this.read,
       transformSource,
@@ -82,16 +82,6 @@ export class Spriter {
       contents: this.contents,
       ...overrides,
     });
-  }
-
-  private idConfig(): ShapeIdConfig {
-    return {
-      separator: this.config.shape?.id?.separator ?? DEFAULT_SHAPE_ID.separator,
-      generator: this.config.shape?.id?.generator ?? DEFAULT_SHAPE_ID.generator,
-      whitespace:
-        this.config.shape?.id?.whitespace ?? DEFAULT_SHAPE_ID.whitespace,
-      sanitize: this.config.shape?.id?.sanitize === true,
-    };
   }
 
   private read = (file: string): Promise<string> => {

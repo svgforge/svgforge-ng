@@ -7,6 +7,7 @@ export interface SourceState {
   readonly input: SourceInput;
 }
 
+/** Shapes and artifacts flowing through a hook. */
 export interface PipelineState {
   readonly shapes: readonly Shape[];
   readonly artifacts: Readonly<Record<string, string>>;
@@ -20,6 +21,7 @@ export interface HookStates {
   "sprite:rendered": PipelineState;
 }
 
+/** Every hook name the pipeline fires. */
 export type Hook = keyof HookStates;
 
 /**
@@ -30,16 +32,19 @@ export interface HookContext {
   readonly config: SvgforgeConfig;
 }
 
+/** Handler for one hook: takes and returns its state type. */
 export type HookFn<H extends Hook = Hook> = (
   state: HookStates[H],
   context: HookContext,
 ) => HookStates[H] | Promise<HookStates[H]>;
 
+/** Named hook collection; a plugin may implement any subset of hooks. */
 export interface Plugin {
   readonly name: string;
   readonly hooks: { readonly [H in Hook]?: HookFn<H> };
 }
 
+/** A plugin hook threw; keeps the plugin, hook and cause. */
 export class PluginError extends Error {
   readonly plugin: string;
   readonly hook: Hook;
@@ -55,6 +60,7 @@ export class PluginError extends Error {
   }
 }
 
+/** Validate and return a plugin definition. */
 export function definePlugin(plugin: Plugin): Plugin {
   if (plugin.name.length === 0) {
     throw new Error("Plugin must have a name");

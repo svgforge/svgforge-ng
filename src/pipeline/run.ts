@@ -3,7 +3,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SvgforgeConfig } from "../config/schema.ts";
 import { resolveConfig, resolveModes } from "../config/schema.ts";
+import { compareCodeUnits } from "../internal/compare.ts";
 import { ensureDir } from "../internal/fs.ts";
+import { isRecord } from "../internal/guards.ts";
 import { writeArtifacts } from "../internal/write.ts";
 import { getMode } from "../modes/index.ts";
 import {
@@ -16,18 +18,23 @@ import {
   resolveWorkerCount,
 } from "../optimize/pool.ts";
 import { resolveSvgoOptions } from "../optimize/svgo-config.ts";
-import { resolvePlugins } from "../plugins/builtin/registry.ts";
+import { resolvePlugins } from "../plugins/registry.ts";
 import { runHook } from "../plugins/runner.ts";
 import type { HookContext, PipelineState, Plugin } from "../plugins/types.ts";
-import type { ShapeEntry, SourceTransform } from "../shapes/load.ts";
+import type {
+  LoadedShapes,
+  ShapeEntry,
+  SourceTransform,
+} from "../shapes/load.ts";
 import {
   loadShapes,
   loadShapesFromEntries,
   loadShapesFromFiles,
 } from "../shapes/load.ts";
 import type { Shape, ShapeFault } from "../shapes/shape.ts";
-import { DEFAULT_SHAPE_ID } from "../shapes/shape.ts";
+import { resolveShapeIdConfig } from "../shapes/shape.ts";
 
+/** Outcome of one build: artifacts, stats and faults. */
 export interface RunResult {
   readonly config: SvgforgeConfig;
   readonly files: readonly string[];
@@ -43,6 +50,7 @@ export interface RunResult {
   readonly logFile?: string;
 }
 
+/** Caller-supplied inputs and callbacks for {@link run}. */
 export interface RunOverrides {
   readonly files?: readonly string[];
   readonly entries?: readonly ShapeEntry[];
@@ -86,14 +94,14 @@ function faultLine(fault: ShapeFault): string {
   return `"${plain(fault.file)}"; ${plain(fault.reason)}`;
 }
 
+/** Fault list as `- "file"; reason` lines. */
 export function faultLines(faults: readonly ShapeFault[]): string[] {
   return faults.map((fault) => `- ${faultLine(fault)}`);
 }
 
+/** Faults sorted by file name. */
 function sortByFile(faults: readonly ShapeFault[]): ShapeFault[] {
-  return [...faults].sort((a, b) =>
-    a.file < b.file ? -1 : a.file > b.file ? 1 : 0,
-  );
+  return [...faults].sort((a, b) => compareCodeUnits(a.file, b.file));
 }
 
 /** Text log body: one `"file"; reason` line per file, sorted by file. */
@@ -101,10 +109,9 @@ function formatFaultLog(faults: readonly ShapeFault[]): string {
   return `${sortByFile(faults).map(faultLine).join("\n")}\n`;
 }
 
+/** Template variables from the config; empty for non-objects. */
 function asVariables(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+  return isRecord(value) ? value : {};
 }
 
 /**
@@ -121,6 +128,7 @@ export function sourceTransform(
   };
 }
 
+/** Load, optimize, namespace, render and write one build. */
 export async function run(
   input: unknown,
   plugins: readonly Plugin[] = [],
@@ -134,12 +142,7 @@ export async function run(
     : undefined;
   const outRoot = resolve(config.dest);
   const exclude = outRoot === resolve(".") ? [] : [outRoot];
-  const idConfig = {
-    separator: config.shape?.id?.separator ?? DEFAULT_SHAPE_ID.separator,
-    generator: config.shape?.id?.generator ?? DEFAULT_SHAPE_ID.generator,
-    whitespace: config.shape?.id?.whitespace ?? DEFAULT_SHAPE_ID.whitespace,
-    sanitize: config.shape?.id?.sanitize === true,
-  };
+  const idConfig = resolveShapeIdConfig(config.shape?.id);
   // Warm up SVGO workers while shapes load from disk; their startup
   // (thread spawn plus SVGO import) would otherwise serialize in front
   // of optimization. Skipped when SVGO is off.
@@ -147,35 +150,38 @@ export async function run(
   if (config.svgo && poolSize > 0 && isSerializable(svgoOptions)) {
     prewarmPool(poolSize);
   }
-  const read =
-    overrides.contents === undefined
-      ? (file: string) => readFile(file, "utf8")
-      : (file: string) =>
-          overrides.contents?.[file] !== undefined
-            ? Promise.resolve(overrides.contents[file] as string)
-            : readFile(file, "utf8");
+  const read = (file: string): Promise<string> => {
+    const cached = overrides.contents?.[file];
+    if (cached !== undefined) {
+      return Promise.resolve(cached);
+    }
+    return readFile(file, "utf8");
+  };
   const transformSource = sourceTransform(activePlugins, context);
-  const loadedShapes = overrides.entries
-    ? await loadShapesFromEntries(
-        overrides.entries,
-        idConfig,
-        exclude,
-        read,
-        transformSource,
-      )
-    : overrides.files
-      ? await loadShapesFromFiles(
-          overrides.files,
-          idConfig,
-          exclude,
-          transformSource,
-        )
-      : await loadShapes(
-          config.inputDir ?? ".",
-          idConfig,
-          exclude,
-          transformSource,
-        );
+  let loadedShapes: LoadedShapes;
+  if (overrides.entries) {
+    loadedShapes = await loadShapesFromEntries(
+      overrides.entries,
+      idConfig,
+      exclude,
+      read,
+      transformSource,
+    );
+  } else if (overrides.files) {
+    loadedShapes = await loadShapesFromFiles(
+      overrides.files,
+      idConfig,
+      exclude,
+      transformSource,
+    );
+  } else {
+    loadedShapes = await loadShapes(
+      config.inputDir ?? ".",
+      idConfig,
+      exclude,
+      transformSource,
+    );
+  }
   // Faulty files from loading; optimize failures are appended later. The
   // log file (when configured) is written before every abort, so failed
   // runs still leave the complete list behind.

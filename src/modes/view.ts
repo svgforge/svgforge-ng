@@ -11,12 +11,14 @@ export interface ViewItem extends ShapeItem {
   readonly x: number;
 }
 
+/** Strip layout: items side by side plus the total size. */
 export interface ViewLayout {
   readonly shapes: readonly ViewItem[];
   readonly width: number;
   readonly height: number;
 }
 
+/** Place shapes side by side; `x` accumulates the widths. */
 export function layoutViewStrip(shapes: readonly Shape[]): ViewLayout {
   let x = 0;
   let height = 0;
@@ -31,6 +33,7 @@ export function layoutViewStrip(shapes: readonly Shape[]): ViewLayout {
   return { shapes: items, width: x, height };
 }
 
+/** Render the view sprite, stylesheet and example. */
 export async function renderView(
   shapes: readonly Shape[],
   files: ModeFiles,
@@ -53,4 +56,5 @@ export async function renderView(
   return renderArtifacts("view", svg, shapes, files);
 }
 
+/** Mode entry for `view`. */
 export const viewMode: Mode = { name: "view", render: renderView };

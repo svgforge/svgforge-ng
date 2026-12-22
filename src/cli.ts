@@ -9,6 +9,7 @@ import { createProgressBar } from "./cli/progress.ts";
 import { printSummary } from "./cli/report.ts";
 import { loadConfigFile } from "./config/loader.ts";
 import { resolveModes } from "./config/schema.ts";
+import { errorMessage } from "./internal/errors.ts";
 import { isRecord } from "./internal/guards.ts";
 import { FaultyFilesError, faultLines, run } from "./pipeline/run.ts";
 import type { ShapeFault } from "./shapes/shape.ts";
@@ -31,6 +32,7 @@ function mergeConfig(
   return merged;
 }
 
+/** Package version, suffixed with `-dev` for linked installs. */
 function readVersion(): string {
   try {
     const pkg = JSON.parse(
@@ -46,13 +48,14 @@ function readVersion(): string {
   }
 }
 
+/** Read a JSON variables file, requiring an object. */
 function readVariablesFile(path: string): Record<string, unknown> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(path, "utf8"));
   } catch (error) {
     throw new Error(
-      `cannot read variables file "${path}" (${error instanceof Error ? error.message : String(error)})`,
+      `cannot read variables file "${path}" (${errorMessage(error)})`,
     );
   }
   if (!isRecord(parsed)) {
@@ -64,6 +67,7 @@ function readVariablesFile(path: string): Record<string, unknown> {
 /** Top-level keys of the svg-sprite/svgforge config format. */
 const SVG_SPRITE_CONFIG_KEYS = new Set(["svg", "log"]);
 
+/** Hint when the config uses svg-sprite/svgforge keys. */
 function svgSpriteConfigHint(error: z.ZodError): string {
   const keys = error.issues.flatMap((issue) =>
     issue.code === "unrecognized_keys" ? issue.keys : [],
@@ -74,17 +78,16 @@ function svgSpriteConfigHint(error: z.ZodError): string {
   return " — svg-sprite/svgforge keys; the schema uses dest, mode and templates (see docs/differences-svg-sprite.md)";
 }
 
+/** Human-readable error text, with config context for zod errors. */
 function describeError(error: unknown, configPath?: string): string {
   if (error instanceof z.ZodError) {
-    const issues = error.issues
-      .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
-      .join("; ");
     const file = configPath === undefined ? "" : ` "${configPath}"`;
-    return `invalid config${file} (${issues})${svgSpriteConfigHint(error)}`;
+    return `invalid config${file}:\n${z.prettifyError(error)}${svgSpriteConfigHint(error)}`;
   }
-  return error instanceof Error ? error.message : String(error);
+  return errorMessage(error);
 }
 
+/** Print the warning block to stderr, if there is anything to warn about. */
 function printWarnings(lines: readonly string[]): void {
   if (lines.length === 0) {
     return;

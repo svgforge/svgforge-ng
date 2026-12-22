@@ -9,6 +9,7 @@
 
 export type FlagType = "string" | "boolean";
 
+/** One CLI flag: parsing, help text and config mapping in one row. */
 export interface FlagDef {
   readonly name: string;
   readonly type: FlagType;
@@ -21,6 +22,7 @@ export interface FlagDef {
   readonly choices?: readonly string[];
 }
 
+/** Every supported flag, in help order. */
 export const FLAGS: readonly FlagDef[] = [
   { name: "help", type: "boolean", short: "h", desc: "show this help" },
   { name: "version", type: "boolean", desc: "print the version and exit" },
@@ -119,6 +121,7 @@ export const FLAGS: readonly FlagDef[] = [
   },
 ];
 
+/** `parseArgs` option table derived from {@link FLAGS}. */
 export function buildParseOptions(): Record<
   string,
   { type: FlagType; multiple?: boolean; short?: string }

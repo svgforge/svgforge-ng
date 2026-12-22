@@ -18,6 +18,7 @@ function hasAriaIntent(tag: string): boolean {
   return /(?:^|\s)(?:role|aria-[a-z]+)=/.test(tag);
 }
 
+/** Insert the ARIA attributes unless the tag declares its own. */
 function patchTag(tag: string, attrs: string): string {
   return hasAriaIntent(tag) ? tag : tag.replace(/>$/, ` ${attrs}>`);
 }
@@ -58,6 +59,7 @@ function patchFigures(markup: string): string {
   return patchSvgTags(markup, FIGURE_ARIA);
 }
 
+/** Container ARIA defaults for generated markup. */
 export const ariaPlugin = definePlugin({
   name: "aria",
   hooks: {

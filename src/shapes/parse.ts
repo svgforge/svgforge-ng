@@ -1,14 +1,12 @@
 import { DOMParser } from "@xmldom/xmldom";
+import { parseLength, readViewBox } from "../internal/svg-values.ts";
 import {
-  eachAttribute,
-  parseLength,
-  readViewBox,
-  serializeChildNodes,
   startTagEnd,
   stripNamespaceDeclarations,
   tagAttributes,
   unescapeXmlAttr,
 } from "../internal/xml.ts";
+import { eachAttribute, serializeChildNodes } from "../internal/xml-dom.ts";
 import type { Shape, ShapeIdConfig } from "./shape.ts";
 import { DEFAULT_SHAPE_ID, ShapeError, shapeId } from "./shape.ts";
 
@@ -26,10 +24,12 @@ const STRUCTURAL_ROOT_ATTRS = new Set([
   "version",
 ]);
 
+/** Whether a root attribute is handled separately. */
 function isStructuralAttr(name: string): boolean {
   return STRUCTURAL_ROOT_ATTRS.has(name) || name.startsWith("xmlns:");
 }
 
+/** Parse XML, collecting parser problems instead of throwing. */
 function parseXml(file: string, xml: string, problems: string[]) {
   try {
     return new DOMParser({
@@ -45,6 +45,7 @@ function parseXml(file: string, xml: string, problems: string[]) {
   }
 }
 
+/** Parse and validate the root element, or throw a ShapeError. */
 function parseDocument(file: string, xml: string) {
   const problems: string[] = [];
   const doc = parseXml(file, xml, problems);
@@ -58,6 +59,7 @@ function parseDocument(file: string, xml: string) {
   return root;
 }
 
+/** Parse a standalone SVG document into a shape. */
 export function parseShape(file: string, xml: string): Shape {
   return parseNamedShape(file, file, DEFAULT_SHAPE_ID, xml);
 }
@@ -112,6 +114,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
   };
 }
 
+/** Parse an SVG source under an explicit name and id config. */
 export function parseNamedShape(
   file: string,
   name: string,

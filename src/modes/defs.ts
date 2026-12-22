@@ -18,6 +18,7 @@ function withoutPreserveAspectRatio(shape: Shape): Shape {
   return { ...shape, rootAttrs };
 }
 
+/** Render the defs sprite, stylesheet and example. */
 export async function renderDefs(
   shapes: readonly Shape[],
   files: ModeFiles,
@@ -31,4 +32,5 @@ export async function renderDefs(
   return renderArtifacts("defs", svg, shapes, files);
 }
 
+/** Mode entry for `defs`. */
 export const defsMode: Mode = { name: "defs", render: renderDefs };

@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { loadConfigFile } from "../../src/config/loader.ts";
+import { resolveConfig } from "../../src/config/schema.ts";
 import { makeTempDir, removeDir } from "../helpers.ts";
 
 async function load(text: string, name = "svgforge.json"): Promise<unknown> {
@@ -76,11 +77,12 @@ describe("stripJsonc", () => {
     });
   });
 
-  it("strips the $schema key", async () => {
-    assert.deepEqual(
+  it("tolerates the $schema key", async () => {
+    const config = resolveConfig(
       await load('{"$schema": "./schema.json", "mode": {"symbol": {}}}'),
-      { mode: { symbol: {} } },
     );
+    assert.equal("$schema" in config, false);
+    assert.deepEqual(config.mode, { symbol: {} });
   });
 
   it("rejects JavaScript config files", async () => {

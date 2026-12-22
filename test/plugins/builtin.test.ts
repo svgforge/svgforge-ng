@@ -6,14 +6,14 @@ import { resolveConfig } from "../../src/config/schema.ts";
 import { ariaPlugin } from "../../src/plugins/builtin/aria.ts";
 import { containPlugin } from "../../src/plugins/builtin/contain.ts";
 import { manifestPlugin } from "../../src/plugins/builtin/manifest.ts";
+import { resvgPlugin } from "../../src/plugins/builtin/resvg.ts";
+import { sortPlugin } from "../../src/plugins/builtin/sort.ts";
+import { titlePlugin } from "../../src/plugins/builtin/title.ts";
 import {
   BUILTIN_PLUGINS,
   isPluginEnabled,
   resolvePlugins,
-} from "../../src/plugins/builtin/registry.ts";
-import { resvgPlugin } from "../../src/plugins/builtin/resvg.ts";
-import { sortPlugin } from "../../src/plugins/builtin/sort.ts";
-import { titlePlugin } from "../../src/plugins/builtin/title.ts";
+} from "../../src/plugins/registry.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
 import { repoRoot } from "../helpers.ts";
 

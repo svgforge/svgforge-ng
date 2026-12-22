@@ -1,6 +1,8 @@
 import { parseArgs } from "node:util";
+import { isRecord } from "../internal/guards.ts";
 import { buildParseOptions, FLAGS } from "./flags.ts";
 
+/** Flags and positionals of one CLI invocation. */
 export interface ParsedCli {
   /** Config overrides derived from flags with a `configPath`. */
   readonly configOverrides: Record<string, unknown>;
@@ -56,7 +58,7 @@ export function setPath(
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i] as string;
     const next = cur[part];
-    if (typeof next !== "object" || next === null || Array.isArray(next)) {
+    if (!isRecord(next)) {
       cur[part] = {};
     }
     cur = cur[part] as Record<string, unknown>;
@@ -64,6 +66,7 @@ export function setPath(
   cur[parts[parts.length - 1] as string] = value;
 }
 
+/** Parse argv into config overrides, inputs and runtime switches. */
 export function parseCliArgs(argv: string[]): ParsedCli {
   const { values, positionals } = parseArgs({
     allowPositionals: true,

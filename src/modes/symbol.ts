@@ -13,6 +13,7 @@ export interface SymbolItem {
   readonly inner: string;
 }
 
+/** Template data for the symbol and defs entries. */
 export function symbolItems(shapes: readonly Shape[]): SymbolItem[] {
   return shapes.map((shape) => ({
     id: shape.id,
@@ -22,6 +23,7 @@ export function symbolItems(shapes: readonly Shape[]): SymbolItem[] {
   }));
 }
 
+/** Render the symbol sprite, stylesheet and example. */
 export async function renderSymbol(
   shapes: readonly Shape[],
   files: ModeFiles,
@@ -36,4 +38,5 @@ export async function renderSymbol(
   return renderArtifacts("symbol", svg, shapes, files);
 }
 
+/** Mode entry for `symbol`. */
 export const symbolMode: Mode = { name: "symbol", render: renderSymbol };

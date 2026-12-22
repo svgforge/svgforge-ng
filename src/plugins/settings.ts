@@ -1,4 +1,5 @@
 import type { SvgforgeConfig } from "../config/schema.ts";
+import { isRecord } from "../internal/guards.ts";
 
 /**
  * Whether the `plugins` config entry enables a plugin. `false` disables it;
@@ -26,5 +27,5 @@ export function pluginSettings(
   name: string,
 ): Record<string, unknown> {
   const entry = config.plugins?.[name];
-  return typeof entry === "object" ? entry : {};
+  return isRecord(entry) ? entry : {};
 }

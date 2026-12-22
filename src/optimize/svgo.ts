@@ -22,6 +22,7 @@ export const DEFAULT_SVGO_CONFIG: SvgoConfig = {
   ],
 };
 
+/** Optimize shapes serially (in-process) and parse the result back. */
 export function optimizeShapes(
   shapes: readonly Shape[],
   options?: unknown,

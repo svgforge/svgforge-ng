@@ -6,6 +6,7 @@ import process from "node:process";
  */
 const MAX_LINE_WIDTH = 80;
 
+/** Minimal progress sink: set the total, report work, finish the line. */
 export interface ProgressBar {
   setTotal(total: number): void;
   update(done: number): void;

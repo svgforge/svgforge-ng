@@ -9,12 +9,14 @@ import type { Mode, ModeFiles } from "./shared/types.ts";
 /** One stacked shape, with the shared layout template fields. */
 export type StackItem = ShapeItem;
 
+/** Stacked items on the shared max viewBox. */
 export interface StackLayout {
   readonly shapes: readonly StackItem[];
   readonly width: number;
   readonly height: number;
 }
 
+/** Place stacked shapes on the max width and height. */
 export function layoutStack(shapes: readonly Shape[]): StackLayout {
   let width = 0;
   let height = 0;
@@ -26,6 +28,7 @@ export function layoutStack(shapes: readonly Shape[]): StackLayout {
   return { shapes: items, width, height };
 }
 
+/** Render the stack sprite, stylesheet and example. */
 export async function renderStack(
   shapes: readonly Shape[],
   files: ModeFiles,
@@ -39,4 +42,5 @@ export async function renderStack(
   return renderArtifacts("stack", svg, shapes, files);
 }
 
+/** Mode entry for `stack`. */
 export const stackMode: Mode = { name: "stack", render: renderStack };

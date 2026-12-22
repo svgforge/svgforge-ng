@@ -1,9 +1,10 @@
 import type { Element as XmlElement } from "@xmldom/xmldom";
 import { DOMParser } from "@xmldom/xmldom";
-import { eachAttribute, serializeChildNodes } from "../internal/xml.ts";
+import { eachAttribute, serializeChildNodes } from "../internal/xml-dom.ts";
 import type { Shape } from "./shape.ts";
 import { shapeToSvg } from "./shape.ts";
 
+/** Visit every descendant element of `root`. */
 function eachElement(
   root: XmlElement,
   visit: (element: XmlElement) => void,
@@ -55,6 +56,7 @@ function rewriteIdRefs(
     .join("");
 }
 
+/** Prefix every inner id with the shape id and rewrite references to them. */
 export function namespaceShapeIds(shape: Shape): Shape {
   if (!shape.innerSvg.includes('id="')) {
     return shape;

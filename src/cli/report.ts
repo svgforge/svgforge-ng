@@ -10,17 +10,20 @@ const MAX_LINE_WIDTH = 80;
  */
 const LABEL_WIDTH = 10;
 
+/** Truncate a line to the summary width with an ellipsis. */
 function fit(line: string): string {
   return line.length <= MAX_LINE_WIDTH
     ? line
     : `${line.slice(0, MAX_LINE_WIDTH - 1)}…`;
 }
 
+/** One mode row of the summary. */
 export interface SummaryMode {
   readonly mode: string;
   readonly example: boolean;
 }
 
+/** Everything the end-of-run summary can show. */
 export interface SummaryStats {
   readonly processed: number;
   readonly skipped?: number;
@@ -40,6 +43,7 @@ export interface SummaryStats {
   readonly log?: string;
 }
 
+/** One-line mode description with its example state. */
 function describeMode(mode: SummaryMode): string {
   return `${mode.mode} (example: ${mode.example ? "yes" : "no"})`;
 }

@@ -1,4 +1,5 @@
 import type { Config as SvgoConfig } from "svgo";
+import { asError } from "../internal/errors.ts";
 import { isRecord } from "../internal/guards.ts";
 import type { Shape } from "../shapes/shape.ts";
 import {
@@ -8,6 +9,7 @@ import {
 } from "./pool.ts";
 import { DEFAULT_SVGO_CONFIG } from "./svgo.ts";
 
+/** Full-run result of the parallel optimizer. */
 export interface ParallelOptimizeResult {
   readonly shapes: Shape[];
   readonly workers: number;
@@ -40,6 +42,7 @@ export function shouldParallelize(
   );
 }
 
+/** SVGO config for the worker: defaults merged with the user options. */
 function buildWorkerConfig(options: unknown): SvgoConfig {
   return {
     ...DEFAULT_SVGO_CONFIG,
@@ -47,12 +50,14 @@ function buildWorkerConfig(options: unknown): SvgoConfig {
   };
 }
 
+/** One streamed result: a shape or its error, keyed by input index. */
 export interface OptimizeStreamItem {
   readonly index: number;
   readonly shape?: Shape;
   readonly error?: Error;
 }
 
+/** Progress, pool size and phase switches for the stream. */
 export interface OptimizeStreamHooks {
   readonly onProgress?: (done: number, total: number) => void;
   readonly poolSize?: number;
@@ -112,10 +117,7 @@ export async function* optimizeShapesStream(
         yield { index, shape: out };
       } catch (error) {
         report();
-        yield {
-          index,
-          error: error instanceof Error ? error : new Error(String(error)),
-        };
+        yield { index, error: asError(error) };
       }
     }
     return;
@@ -140,11 +142,7 @@ export async function* optimizeShapesStream(
       },
       (error: unknown) => {
         inFlight.delete(index);
-        return {
-          ok: false as const,
-          index,
-          error: error instanceof Error ? error : new Error(String(error)),
-        };
+        return { ok: false as const, index, error: asError(error) };
       },
     );
     inFlight.set(index, job);

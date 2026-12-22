@@ -11,6 +11,7 @@ export function coreCount(cores: number = availableParallelism()): number {
   return Math.max(1, Math.floor(cores));
 }
 
+/** cgroup memory limit when the process is constrained, else `undefined`. */
 function readConstrainedMemory(): number | undefined {
   try {
     const value = process.constrainedMemory?.();
@@ -36,13 +37,15 @@ export function availableMemoryBytes(
 }
 
 /**
- * Memory budgets behind the default worker count, measured on the tango
- * set (213 icons, 6.6 MB): ~210 MB main-thread peak running fully
- * serially, plus ~95 MB per additional worker. Both carry headroom.
+ * Main-thread memory reserve. Measured on the tango set (213 icons,
+ * 6.6 MB): ~210 MB peak running fully serially; the budget carries headroom.
  */
 export const MAIN_RESERVE_BYTES = 256 * 1024 * 1024;
+
+/** Memory budget per additional SVGO worker (~95 MB measured). */
 export const PER_WORKER_BYTES = 128 * 1024 * 1024;
 
+/** CPU and memory available for sizing the worker pool. */
 export interface WorkerSizing {
   readonly cores: number;
   readonly memBytes: number;

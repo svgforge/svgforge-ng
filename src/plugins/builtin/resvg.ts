@@ -1,8 +1,10 @@
-import { parseLength, startTagEnd, tagAttributes } from "../../internal/xml.ts";
+import { parseLength } from "../../internal/svg-values.ts";
+import { startTagEnd, tagAttributes } from "../../internal/xml.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";
 
+/** Pixel size measured by the renderer. */
 export interface RenderedSize {
   readonly width: number;
   readonly height: number;
@@ -11,6 +13,7 @@ export interface RenderedSize {
 /** Measure an SVG source; `undefined` means "cannot measure, leave it". */
 export type Measure = (xml: string) => Promise<RenderedSize | undefined>;
 
+/** Type guard for a configured measure function. */
 function isMeasure(value: unknown): value is Measure {
   return typeof value === "function";
 }
@@ -67,6 +70,7 @@ function rootTag(xml: string): RootTag | undefined {
   return { start, end, tag: xml.slice(start, end + 1) };
 }
 
+/** Value of `name` on a start tag, matched exactly. */
 function attr(tag: string, name: string): string | undefined {
   return tagAttributes(tag).get(name);
 }

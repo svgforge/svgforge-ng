@@ -1,14 +1,14 @@
-import type { SvgforgeConfig } from "../../config/schema.ts";
-import { isPluginEnabled } from "../settings.ts";
-import type { Plugin } from "../types.ts";
-import { ariaPlugin } from "./aria.ts";
-import { containPlugin } from "./contain.ts";
-import { manifestPlugin } from "./manifest.ts";
-import { resvgPlugin } from "./resvg.ts";
-import { sortPlugin } from "./sort.ts";
-import { titlePlugin } from "./title.ts";
+import type { SvgforgeConfig } from "../config/schema.ts";
+import { ariaPlugin } from "./builtin/aria.ts";
+import { containPlugin } from "./builtin/contain.ts";
+import { manifestPlugin } from "./builtin/manifest.ts";
+import { resvgPlugin } from "./builtin/resvg.ts";
+import { sortPlugin } from "./builtin/sort.ts";
+import { titlePlugin } from "./builtin/title.ts";
+import { isPluginEnabled } from "./settings.ts";
+import type { Plugin } from "./types.ts";
 
-export { isPluginEnabled, pluginSettings } from "../settings.ts";
+export { isPluginEnabled, pluginSettings } from "./settings.ts";
 
 /**
  * Plugins that ship with svgforge and run by default. They are ordinary
@@ -23,6 +23,7 @@ export interface BuiltinPlugin {
   readonly defaultEnabled: boolean;
 }
 
+/** Shipped plugins with their default enabled state. */
 export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
   {
     name: ariaPlugin.name,

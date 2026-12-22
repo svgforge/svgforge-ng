@@ -1,9 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
+import { compareCodeUnits } from "../internal/compare.ts";
+import { errorMessage } from "../internal/errors.ts";
 import { parseNamedShape } from "./parse.ts";
 import type { Shape, ShapeFault, ShapeIdConfig } from "./shape.ts";
 import { DEFAULT_SHAPE_ID, isValidShapeId, ShapeError } from "./shape.ts";
 
+/** One input file with the relative name its shape id is derived from. */
 export interface ShapeEntry {
   readonly file: string;
   readonly name: string;
@@ -21,6 +24,7 @@ export type SourceTransform = (input: SourceInput) => Promise<string>;
 
 const keepSource: SourceTransform = async ({ xml }) => xml;
 
+/** Shapes from one input set, plus faults and the id-to-file index. */
 export interface LoadedShapes {
   readonly shapes: Shape[];
   readonly excluded: number;
@@ -30,14 +34,12 @@ export interface LoadedShapes {
   readonly filesById: ReadonlyMap<string, string>;
 }
 
+/** Human-readable reason for a per-file fault. */
 function faultReason(error: unknown): string {
-  return error instanceof ShapeError
-    ? error.reason
-    : error instanceof Error
-      ? error.message
-      : String(error);
+  return error instanceof ShapeError ? error.reason : errorMessage(error);
 }
 
+/** Whether `file` lies inside one of the excluded roots. */
 function isExcluded(file: string, exclude: readonly string[]): boolean {
   const resolved = resolve(file);
   return exclude.some(
@@ -45,6 +47,7 @@ function isExcluded(file: string, exclude: readonly string[]): boolean {
   );
 }
 
+/** Recursively collect .svg files under `dir`. */
 async function walkSvgFiles(dir: string): Promise<string[]> {
   const found: string[] = [];
   const entries = await readdir(dir, { withFileTypes: true });
@@ -59,6 +62,7 @@ async function walkSvgFiles(dir: string): Promise<string[]> {
   return found;
 }
 
+/** Load shapes from explicit entries; `read` and `transformSource` are injectable. */
 export async function loadShapesFromEntries(
   entries: readonly ShapeEntry[],
   idConfig: ShapeIdConfig = DEFAULT_SHAPE_ID,
@@ -75,7 +79,7 @@ export async function loadShapesFromEntries(
   const faulty: ShapeFault[] = [];
   let excluded = 0;
   for (const { file, name } of [...entries].sort((a, b) =>
-    a.file < b.file ? -1 : a.file > b.file ? 1 : 0,
+    compareCodeUnits(a.file, b.file),
   )) {
     const resolved = resolve(file);
     if (seenFiles.has(resolved)) {
@@ -127,10 +131,11 @@ export async function loadShapesFromEntries(
   }
   // Deterministic default order: alphabetical by shape id (custom ordering
   // belongs in a plugin).
-  shapes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  shapes.sort((a, b) => compareCodeUnits(a.id, b.id));
   return { shapes, excluded, faulty, filesById: new Map(seenIds) };
 }
 
+/** Load shapes from explicit .svg paths. */
 export async function loadShapesFromFiles(
   files: readonly string[],
   idConfig: ShapeIdConfig = DEFAULT_SHAPE_ID,
@@ -146,6 +151,7 @@ export async function loadShapesFromFiles(
   );
 }
 
+/** Walk `inputDir` recursively and load every .svg file. */
 export async function loadShapes(
   inputDir: string,
   idConfig: ShapeIdConfig = DEFAULT_SHAPE_ID,

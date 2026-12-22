@@ -1,11 +1,13 @@
 import { glob, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
+/** One resolved input file with the name its shape id is derived from. */
 export interface InputEntry {
   readonly file: string;
   readonly name: string;
 }
 
+/** Whether a positional contains glob magic. */
 function hasMagic(entry: string): boolean {
   return /[*?[\]{}!]/.test(entry);
 }
@@ -23,10 +25,12 @@ function baseDepth(pattern: string): number {
   return pattern.slice(0, marker).split("/").filter(Boolean).length;
 }
 
+/** Drop the first `depth` path segments. */
 function stripBase(path: string, depth: number): string {
   return path.split("/").filter(Boolean).slice(depth).join("/");
 }
 
+/** Expand one glob, keeping the "./" marker base for the names. */
 async function expandPattern(pattern: string): Promise<InputEntry[]> {
   const matches: string[] = [];
   for await (const match of glob(pattern)) {
@@ -41,6 +45,7 @@ async function expandPattern(pattern: string): Promise<InputEntry[]> {
   return matches.sort().map((file) => ({ file, name: stripBase(file, depth) }));
 }
 
+/** Expand a directory into its .svg files, recursively. */
 async function expandDirectory(dir: string): Promise<InputEntry[]> {
   const matches: string[] = [];
   for await (const match of glob("**/*.svg", { cwd: dir })) {
@@ -49,6 +54,7 @@ async function expandDirectory(dir: string): Promise<InputEntry[]> {
   return matches.sort().map((name) => ({ file: join(dir, name), name }));
 }
 
+/** `stat` that returns undefined instead of throwing. */
 async function statSafe(path: string) {
   try {
     return await stat(path);
