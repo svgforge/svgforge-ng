@@ -1,6 +1,7 @@
 import { availableParallelism } from "node:os";
 import process from "node:process";
 import { Worker } from "node:worker_threads";
+import { asError } from "../internal/errors.ts";
 import {
   availableMemoryBytes,
   defaultWorkerCount,
@@ -40,19 +41,15 @@ export function isSerializable(
   );
 }
 
+/** One queued or in-flight task with its promise callbacks. */
 interface PoolTask {
   readonly id: number;
   readonly task: Omit<SvgoTask, "id">;
   resolve: (result: { index: number; shape: Shape }) => void;
   reject: (error: Error) => void;
+  /** Worker running it, set on dispatch. */
   worker?: Worker;
 }
-
-const workers: Worker[] = [];
-const idle: Worker[] = [];
-const queue: PoolTask[] = [];
-const tasks = new Map<number, PoolTask>();
-let nextTaskId = 0;
 
 /**
  * `execArgv` flags a worker may receive. Worker threads reject a whole range of
@@ -71,15 +68,16 @@ const WORKER_FLAGS = new Set([
 
 const WORKER_VALUE_FLAGS = ["--max-old-space-size=", "--max-semi-space-size="];
 
-function sanitizeExecArgv(): { execArgv: string[] } | undefined {
-  const sanitized = process.execArgv.filter(
+/** Parent flags a worker may receive; empty means "no flags". */
+function workerExecArgv(): string[] {
+  return process.execArgv.filter(
     (arg) =>
       WORKER_FLAGS.has(arg) ||
       WORKER_VALUE_FLAGS.some((prefix) => arg.startsWith(prefix)),
   );
-  return sanitized.length > 0 ? { execArgv: sanitized } : undefined;
 }
 
+/** Rebuild an `Error` (keeping the worker stack) from a worker result. */
 function toError(result: NonNullable<SvgoResult["error"]>): Error {
   const error = new Error(result.message);
   Object.defineProperty(error, "stack", {
@@ -90,139 +88,177 @@ function toError(result: NonNullable<SvgoResult["error"]>): Error {
   return error;
 }
 
-function updateWorkerRefState(): void {
-  const active = tasks.size > 0;
-  for (const worker of workers) {
-    if (active) {
-      worker.ref();
-    } else {
-      worker.unref();
-    }
-  }
-}
+/**
+ * Worker-thread pool for SVGO jobs: owns the workers, the idle list, the
+ * queue and the in-flight tasks. One shared instance backs the module-level
+ * API; tests may create their own.
+ */
+export class SvgoPool {
+  #workers: Worker[] = [];
+  #idle: Worker[] = [];
+  #queue: PoolTask[] = [];
+  #tasks = new Map<number, PoolTask>();
+  #nextTaskId = 0;
 
-function dispatch(poolSize: number): void {
-  while (queue.length > 0) {
-    if (idle.length === 0) {
-      if (workers.length < poolSize) {
-        spawnWorker(poolSize);
-        continue;
+  /** Queue one SVGO task and resolve its shape. */
+  optimize(
+    task: Omit<SvgoTask, "id">,
+    poolSize: number,
+  ): Promise<{ index: number; shape: Shape }> {
+    return new Promise<{ index: number; shape: Shape }>((resolve, reject) => {
+      this.#queue.push({ id: this.#nextTaskId++, task, resolve, reject });
+      this.#dispatch(poolSize);
+    });
+  }
+
+  /**
+   * Start idle workers ahead of time so their startup (thread spawn plus
+   * SVGO import) overlaps with shape loading instead of serializing in
+   * front of optimization. Harmless when optimization never runs: idle
+   * workers are unreferenced and never keep the process alive.
+   */
+  prewarm(poolSize: number): void {
+    const target = Math.max(0, Math.floor(poolSize));
+    if (target < 1) {
+      return;
+    }
+    while (this.#workers.length < target) {
+      this.#spawnWorker(target);
+    }
+    this.#updateWorkerRefState();
+  }
+
+  /**
+   * Shut down all workers and reject pending tasks. Mainly useful for tests;
+   * idle workers are unreferenced and never keep the process alive on their own.
+   */
+  async terminate(): Promise<void> {
+    for (const task of this.#queue) {
+      task.reject(new Error("SVGO worker pool terminated"));
+    }
+    this.#queue.length = 0;
+    for (const [, task] of this.#tasks) {
+      task.reject(new Error("SVGO worker pool terminated"));
+    }
+    this.#tasks.clear();
+    await Promise.allSettled(this.#workers.map((worker) => worker.terminate()));
+    this.#workers.length = 0;
+    this.#idle.length = 0;
+  }
+
+  /** Hand queued tasks to idle workers, spawning up to `poolSize`. */
+  #dispatch(poolSize: number): void {
+    while (this.#queue.length > 0) {
+      if (this.#idle.length === 0) {
+        if (this.#workers.length < poolSize) {
+          this.#spawnWorker(poolSize);
+          continue;
+        }
+        break;
       }
-      break;
+      const task = this.#queue.shift() as PoolTask;
+      const worker = this.#idle.shift() as Worker;
+      task.worker = worker;
+      this.#tasks.set(task.id, task);
+      try {
+        const payload: SvgoTask = { ...task.task, id: task.id };
+        worker.postMessage(payload);
+      } catch (error) {
+        this.#idle.push(worker);
+        this.#tasks.delete(task.id);
+        task.reject(asError(error));
+      }
     }
-    const task = queue.shift() as PoolTask;
-    const worker = idle.shift() as Worker;
-    task.worker = worker;
-    tasks.set(task.id, task);
-    try {
-      const payload: SvgoTask = { ...task.task, id: task.id };
-      worker.postMessage(payload);
-    } catch (error) {
-      idle.push(worker);
-      tasks.delete(task.id);
-      task.reject(error instanceof Error ? error : new Error(String(error)));
+    this.#updateWorkerRefState();
+  }
+
+  /** Settle a task from its worker reply and return the worker to the pool. */
+  #onMessage(worker: Worker, poolSize: number): (result: SvgoResult) => void {
+    return (result) => {
+      const task = this.#tasks.get(result.id);
+      if (!task) {
+        return;
+      }
+      this.#tasks.delete(result.id);
+      this.#idle.push(worker);
+      if (result.error) {
+        task.reject(toError(result.error));
+      } else {
+        task.resolve({
+          index: result.index,
+          shape: result.shape as Shape,
+        });
+      }
+      this.#dispatch(poolSize);
+    };
+  }
+
+  /** Reject the task running on a failed worker. */
+  #rejectWorkerTask(worker: Worker, error: Error): void {
+    for (const [id, task] of this.#tasks) {
+      if (task.worker === worker) {
+        this.#tasks.delete(id);
+        task.reject(error);
+        return;
+      }
     }
   }
-  updateWorkerRefState();
-}
 
-function onWorkerMessage(worker: Worker, poolSize: number) {
-  return (result: SvgoResult): void => {
-    const task = tasks.get(result.id);
-    if (!task) {
-      return;
-    }
-    tasks.delete(result.id);
-    idle.push(worker);
-    if (result.error) {
-      task.reject(toError(result.error));
-    } else {
-      task.resolve({
-        index: result.index,
-        shape: result.shape as Shape,
-      });
-    }
-    dispatch(poolSize);
-  };
-}
+  /** Start one worker and wire its events into the pool. */
+  #spawnWorker(poolSize: number): void {
+    const worker = new Worker(WORKER_PATH, { execArgv: workerExecArgv() });
+    worker.unref();
+    worker.on("message", this.#onMessage(worker, poolSize));
+    worker.on("error", (error: Error) => {
+      this.#rejectWorkerTask(worker, error);
+    });
+    worker.on("exit", () => {
+      this.#rejectWorkerTask(
+        worker,
+        new Error("SVGO worker exited unexpectedly"),
+      );
+      this.#workers.splice(this.#workers.indexOf(worker), 1);
+      const idleIndex = this.#idle.indexOf(worker);
+      if (idleIndex !== -1) {
+        this.#idle.splice(idleIndex, 1);
+      }
+      this.#dispatch(poolSize);
+    });
+    this.#workers.push(worker);
+    this.#idle.push(worker);
+  }
 
-function rejectWorkerTask(worker: Worker, error: Error): void {
-  for (const [id, task] of tasks) {
-    if (task.worker === worker) {
-      tasks.delete(id);
-      task.reject(error);
-      return;
+  /** Keep the process alive only while tasks are pending. */
+  #updateWorkerRefState(): void {
+    const active = this.#tasks.size > 0;
+    for (const worker of this.#workers) {
+      if (active) {
+        worker.ref();
+      } else {
+        worker.unref();
+      }
     }
   }
 }
 
-function spawnWorker(poolSize: number): void {
-  const options = sanitizeExecArgv();
-  const worker =
-    options === undefined
-      ? new Worker(WORKER_PATH)
-      : new Worker(WORKER_PATH, options);
-  worker.unref();
-  worker.on("message", onWorkerMessage(worker, poolSize));
-  worker.on("error", (error: Error) => {
-    rejectWorkerTask(worker, error);
-  });
-  worker.on("exit", () => {
-    rejectWorkerTask(worker, new Error("SVGO worker exited unexpectedly"));
-    workers.splice(workers.indexOf(worker), 1);
-    const idleIndex = idle.indexOf(worker);
-    if (idleIndex !== -1) {
-      idle.splice(idleIndex, 1);
-    }
-    dispatch(poolSize);
-  });
-  workers.push(worker);
-  idle.push(worker);
-}
+const pool = new SvgoPool();
 
+/** Queue one SVGO task on the worker pool and resolve its shape. */
 export function optimizeInWorker(
   task: Omit<SvgoTask, "id">,
   poolSize: number,
 ): Promise<{ index: number; shape: Shape }> {
-  return new Promise<{ index: number; shape: Shape }>((resolve, reject) => {
-    queue.push({ id: nextTaskId++, task, resolve, reject });
-    dispatch(poolSize);
-  });
+  return pool.optimize(task, poolSize);
 }
 
-/**
- * Start idle workers ahead of time so their startup (thread spawn plus
- * SVGO import) overlaps with shape loading instead of serializing
- * in front of optimization. Harmless when optimization never runs:
- * idle workers are unreferenced and never keep the process alive.
- */
+/** Start idle workers ahead of time (see {@link SvgoPool.prewarm}). */
 export function prewarmPool(poolSize: number = resolveWorkerCount()): void {
-  const target = Math.max(0, Math.floor(poolSize));
-  if (target < 1) {
-    return;
-  }
-  while (workers.length < target) {
-    spawnWorker(target);
-  }
-  updateWorkerRefState();
+  pool.prewarm(poolSize);
 }
 
-/**
- * Shut down all workers and reject pending tasks. Mainly useful for tests;
- * idle workers are unreferenced and never keep the process alive on their own.
- */
-export async function terminatePool(): Promise<void> {
-  for (const task of queue) {
-    task.reject(new Error("SVGO worker pool terminated"));
-  }
-  queue.length = 0;
-  for (const [, task] of tasks) {
-    task.reject(new Error("SVGO worker pool terminated"));
-  }
-  tasks.clear();
-  await Promise.allSettled(workers.map((worker) => worker.terminate()));
-  workers.length = 0;
-  idle.length = 0;
+/** Shut down all workers and reject pending tasks. */
+export function terminatePool(): Promise<void> {
+  return pool.terminate();
 }
 
 /**
@@ -236,12 +272,14 @@ export async function terminatePool(): Promise<void> {
 export function resolveWorkerCount(
   environment: NodeJS.ProcessEnv = process.env,
 ): number {
-  const raw = environment.SVGFORGE_SVGO_WORKERS ?? "";
-  if (raw.trim() === "") {
-    return defaultWorkerCount({
+  const defaultCount = (): number =>
+    defaultWorkerCount({
       cores: availableParallelism(),
       memBytes: availableMemoryBytes(),
     });
+  const raw = environment.SVGFORGE_SVGO_WORKERS ?? "";
+  if (raw.trim() === "") {
+    return defaultCount();
   }
   const configured = Number(raw);
   if (configured === 0) {
@@ -250,8 +288,5 @@ export function resolveWorkerCount(
   if (Number.isSafeInteger(configured) && configured > 0) {
     return configured;
   }
-  return defaultWorkerCount({
-    cores: availableParallelism(),
-    memBytes: availableMemoryBytes(),
-  });
+  return defaultCount();
 }
