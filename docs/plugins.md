@@ -42,6 +42,7 @@ read inputs → [source:loaded]
 // HookContext — second argument, read-only
 {
   config: SvgforgeConfig,                // defaults, config file and CLI overrides merged
+  log?: (message: string) => void,       // non-fatal note → CLI output + RunResult.warnings
 }
 ```
 

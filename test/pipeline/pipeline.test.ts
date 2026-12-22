@@ -32,6 +32,25 @@ describe("run", () => {
     }
   });
 
+  it("collects plugin log lines as warnings", async () => {
+    const out = await makeTempDir("svgforge-log-");
+    try {
+      const logger = definePlugin({
+        name: "logger",
+        hooks: {
+          "shape:loaded": (state, context) => {
+            context.log?.("from plugin");
+            return state;
+          },
+        },
+      });
+      const result = await run({ inputDir: fixtureDir(), dest: out, svgo: false }, [logger]);
+      assert.deepEqual(result.warnings, ["from plugin"]);
+    } finally {
+      await removeDir(out);
+    }
+  });
+
   it("injects titles by default and skips them when disabled", async () => {
     const withTitle = await makeTempDir("svgforge-title-");
     const withoutTitle = await makeTempDir("svgforge-notitle-");

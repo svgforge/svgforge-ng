@@ -30,6 +30,8 @@ export type Hook = keyof HookStates;
  */
 export interface HookContext {
   readonly config: SvgforgeConfig;
+  /** Non-fatal note; the CLI prints it and it lands in `RunResult.warnings`. */
+  readonly log?: (message: string) => void;
 }
 
 /** Handler for one hook: takes and returns its state type. */

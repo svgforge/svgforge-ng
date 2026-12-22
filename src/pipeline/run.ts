@@ -114,7 +114,11 @@ export async function run(
 ): Promise<RunResult> {
   const config = resolveConfig(input);
   const activePlugins = resolvePlugins(config, plugins);
-  const context = { config };
+  const warnings: string[] = [];
+  const context = {
+    config,
+    log: (message: string) => warnings.push(message),
+  };
   const svgoOptions = config.svgo ? await resolveSvgoOptions(config.svgoOptions) : undefined;
   const outRoot = resolve(config.dest);
   const exclude = outRoot === resolve(".") ? [] : [outRoot];
@@ -268,7 +272,7 @@ export async function run(
   return {
     config,
     files,
-    warnings: [],
+    warnings,
     processed: loadedShapes.shapes.length - failures.length,
     excluded: loadedShapes.excluded,
     workers: useWorkers ? Math.min(poolSize, loaded.shapes.length) : 1,
