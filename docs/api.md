@@ -140,11 +140,12 @@ the including file and bare includes against the working directory, so a
 copied `templates/` tree works unchanged. See
 [`docs/templating.md`](templating.md).
 
-Config files are plain JSON. For editor autocomplete (e.g. VS Code), point
-the file at the shipped schema: `"$schema": "./schema/svgforge-config.schema.json"`
-(relative to the package root, or via the published file). The `$schema`
-key is ignored at load time. Regenerate the schema with `pnpm schema`;
-`configJsonSchema()` exposes the same schema programmatically.
+Config files are JSON or JSONC (comments and trailing commas are fine).
+For editor autocomplete (e.g. VS Code), point the file at the shipped
+schema: `"$schema": "./schema/svgforge-config.schema.json"` (relative to the
+package root, or via the published file). The `$schema` key is ignored at
+load time. Regenerate the schema with `pnpm schema`; `configJsonSchema()`
+exposes the same schema programmatically.
 
 `mode` maps each sprite mode to its output settings: `sprite` (file name)
 and `example` (file name, `true` for the default, `false` to skip). Names
@@ -153,16 +154,37 @@ written as `<sprite>.css`; its content comes from the `stylesheet` template.
 An omitted sprite name defaults to `sprite.<mode>.svg`, and the example
 defaults to `<sprite>.html`.
 
-```json
+```jsonc
+// svgforge.config.jsonc
 {
+  "$schema": "./schema/svgforge-config.schema.json",
+  "inputDir": "assets/icons",
   "dest": "dist/icons",
   "mode": {
+    // Output names per mode; the stylesheet is always <sprite>.css
     "defs": { "sprite": "defs/sprite.svg", "example": "defs/icons.html" },
     "symbol": { "sprite": "symbol/sprite.svg" },
     "view": { "sprite": "view/sprite.svg", "example": false }
-  }
+  },
+  "templates": {
+    // Override single templates, e.g. only the figure for symbol
+    "figure": { "symbol": "./theme/icon-card.vto" }
+  },
+  "plugins": {
+    // Toggle by name; object entries configure the plugin
+    "manifest": { "file": "meta/icons.json" },
+    // Enables the opt-in types plugin (writes icons.d.ts)
+    "types": { "file": "icons.d.ts" }
+  },
+  "svgoOptions": { "multipass": true },
+  "variables": { "brand": "ACME" },
+  "logFile": "icons.log",
+  "continueOnError": false
 }
 ```
+
+Everything a CLI flag can set also works here, but `templates`, per-mode
+output names and plugin settings exist only in the config file.
 
 ### SVGO configuration
 
