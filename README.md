@@ -83,26 +83,33 @@ console.log(result.files); // written files
 console.log(result.warnings); // non-fatal notes from the run
 ```
 
-Small inline plugin — prefix every shape id:
+Small inline plugin — drop duplicate shapes (same viewBox and markup):
 
 ```js
 import { definePlugin, run } from "@svgforge/svgforge-ng";
 
-const prefixIds = (prefix) =>
-  definePlugin({
-    name: `prefix-ids (${prefix})`,
-    hooks: {
-      "shape:loaded": (state) => ({
+/**
+ * Keep the first shape per viewBox + markup pair, dropping exact duplicates.
+ */
+const dedupe = definePlugin({
+  name: "dedupe",
+  hooks: {
+    "shape:loaded": (state) => {
+      const seen = new Set();
+      return {
         ...state,
-        shapes: state.shapes.map((shape) => ({
-          ...shape,
-          id: `${prefix}${shape.id}`,
-        })),
-      }),
+        shapes: state.shapes.filter((shape) => {
+          const key = `${shape.viewBox}:${shape.innerSvg}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }),
+      };
     },
-  });
+  },
+});
 
-await run({ inputDir: "icons", dest: "out", mode: { symbol: {} } }, [prefixIds("icon-")]);
+await run({ inputDir: "icons", dest: "out", mode: { symbol: {} } }, [dedupe]);
 ```
 
 See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, templates, SVGO configuration); a plugin tutorial and runnable examples are listed under [Docs](#docs).
