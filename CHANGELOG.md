@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 - Breaking: template data `attrs` is now `[name, value]` pairs; custom templates must loop over them instead of `|> safe`.
+- `types` built-in plugin (off by default): writes `icons.d.ts` with the union of shape ids.
 
 ## 0.9.3
 

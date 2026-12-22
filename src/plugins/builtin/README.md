@@ -12,3 +12,4 @@ settings namespace). Full reference: [docs/plugins.md](../../docs/plugins.md).
 | `title`    | on      | prepends `<title>` with the shape id when missing                                                                                                                                 |
 | `contain`  | off     | fits every shape onto one canvas with one uniform scale, centered; canvas via `plugins.contain.size` (number or `{ width, height }`), default the bounding size of all shapes     |
 | `resvg`    | off     | measures missing/unparseable dimensions with `@resvg/resvg-js` (install it, then `plugins: { resvg: true }`)                                                                      |
+| `types`    | off     | writes `icons.d.ts` with the union of shape ids (`IconId`), file name via `plugins.types.file`                                                                                    |

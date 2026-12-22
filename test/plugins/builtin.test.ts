@@ -9,6 +9,7 @@ import { manifestPlugin } from "../../src/plugins/builtin/manifest.ts";
 import { resvgPlugin } from "../../src/plugins/builtin/resvg.ts";
 import { sortPlugin } from "../../src/plugins/builtin/sort.ts";
 import { titlePlugin } from "../../src/plugins/builtin/title.ts";
+import { typesPlugin } from "../../src/plugins/builtin/types.ts";
 import { BUILTIN_PLUGINS, isPluginEnabled, resolvePlugins } from "../../src/plugins/registry.ts";
 import { definePlugin } from "../../src/plugins/types.ts";
 import { repoRoot } from "../helpers.ts";
@@ -64,7 +65,7 @@ describe("resolvePlugins", () => {
   it("rejects an unknown plugin name", () => {
     assert.throws(
       () => resolvePlugins(resolveConfig({ plugins: { nope: false } })),
-      /unknown plugin "nope" \(known: aria, contain, manifest, resvg, sort, title\)/,
+      /unknown plugin "nope" \(known: aria, contain, manifest, resvg, sort, title, types\)/,
     );
   });
 
@@ -210,6 +211,47 @@ describe("manifest plugin", () => {
   it("writes an empty object without shapes", async () => {
     const out = await render(undefined, []);
     assert.equal(out["manifest.json"], "{}\n");
+  });
+});
+
+describe("types plugin", () => {
+  const hook = typesPlugin.hooks["sprite:rendered"] as NonNullable<
+    (typeof typesPlugin.hooks)["sprite:rendered"]
+  >;
+  const circle = {
+    id: "circle",
+    viewBox: "0 0 8 6",
+    width: 8,
+    height: 6,
+    innerSvg: "<circle/>",
+  };
+
+  async function render(
+    plugins: Record<string, unknown> | undefined,
+    shapes: (typeof circle)[] = [circle],
+  ): Promise<Record<string, string>> {
+    const state = await hook(
+      { shapes, artifacts: { "sprite.svg": "<svg/>" } },
+      { config: resolveConfig(plugins === undefined ? {} : { plugins }) },
+    );
+    return { ...state.artifacts };
+  }
+
+  it("writes icons.d.ts with the id union", async () => {
+    const out = await render(undefined, [circle, { ...circle, id: "square" }]);
+    assert.equal(out["icons.d.ts"], 'export type IconId =\n  | "circle"\n  | "square";\n');
+    assert.equal(out["sprite.svg"], "<svg/>");
+  });
+
+  it("honors the plugins.types.file setting", async () => {
+    const out = await render({ types: { file: "meta/icons.d.ts" } });
+    assert.ok("meta/icons.d.ts" in out);
+    assert.ok(!("icons.d.ts" in out));
+  });
+
+  it("writes never without shapes", async () => {
+    const out = await render(undefined, []);
+    assert.equal(out["icons.d.ts"], "export type IconId = never;\n");
   });
 });
 

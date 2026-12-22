@@ -5,6 +5,7 @@ import { manifestPlugin } from "./builtin/manifest.ts";
 import { resvgPlugin } from "./builtin/resvg.ts";
 import { sortPlugin } from "./builtin/sort.ts";
 import { titlePlugin } from "./builtin/title.ts";
+import { typesPlugin } from "./builtin/types.ts";
 import { isPluginEnabled } from "./settings.ts";
 import type { Plugin } from "./types.ts";
 
@@ -59,6 +60,12 @@ export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
     name: resvgPlugin.name,
     description: "measure sources without dimensions via @resvg/resvg-js",
     plugin: resvgPlugin,
+    defaultEnabled: false,
+  },
+  {
+    name: typesPlugin.name,
+    description: "TypeScript union of icon ids (icons.d.ts) next to the sprite",
+    plugin: typesPlugin,
     defaultEnabled: false,
   },
 ];
