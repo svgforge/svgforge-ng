@@ -19,18 +19,30 @@ function eachElement(
 
 const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
 
+/**
+ * Rewrite known `url(...)` references to their namespaced ids.
+ *
+ * Accepts unquoted and quoted references (single or double quotes,
+ * optional whitespace) and leaves unknown or malformed ones untouched.
+ *
+ * @param value - Attribute value or stylesheet text to rewrite.
+ * @param renamed - Original ids mapped to their namespaced ids.
+ * @returns The value with every known reference rewritten.
+ */
 function rewriteUrl(
   value: string,
   renamed: ReadonlyMap<string, string>,
 ): string {
-  return value.replace(/url\(\s*([^)]*?)\s*\)/g, (match, ref: string) => {
-    // url() accepts a quoted reference: url("#id") / url('#id').
-    const unquoted = /^(['"])(.*)\1$/.exec(ref)?.[2] ?? ref;
-    const key = unquoted.startsWith("#") ? unquoted.slice(1) : unquoted;
-    return renamed.has(key) ? `url(#${renamed.get(key)})` : match;
-  });
+  // \1 requires the closing quote to match the opening one, so broken
+  // references like url('g) are left untouched.
+  return value.replace(
+    /url\(\s*(['"]?)#?([^)'"]*)\1\s*\)/g,
+    (match, _quote, id: string) =>
+      renamed.has(id) ? `url(#${renamed.get(id)})` : match,
+  );
 }
 
+/** Rewrite space-separated id lists (`aria-*`). */
 function rewriteIdRefs(
   value: string,
   renamed: ReadonlyMap<string, string>,

@@ -101,6 +101,17 @@ describe("namespaceShapeIds", () => {
     assert.match(out.innerSvg, /<style>.a\{fill:url\(#badge--g\)\}<\/style>/);
   });
 
+  it("leaves references with mismatched quotes untouched", () => {
+    const shape: Shape = {
+      ...base,
+      innerSvg:
+        '<defs><linearGradient id="g"><stop offset="0"/></linearGradient></defs>' +
+        `<circle fill="url('g)"/><rect fill='url(#g")'/>`,
+    };
+    const out = namespaceShapeIds(shape);
+    assert.doesNotMatch(out.innerSvg, /url\(#badge--g\)/);
+  });
+
   it("leaves unknown references untouched", () => {
     const shape: Shape = {
       ...base,
