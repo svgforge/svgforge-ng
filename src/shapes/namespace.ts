@@ -24,7 +24,9 @@ function rewriteUrl(
   renamed: ReadonlyMap<string, string>,
 ): string {
   return value.replace(/url\(\s*([^)]*?)\s*\)/g, (match, ref: string) => {
-    const key = ref.startsWith("#") ? ref.slice(1) : ref;
+    // url() accepts a quoted reference: url("#id") / url('#id').
+    const unquoted = /^(['"])(.*)\1$/.exec(ref)?.[2] ?? ref;
+    const key = unquoted.startsWith("#") ? unquoted.slice(1) : unquoted;
     return renamed.has(key) ? `url(#${renamed.get(key)})` : match;
   });
 }

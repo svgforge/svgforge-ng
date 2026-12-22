@@ -34,6 +34,30 @@ describe("namespaceShapeIds", () => {
     assert.match(out.innerSvg, /fill="url\(#badge--g\)"/);
   });
 
+  it("rewrites quoted url references in attributes", () => {
+    const shape: Shape = {
+      ...base,
+      innerSvg:
+        '<defs><linearGradient id="g"/></defs>' +
+        '<circle fill="url(\'#g\')"/><rect fill="url(&quot;#g&quot;)"/>',
+    };
+    const out = namespaceShapeIds(shape);
+    assert.match(out.innerSvg, /fill="url\(#badge--g\)"/);
+    assert.doesNotMatch(out.innerSvg, /url\((['"])#g\1\)/);
+  });
+
+  it("rewrites quoted url references inside style elements", () => {
+    const shape: Shape = {
+      ...base,
+      innerSvg:
+        '<defs><linearGradient id="g"/></defs>' +
+        "<style>.a{fill:url(\"#g\")}.b{stroke:url('#g')}</style>",
+    };
+    const out = namespaceShapeIds(shape);
+    assert.match(out.innerSvg, /\.a\{fill:url\(#badge--g\)\}/);
+    assert.match(out.innerSvg, /\.b\{stroke:url\(#badge--g\)\}/);
+  });
+
   it("converts xlink:href to plain href", () => {
     const shape: Shape = {
       ...base,
