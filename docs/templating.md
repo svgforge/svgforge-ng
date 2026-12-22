@@ -45,6 +45,9 @@ The pipeline passes `figure` to the example shell as an absolute path.
   you come from Twig/Jinja: `{% … %}` is not Vento syntax.
 - Autoescape is on. Use `|> safe` for markup you built yourself:
   `{{ shape.innerSvg |> safe }}`.
+- Attribute values are escaped by Vento: `attrs` is a `[name, value]` array,
+  render it with
+  `{{ for [name, value] of s.attrs }} {{ name }}="{{ value }}"{{ /for }}`.
 - Layouts, slots, includes, imports, and pipes work as documented by Vento.
 
 ## Data
@@ -53,21 +56,21 @@ The pipeline passes `figure` to the example shell as an absolute path.
 
 | Key              | Value                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `shapes`         | `{ id, viewBox, width, height, inner, x? }[]` (`inner` is raw SVG; `x` is a view-strip offset string)   |
+| `shapes`         | `{ id, viewBox, attrs, width, height, inner, x? }[]` (`attrs` is `[name, value][]`; `inner` is raw SVG; `x` is a view-strip offset string) |
 | `width`, `height` | sprite dimensions (stack/view)                                                                        |
 
 ### Stylesheet
 
 | Key      | Value                                                                                      |
 | -------- | ------------------------------------------------------------------------------------------ |
-| `shapes` | `{ id, width, height, cssId, pseudo }[]` — `cssId` is CSS-escaped base id, `pseudo` is `:state` or empty |
+| `shapes` | `{ id, width, height, cssId, pseudoClass }[]` — `cssId` is the base id, `pseudoClass` is `:state` or empty |
 
 ### Example page
 
 | Key          | Value                                                                                         |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | `title`      | `"<mode> sprite preview"`                                                                     |
-| `shapes`     | `{ id, viewBox, width, height, innerSvg }[]` (`innerSvg` is raw SVG)                          |
+| `shapes`     | `{ id, viewBox, width, height, innerSvg, cssId, pseudoClass }[]` (`innerSvg` is raw SVG)       |
 | `mode`       | mode name                                                                                     |
 | `spriteFile` | sprite URL relative to the HTML file                                                          |
 | `cssFile`    | stylesheet URL relative to the HTML file                                                      |
@@ -79,7 +82,7 @@ The pipeline passes `figure` to the example shell as an absolute path.
 
 | Key          | Value                                                          |
 | ------------ | -------------------------------------------------------------- |
-| `shape`      | one shape object (`id`, `viewBox`, `width`, `height`, `innerSvg`) |
+| `shape`      | one shape object (`id`, `viewBox`, `width`, `height`, `innerSvg`, `cssId`, `pseudoClass`) |
 | `spriteFile` | sprite URL relative to the HTML file                           |
 | `mode`       | mode name                                                      |
 | `cssFile`    | stylesheet URL relative to the HTML file                       |
