@@ -88,8 +88,21 @@ describe("createProgressBar", () => {
     });
     assert.ok(chunks.length >= 2);
     assert.match(chunks[0] as string, /^\r\[.*\] 1\/4/);
-    assert.match(chunks[1] as string, /^\r\[.*\] 4\/4 \(100\.0%\)$/);
+    assert.match((chunks[1] as string).trimEnd(), /^\r\[.*\] 4\/4 \(100\.0%\)$/);
     assert.equal(chunks.at(-1), "\n");
+  });
+
+  it("keeps the bar width stable while the counter grows", () => {
+    const { stream, chunks } = fakeStream({ isTTY: true, columns: 80 });
+    withoutCi(() => {
+      const bar = createProgressBar(false, stream);
+      bar.setTotal(1000);
+      bar.update(1);
+      bar.update(1000);
+    });
+    const barWidth = (line: string): number => line.indexOf("]") - line.indexOf("[");
+    assert.equal(chunks.length, 2);
+    assert.equal(barWidth(chunks[0] as string), barWidth(chunks[1] as string));
   });
 
   it("treats CI as non-interactive even on a TTY", () => {
