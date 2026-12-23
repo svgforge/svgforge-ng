@@ -175,6 +175,26 @@ describe("loadShapes", () => {
     }
   });
 
+  it("rejects a missing inputDir", async () => {
+    const dir = await makeTempDir("svgforge-missinginput-");
+    try {
+      await assert.rejects(loadShapes(join(dir, "gone")), /input directory does not exist/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("rejects an inputDir below a regular file", async () => {
+    const dir = await makeTempDir("svgforge-badinput-");
+    try {
+      const file = join(dir, "icon.svg");
+      await writeFile(file, "not a directory");
+      await assert.rejects(loadShapes(join(file, "sub")), /ENOTDIR/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
   it("fails on empty directories", async () => {
     const dir = await makeTempDir("svgforge-empty-");
     try {

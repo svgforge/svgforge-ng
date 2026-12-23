@@ -40,4 +40,74 @@ describe("resolveInputs", () => {
       await removeDir(dir);
     }
   });
+
+  it("expands directories recursively with relative names", async () => {
+    const dir = await makeTempDir("svgforge-inputs-");
+    try {
+      await mkdir(join(dir, "sub"), { recursive: true });
+      await writeFile(join(dir, "a.svg"), SVG);
+      await writeFile(join(dir, "sub", "b.svg"), SVG);
+      const { entries, warnings } = await resolveInputs([dir]);
+      assert.deepEqual(warnings, []);
+      assert.deepEqual(
+        entries.map((entry) => entry.name),
+        ["a.svg", "sub/b.svg"],
+      );
+      assert.equal(entries[0]?.file, join(dir, "a.svg"));
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("accepts single .svg files and warns about non-SVG inputs", async () => {
+    const dir = await makeTempDir("svgforge-inputs-");
+    try {
+      await writeFile(join(dir, "icon.svg"), SVG);
+      await writeFile(join(dir, "note.txt"), "not an icon");
+      const { entries, warnings } = await resolveInputs([
+        join(dir, "icon.svg"),
+        join(dir, "note.txt"),
+      ]);
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0]?.name, "icon.svg");
+      assert.equal(warnings.length, 1);
+      assert.match(warnings[0] as string, /ignoring non-SVG inputs/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("rejects missing inputs", async () => {
+    const dir = await makeTempDir("svgforge-inputs-");
+    try {
+      await assert.rejects(resolveInputs([join(dir, "missing.svg")]), /input not found/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it("rejects empty positionals", async () => {
+    await assert.rejects(resolveInputs([]), /expected input files/);
+  });
+
+  it("rejects patterns without matches", async () => {
+    const dir = await makeTempDir("svgforge-inputs-");
+    const cwd = process.cwd();
+    try {
+      process.chdir(dir);
+      await assert.rejects(resolveInputs(["nomatch*.svg"]), /pattern matched no files/);
+    } finally {
+      process.chdir(cwd);
+      await removeDir(dir);
+    }
+  });
+
+  it("rejects directories without .svg files", async () => {
+    const dir = await makeTempDir("svgforge-inputs-");
+    try {
+      await assert.rejects(resolveInputs([dir]), /no \.svg files found/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
 });

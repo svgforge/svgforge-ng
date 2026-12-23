@@ -46,6 +46,25 @@ describe("run", () => {
     }
   });
 
+  it("reads shape contents from overrides without disk access", async () => {
+    const dir = await makeTempDir("svgforge-contents-");
+    try {
+      const file = join(dir, "virtual.svg");
+      const result = await run({ dest: join(dir, "out"), svgo: false, mode: { symbol: {} } }, [], {
+        entries: [{ file, name: "virtual.svg" }],
+        contents: {
+          [file]: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>',
+        },
+      });
+      assert.equal(result.processed, 1);
+      assert.equal(existsSync(file), false);
+      const svg = await readFile(join(dir, "out", "sprite.symbol.svg"), "utf8");
+      assert.match(svg, /<symbol id="virtual"/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
   it("collects plugin log lines as warnings", async () => {
     const out = await makeTempDir("svgforge-log-");
     try {
