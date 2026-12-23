@@ -253,8 +253,9 @@ Full guide — discovery, precedence, and plugin recipes:
 ### Plugins
 
 Plugins are plain objects with a `name` and one handler per hook. Each hook
-receives an immutable `PipelineState` (`{ shapes, artifacts }`) and returns
-the next one.
+receives an immutable state and returns the next one: `source:loaded` gets
+`{ input }` (one file's raw SVG text before parsing), every other hook a
+`PipelineState` (`{ shapes, artifacts }`).
 Step-by-step tutorial with recipes: [`docs/plugins.md`](plugins.md).
 
 ```js
@@ -273,6 +274,7 @@ const banner = definePlugin({
 
 | Hook              | Runs                                               |
 | ----------------- | -------------------------------------------------- |
+| `source:loaded`   | per input file, before parsing (raw SVG text)      |
 | `shape:loaded`    | after loading (ids assigned, titles added)         |
 | `shape:optimized` | after SVGO (or directly after load if disabled)    |
 | `sprite:rendered` | after all modes rendered, before files are written |
@@ -318,12 +320,12 @@ freely, but prefer `run()` unless you really need the pieces.
 | `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                  | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings   |
 | `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                             | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                                               |
 | `shouldParallelize(shapes, options?)`                                                                                                    | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                                                   |
-| `isSerializable(value)` / `PARALLEL_MIN_BYTES`                                                                                           | whether SVGO options can cross the worker boundary, and the byte threshold below which a run stays in-process                                                                                                                                |
-| `resolveSvgoOptions(explicit, cwd?)`                                                                                                     | promise of the effective SVGO options (`svgo.config.*` ← explicit, discovered from `cwd` upward) without running an optimization                                                                                                            |
+| `isSerializable(value)` / `PARALLEL_MIN_BYTES`                                                                                           | whether SVGO options can cross the worker boundary, and the byte threshold below which a run stays in-process                                                                                                                                 |
+| `resolveSvgoOptions(explicit, cwd?)`                                                                                                     | promise of the effective SVGO options (`svgo.config.*` ← explicit, discovered from `cwd` upward) without running an optimization                                                                                                              |
 | `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                                                   |
 | `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content`        |
 | `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object                         |
-| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config }`)                                                                                                                                  |
+| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config, log? }`)                                                                                                                            |
 
 ## Errors
 
