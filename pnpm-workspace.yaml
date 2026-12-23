@@ -1,0 +1,6 @@
+overrides:
+  # Transitive DoS advisories under svgo's css-select@6 chain; see
+  # https://github.com/svg/svgo/issues/2349. Remove once svgo bumps
+  # css-select and css-what itself.
+  css-select: ^7.0.0
+  css-what: ^8.1.0
