@@ -1,6 +1,6 @@
 import { isPositive } from "../../internal/guards.ts";
-import { readViewBox } from "../../internal/xml.ts";
 import type { Shape } from "../../shapes/shape.ts";
+import { readViewBox } from "../../shapes/values.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin } from "../types.ts";
 import { definePlugin } from "../types.ts";
@@ -18,12 +18,7 @@ function parseSize(size: unknown): Size | undefined {
   if (typeof size !== "object" || size === null) {
     return undefined;
   }
-  if (
-    "width" in size &&
-    "height" in size &&
-    isPositive(size.width) &&
-    isPositive(size.height)
-  ) {
+  if ("width" in size && "height" in size && isPositive(size.width) && isPositive(size.height)) {
     return { width: size.width, height: size.height };
   }
   return undefined;
@@ -54,10 +49,7 @@ function contain(shape: Shape, canvas: Size): Shape {
   const x = (canvas.width - box.width * scale) / 2 - box.minX * scale;
   const y = (canvas.height - box.height * scale) / 2 - box.minY * scale;
   const fits =
-    box.minX === 0 &&
-    box.minY === 0 &&
-    box.width === canvas.width &&
-    box.height === canvas.height;
+    box.minX === 0 && box.minY === 0 && box.width === canvas.width && box.height === canvas.height;
   if (fits) {
     return shape;
   }
@@ -83,10 +75,7 @@ export const containPlugin: Plugin = definePlugin({
       if (state.shapes.length === 0) {
         return state;
       }
-      const canvas = canvasFor(
-        state.shapes,
-        pluginSettings(context.config, "contain").size,
-      );
+      const canvas = canvasFor(state.shapes, pluginSettings(context.config, "contain").size);
       return { ...state, shapes: state.shapes.map((s) => contain(s, canvas)) };
     },
   },

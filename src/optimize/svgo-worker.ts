@@ -1,10 +1,12 @@
 import { parentPort } from "node:worker_threads";
 import { optimize } from "svgo";
+import { errorMessage } from "../internal/errors.ts";
 import { namespaceShapeIds } from "../shapes/namespace.ts";
 import { parseOptimizedShape } from "../shapes/parse.ts";
 import type { Shape } from "../shapes/shape.ts";
 import { shapeToSvg } from "../shapes/shape.ts";
 
+/** One optimization task sent to a worker. */
 export interface SvgoTask {
   readonly id: number;
   readonly index: number;
@@ -14,6 +16,7 @@ export interface SvgoTask {
   readonly namespace: boolean;
 }
 
+/** Worker reply for one task. */
 export interface SvgoResult {
   readonly id: number;
   readonly index: number;
@@ -44,7 +47,7 @@ port.on("message", (task: SvgoTask) => {
       id: task.id,
       index: task.index,
       error: {
-        message: error instanceof Error ? error.message : String(error),
+        message: errorMessage(error),
         stack: error instanceof Error ? error.stack : undefined,
       },
     } satisfies SvgoResult);

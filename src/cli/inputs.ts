@@ -1,11 +1,13 @@
 import { glob, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
+/** One resolved input file with the name its shape id is derived from. */
 export interface InputEntry {
   readonly file: string;
   readonly name: string;
 }
 
+/** Whether a positional contains glob magic. */
 function hasMagic(entry: string): boolean {
   return /[*?[\]{}!]/.test(entry);
 }
@@ -14,19 +16,29 @@ function hasMagic(entry: string): boolean {
  * Number of leading path segments before the last "./" marker in a glob
  * pattern. The marker sets the base for shape names (kept from svg-sprite):
  * "assets/./*.svg" strips "assets/", without a marker nothing is stripped.
+ * The marker must be a whole path segment: a leading "./" (cwd anchor) adds
+ * no segment, and the "./" inside "../" is not a marker.
  */
 function baseDepth(pattern: string): number {
-  const marker = pattern.lastIndexOf("./");
+  let marker = -1;
+  for (const match of pattern.matchAll(/(?=(?:^|\/)\.\/)/g)) {
+    marker = match.index;
+  }
   if (marker === -1) {
     return 0;
   }
-  return pattern.slice(0, marker).split("/").filter(Boolean).length;
+  return pattern
+    .slice(0, marker)
+    .split("/")
+    .filter((segment) => segment !== "" && segment !== ".").length;
 }
 
+/** Drop the first `depth` path segments. */
 function stripBase(path: string, depth: number): string {
   return path.split("/").filter(Boolean).slice(depth).join("/");
 }
 
+/** Expand one glob, keeping the "./" marker base for the names. */
 async function expandPattern(pattern: string): Promise<InputEntry[]> {
   const matches: string[] = [];
   for await (const match of glob(pattern)) {
@@ -41,6 +53,7 @@ async function expandPattern(pattern: string): Promise<InputEntry[]> {
   return matches.sort().map((file) => ({ file, name: stripBase(file, depth) }));
 }
 
+/** Expand a directory into its .svg files, recursively. */
 async function expandDirectory(dir: string): Promise<InputEntry[]> {
   const matches: string[] = [];
   for await (const match of glob("**/*.svg", { cwd: dir })) {
@@ -49,6 +62,7 @@ async function expandDirectory(dir: string): Promise<InputEntry[]> {
   return matches.sort().map((name) => ({ file: join(dir, name), name }));
 }
 
+/** `stat` that returns undefined instead of throwing. */
 async function statSafe(path: string) {
   try {
     return await stat(path);

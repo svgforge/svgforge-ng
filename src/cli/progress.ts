@@ -6,6 +6,14 @@ import process from "node:process";
  */
 const MAX_LINE_WIDTH = 80;
 
+/**
+ * Width reserved for the counter (`9999/9999 (100.0%)`), so the bar keeps
+ * the same length while the digit count grows. More than four digits just
+ * shrink the bar, as before.
+ */
+const COUNTER_WIDTH = "9999/9999 (100.0%)".length;
+
+/** Minimal progress sink: set the total, report work, finish the line. */
 export interface ProgressBar {
   setTotal(total: number): void;
   update(done: number): void;
@@ -34,7 +42,7 @@ export function createProgressBar(
 
   const formatLine = (value: number): string => {
     const percentage = total === 0 ? 0 : Math.min(1, value / total);
-    const text = `${value}/${total} (${(percentage * 100).toFixed(1)}%)`;
+    const text = `${value}/${total} (${(percentage * 100).toFixed(1)}%)`.padEnd(COUNTER_WIDTH);
     const maxWidth = Math.min(MAX_LINE_WIDTH, stream.columns || MAX_LINE_WIDTH);
     const barWidth = Math.max(0, maxWidth - text.length - 3);
     const filled = Math.round(percentage * barWidth);
@@ -65,7 +73,7 @@ export function createProgressBar(
       if (tty) {
         stream.write("\n");
       } else if (total > 0) {
-        stream.write(`${formatLine(processed)}\n`);
+        stream.write(`${formatLine(processed).trimEnd()}\n`);
       }
     },
   };

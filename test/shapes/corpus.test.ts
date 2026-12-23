@@ -28,9 +28,7 @@ describe("real-world corpus", () => {
   });
 
   it("keeps the ~pseudo separator in the id", async () => {
-    const { shapes } = await loadShapesFromFiles([
-      join(corpusSingle, "weather-storm~hover.svg"),
-    ]);
+    const { shapes } = await loadShapesFromFiles([join(corpusSingle, "weather-storm~hover.svg")]);
     assert.equal(shapes[0]?.id, "weather-storm~hover");
   });
 
@@ -59,9 +57,7 @@ describe("real-world corpus", () => {
   });
 
   it("strips editor namespaces from a real file", async () => {
-    const { shapes } = await loadShapesFromFiles([
-      join(corpusSingle, "weather-clear.svg"),
-    ]);
+    const { shapes } = await loadShapesFromFiles([join(corpusSingle, "weather-clear.svg")]);
     const [optimized] = optimizeShapes(shapes);
     assert.doesNotMatch(optimized?.innerSvg ?? "", /inkscape:/);
     assert.doesNotMatch(optimized?.innerSvg ?? "", /sodipodi:/);
@@ -97,9 +93,7 @@ describe("real-world corpus", () => {
   });
 
   it("collects dimension-less SVGs as faulty (no resvg fallback by design)", async () => {
-    const { faulty } = await loadShapesFromFiles([
-      join(cliFixtures, "without-dims.svg"),
-    ]);
+    const { faulty } = await loadShapesFromFiles([join(cliFixtures, "without-dims.svg")]);
     assert.equal(faulty.length, 1);
     assert.match(faulty[0]?.reason ?? "", /cannot determine dimensions/);
   });
@@ -112,9 +106,7 @@ describe("real-world corpus", () => {
   });
 
   it("collects invalid XML as faulty, naming the file", async () => {
-    const { faulty } = await loadShapesFromFiles([
-      join(cliFixtures, "invalid.svg"),
-    ]);
+    const { faulty } = await loadShapesFromFiles([join(cliFixtures, "invalid.svg")]);
     assert.equal(faulty.length, 1);
     assert.match(faulty[0]?.file ?? "", /invalid\.svg/);
   });

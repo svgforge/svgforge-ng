@@ -3,7 +3,8 @@
   "vcs": {
     "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": true
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
   },
   "files": {
     "ignoreUnknown": true,
@@ -12,6 +13,8 @@
       "test/**/*.ts",
       "templates/**/*",
       "examples/**/*",
+      "**/*.css",
+      "**/*.md",
       "biome.json",
       "package.json",
       "tsconfig*.json"
@@ -19,7 +22,9 @@
   },
   "formatter": {
     "enabled": true,
-    "indentStyle": "space"
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
   },
   "linter": {
     "enabled": true,
@@ -34,10 +39,14 @@
   },
   "overrides": [
     {
+      "includes": [".agents/skills/**"],
+      "formatter": { "enabled": false }
+    },
+    {
       "includes": [
         "fixtures/**",
-        "test/modes/golden/**",
-        "templates/**",
+        "test/modes/golden*/**",
+        "templates/**/*.vto",
         "examples/**/out/**"
       ],
       "formatter": { "enabled": false },

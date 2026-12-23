@@ -1,4 +1,4 @@
-import { startTagEnd } from "../../internal/xml.ts";
+import { startTagEnd } from "../../shapes/xml.ts";
 import { definePlugin } from "../types.ts";
 
 /**
@@ -18,6 +18,7 @@ function hasAriaIntent(tag: string): boolean {
   return /(?:^|\s)(?:role|aria-[a-z]+)=/.test(tag);
 }
 
+/** Insert the ARIA attributes unless the tag declares its own. */
 function patchTag(tag: string, attrs: string): string {
   return hasAriaIntent(tag) ? tag : tag.replace(/>$/, ` ${attrs}>`);
 }
@@ -26,11 +27,7 @@ function patchTag(tag: string, attrs: string): string {
  * Patches `<svg>` start tags, up to `limit`. The tag end is found
  * quote-aware, so a `>` inside an attribute value does not end it early.
  */
-function patchSvgTags(
-  markup: string,
-  attrs: string,
-  limit = Number.POSITIVE_INFINITY,
-): string {
+function patchSvgTags(markup: string, attrs: string, limit = Number.POSITIVE_INFINITY): string {
   let out = "";
   let rest = markup;
   for (let count = 0; count < limit; count++) {
@@ -58,6 +55,7 @@ function patchFigures(markup: string): string {
   return patchSvgTags(markup, FIGURE_ARIA);
 }
 
+/** Container ARIA defaults for generated markup. */
 export const ariaPlugin = definePlugin({
   name: "aria",
   hooks: {

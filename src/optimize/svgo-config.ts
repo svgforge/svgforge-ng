@@ -1,5 +1,6 @@
 import type { Config as SvgoConfig } from "svgo";
 import { loadConfig } from "svgo";
+import { errorMessage } from "../internal/errors.ts";
 import { isRecord } from "../internal/guards.ts";
 
 /**
@@ -25,11 +26,13 @@ export async function resolveSvgoOptions(
   return { ...fileConfig, ...explicit };
 }
 
+/** Discover `svgo.config.{js,mjs,cjs}` upward from `cwd`; null if none. */
 async function loadFileConfig(cwd: string): Promise<SvgoConfig | null> {
   try {
     return await loadConfig(null, cwd);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new Error(`Cannot load SVGO config: ${reason}`, { cause: error });
+    throw new Error(`Cannot load SVGO config: ${errorMessage(error)}`, {
+      cause: error,
+    });
   }
 }

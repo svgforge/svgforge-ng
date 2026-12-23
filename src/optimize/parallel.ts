@@ -1,13 +1,11 @@
 import type { Config as SvgoConfig } from "svgo";
+import { asError } from "../internal/errors.ts";
 import { isRecord } from "../internal/guards.ts";
 import type { Shape } from "../shapes/shape.ts";
-import {
-  isSerializable,
-  optimizeInWorker,
-  resolveWorkerCount,
-} from "./pool.ts";
+import { isSerializable, optimizeInWorker, resolveWorkerCount } from "./pool.ts";
 import { DEFAULT_SVGO_CONFIG } from "./svgo.ts";
 
+/** Full-run result of the parallel optimizer. */
 export interface ParallelOptimizeResult {
   readonly shapes: Shape[];
   readonly workers: number;
@@ -24,22 +22,17 @@ export const PARALLEL_MIN_BYTES = 200_000;
  * Whether worker parallelization pays off for these shapes and options.
  * Single shapes, tiny inputs and non-transferable options stay in-process.
  */
-export function shouldParallelize(
-  shapes: readonly Shape[],
-  options?: unknown,
-): boolean {
+export function shouldParallelize(shapes: readonly Shape[], options?: unknown): boolean {
   if (!isSerializable(options)) {
     return false;
   }
   if (shapes.length < 2) {
     return false;
   }
-  return (
-    shapes.reduce((sum, shape) => sum + shape.innerSvg.length, 0) >=
-    PARALLEL_MIN_BYTES
-  );
+  return shapes.reduce((sum, shape) => sum + shape.innerSvg.length, 0) >= PARALLEL_MIN_BYTES;
 }
 
+/** SVGO config for the worker: defaults merged with the user options. */
 function buildWorkerConfig(options: unknown): SvgoConfig {
   return {
     ...DEFAULT_SVGO_CONFIG,
@@ -47,12 +40,14 @@ function buildWorkerConfig(options: unknown): SvgoConfig {
   };
 }
 
+/** One streamed result: a shape or its error, keyed by input index. */
 export interface OptimizeStreamItem {
   readonly index: number;
   readonly shape?: Shape;
   readonly error?: Error;
 }
 
+/** Progress, pool size and phase switches for the stream. */
 export interface OptimizeStreamHooks {
   readonly onProgress?: (done: number, total: number) => void;
   readonly poolSize?: number;
@@ -112,10 +107,7 @@ export async function* optimizeShapesStream(
         yield { index, shape: out };
       } catch (error) {
         report();
-        yield {
-          index,
-          error: error instanceof Error ? error : new Error(String(error)),
-        };
+        yield { index, error: asError(error) };
       }
     }
     return;
@@ -125,8 +117,7 @@ export async function* optimizeShapesStream(
   const cap = Math.max(1, poolSize) * 2;
   let next = 0;
   type Settled =
-    | { ok: true; index: number; shape: Shape }
-    | { ok: false; index: number; error: Error };
+    { ok: true; index: number; shape: Shape } | { ok: false; index: number; error: Error };
   const inFlight = new Map<number, Promise<Settled>>();
   const submit = (index: number): void => {
     const shape = shapes[index] as Shape;
@@ -140,11 +131,7 @@ export async function* optimizeShapesStream(
       },
       (error: unknown) => {
         inFlight.delete(index);
-        return {
-          ok: false as const,
-          index,
-          error: error instanceof Error ? error : new Error(String(error)),
-        };
+        return { ok: false as const, index, error: asError(error) };
       },
     );
     inFlight.set(index, job);

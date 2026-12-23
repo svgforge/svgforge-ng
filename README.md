@@ -83,29 +83,33 @@ console.log(result.files); // written files
 console.log(result.warnings); // non-fatal notes from the run
 ```
 
-Small inline plugin — prefix every shape id:
+Small inline plugin — drop duplicate shapes (same viewBox and markup):
 
 ```js
 import { definePlugin, run } from "@svgforge/svgforge-ng";
 
-const prefixIds = (prefix) =>
-  definePlugin({
-    name: `prefix-ids (${prefix})`,
-    hooks: {
-      "shape:loaded": (state) => ({
+/**
+ * Keep the first shape per viewBox + markup pair, dropping exact duplicates.
+ */
+const dedupe = definePlugin({
+  name: "dedupe",
+  hooks: {
+    "shape:loaded": (state) => {
+      const seen = new Set();
+      return {
         ...state,
-        shapes: state.shapes.map((shape) => ({
-          ...shape,
-          id: `${prefix}${shape.id}`,
-        })),
-      }),
+        shapes: state.shapes.filter((shape) => {
+          const key = `${shape.viewBox}:${shape.innerSvg}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }),
+      };
     },
-  });
+  },
+});
 
-await run(
-  { inputDir: "icons", dest: "out", mode: { symbol: {} } },
-  [prefixIds("icon-")],
-);
+await run({ inputDir: "icons", dest: "out", mode: { symbol: {} } }, [dedupe]);
 ```
 
 See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, templates, SVGO configuration); a plugin tutorial and runnable examples are listed under [Docs](#docs).
@@ -161,25 +165,17 @@ node --experimental-strip-types src/cli.ts --help
 MIT
 
 [npm-url]: https://www.npmjs.com/package/@svgforge/svgforge-ng
-
 [npm-image]: https://img.shields.io/npm/v/@svgforge/svgforge-ng?logo=npm&logoColor=fff
-
 [npm-downloads]: https://img.shields.io/npm/dm/@svgforge/svgforge-ng
-
 [release-url]: https://github.com/svgforge/svgforge-ng/releases
 [release-image]: https://img.shields.io/github/v/release/svgforge/svgforge-ng?label=release&logo=github
-
 [deepwiki-url]: https://deepwiki.com/svgforge/svgforge-ng
 [deepwiki-image]: https://deepwiki.com/badge.svg
-
 [license-url]: https://github.com/svgforge/svgforge-ng/blob/main/LICENSE
 [license-image]: https://img.shields.io/npm/l/@svgforge/svgforge-ng
-
 [ci-url]: https://github.com/svgforge/svgforge-ng/actions/workflows/ci.yml?query=branch%3Amain
 [ci-image]: https://img.shields.io/github/actions/workflow/status/svgforge/svgforge-ng/ci.yml?branch=main&label=CI&logo=github
-
 [coveralls-url]: https://coveralls.io/github/svgforge/svgforge-ng?branch=main
 [coveralls-image]: https://img.shields.io/coveralls/github/svgforge/svgforge-ng/main?logo=coveralls
-
 [socket-url]: https://socket.dev/npm/package/@svgforge/svgforge-ng
 [socket-image]: https://badge.socket.dev/npm/package/@svgforge/svgforge-ng

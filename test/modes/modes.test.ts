@@ -47,10 +47,7 @@ function files(spriteFile: string, mode: string): ModeFiles {
 
 describe("renderSymbol", () => {
   it("wraps shapes in symbols", async () => {
-    const out = await renderSymbol(
-      [circle, rect],
-      files("sprite.symbol.svg", "symbol"),
-    );
+    const out = await renderSymbol([circle, rect], files("sprite.symbol.svg", "symbol"));
     assert.equal(
       out["sprite.symbol.svg"],
       `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">\n` +
@@ -69,10 +66,7 @@ describe("renderSymbol", () => {
 
 describe("renderDefs", () => {
   it("wraps shapes in groups inside defs", async () => {
-    const out = await renderDefs(
-      [circle, rect],
-      files("sprite.defs.svg", "defs"),
-    );
+    const out = await renderDefs([circle, rect], files("sprite.defs.svg", "defs"));
     assert.equal(
       out["sprite.defs.svg"],
       `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">\n` +
@@ -90,18 +84,9 @@ describe("renderDefs", () => {
       rootAttrs: { preserveAspectRatio: "none", fill: "red" },
     };
     const defs = await renderDefs([shape], files("sprite.defs.svg", "defs"));
-    assert.match(
-      defs["sprite.defs.svg"] as string,
-      /<g id="circle" fill="red">/,
-    );
-    assert.doesNotMatch(
-      defs["sprite.defs.svg"] as string,
-      /preserveAspectRatio/,
-    );
-    const symbol = await renderSymbol(
-      [shape],
-      files("sprite.symbol.svg", "symbol"),
-    );
+    assert.match(defs["sprite.defs.svg"] as string, /<g id="circle" fill="red">/);
+    assert.doesNotMatch(defs["sprite.defs.svg"] as string, /preserveAspectRatio/);
+    const symbol = await renderSymbol([shape], files("sprite.symbol.svg", "symbol"));
     assert.match(
       symbol["sprite.symbol.svg"] as string,
       /<symbol id="circle"[^>]*preserveAspectRatio="none"/,
@@ -111,10 +96,7 @@ describe("renderDefs", () => {
 
 describe("renderStack", () => {
   it("stacks nested svgs on the max viewBox", async () => {
-    const out = await renderStack(
-      [circle, rect],
-      files("sprite.stack.svg", "stack"),
-    );
+    const out = await renderStack([circle, rect], files("sprite.stack.svg", "stack"));
     assert.equal(
       out["sprite.stack.svg"],
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24"><style>:root>svg{display:none}:root>svg:target{display:block}</style>\n` +
@@ -127,10 +109,7 @@ describe("renderStack", () => {
 
 describe("renderView", () => {
   it("lays shapes out in a strip with matching views", async () => {
-    const out = await renderView(
-      [circle, rect],
-      files("sprite.view.svg", "view"),
-    );
+    const out = await renderView([circle, rect], files("sprite.view.svg", "view"));
     assert.equal(
       out["sprite.view.svg"],
       `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="24" viewBox="0 0 72 24">\n` +
@@ -153,10 +132,9 @@ describe("renderView", () => {
 describe("dims stylesheet", () => {
   it("renders dims with pseudo separator", async () => {
     const shapes = [circle, rect, { ...circle, id: "button~hover" }];
-    const { content: css } = await env.run(
-      resolve(templatePath("example/stylesheet.css.vto")),
-      { shapes: dims(shapes) },
-    );
+    const { content: css } = await env.run(resolve(templatePath("example/stylesheet.css.vto")), {
+      shapes: dims(shapes),
+    });
     assert.ok(css.includes(".svg-circle-dims {"));
     assert.ok(css.includes(".svg-button-dims:hover {"));
   });
@@ -192,34 +170,19 @@ describe("viewBox fidelity", () => {
   };
 
   it("view keeps the original viewBox on the nested svg", async () => {
-    const out = await renderView(
-      [scaled, offset],
-      files("sprite.view.svg", "view"),
-    );
+    const out = await renderView([scaled, offset], files("sprite.view.svg", "view"));
     const svg = out["sprite.view.svg"] as string;
     // nested svg maps the real coordinate system into the display-size viewport
-    assert.match(
-      svg,
-      /<svg x="0" y="0" width="24" height="24" viewBox="0 0 48 48">/,
-    );
-    assert.match(
-      svg,
-      /<svg x="24" y="0" width="100" height="100" viewBox="10 20 100 100">/,
-    );
+    assert.match(svg, /<svg x="0" y="0" width="24" height="24" viewBox="0 0 48 48">/);
+    assert.match(svg, /<svg x="24" y="0" width="100" height="100" viewBox="10 20 100 100">/);
     // fragment views and outer canvas stay in display units
     assert.match(svg, /<view id="scaled" viewBox="0 0 24 24"\/>/);
     assert.match(svg, /<view id="offset" viewBox="24 0 100 100"\/>/);
-    assert.match(
-      svg,
-      /^<svg xmlns="[^"]*" width="124" height="100" viewBox="0 0 124 100">/,
-    );
+    assert.match(svg, /^<svg xmlns="[^"]*" width="124" height="100" viewBox="0 0 124 100">/);
   });
 
   it("stack keeps the original viewBox on the nested svg", async () => {
-    const out = await renderStack(
-      [scaled, offset],
-      files("sprite.stack.svg", "stack"),
-    );
+    const out = await renderStack([scaled, offset], files("sprite.stack.svg", "stack"));
     const svg = out["sprite.stack.svg"] as string;
     assert.match(svg, /<svg id="scaled" viewBox="0 0 48 48">/);
     assert.match(svg, /<svg id="offset" viewBox="10 20 100 100">/);
@@ -234,18 +197,9 @@ describe("viewBox fidelity", () => {
     assert.equal(shape.viewBox, "0 0 48 48");
     assert.equal(shape.width, 24);
     const view = await renderView([shape], files("sprite.view.svg", "view"));
-    assert.match(
-      view["sprite.view.svg"] as string,
-      /viewBox="0 0 48 48"><circle/,
-    );
-    const stack = await renderStack(
-      [shape],
-      files("sprite.stack.svg", "stack"),
-    );
-    assert.match(
-      stack["sprite.stack.svg"] as string,
-      /viewBox="0 0 48 48"><circle/,
-    );
+    assert.match(view["sprite.view.svg"] as string, /viewBox="0 0 48 48"><circle/);
+    const stack = await renderStack([shape], files("sprite.stack.svg", "stack"));
+    assert.match(stack["sprite.stack.svg"] as string, /viewBox="0 0 48 48"><circle/);
   });
 });
 
@@ -260,10 +214,7 @@ describe("root attributes", () => {
   };
 
   it("symbol applies root attrs to the symbol", async () => {
-    const out = await renderSymbol(
-      [painted],
-      files("sprite.symbol.svg", "symbol"),
-    );
+    const out = await renderSymbol([painted], files("sprite.symbol.svg", "symbol"));
     assert.match(
       out["sprite.symbol.svg"] as string,
       /<symbol id="painted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">/,
@@ -287,10 +238,7 @@ describe("root attributes", () => {
   });
 
   it("stack applies root attrs to the nested svg", async () => {
-    const out = await renderStack(
-      [painted],
-      files("sprite.stack.svg", "stack"),
-    );
+    const out = await renderStack([painted], files("sprite.stack.svg", "stack"));
     assert.match(
       out["sprite.stack.svg"] as string,
       /<svg id="painted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">/,
@@ -302,10 +250,7 @@ describe("root attributes", () => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/></svg>';
     const shape = parseShape("line.svg", raw);
     assert.equal(shape.rootAttrs?.stroke, "currentColor");
-    const out = await renderSymbol(
-      [shape],
-      files("sprite.symbol.svg", "symbol"),
-    );
+    const out = await renderSymbol([shape], files("sprite.symbol.svg", "symbol"));
     assert.match(out["sprite.symbol.svg"] as string, /stroke="currentColor"/);
   });
 });

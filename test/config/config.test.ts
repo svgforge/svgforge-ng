@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  defineConfig,
-  resolveConfig,
-  resolveModes,
-} from "../../src/config/schema.ts";
+import { defineConfig, resolveConfig, resolveModes } from "../../src/config/schema.ts";
 
 describe("resolveConfig", () => {
   it("applies defaults", () => {
@@ -50,6 +46,12 @@ describe("resolveConfig", () => {
     assert.equal(typeof config.shape?.id?.generator, "function");
   });
 
+  it("rejects svgoOptions that is not a record", () => {
+    assert.throws(() => resolveConfig({ dest: "out", svgoOptions: "nope" }), /svgoOptions/);
+    assert.throws(() => resolveConfig({ dest: "out", svgoOptions: [1] }), /svgoOptions/);
+    assert.throws(() => resolveConfig({ dest: "out", svgoOptions: () => "nope" }), /svgoOptions/);
+  });
+
   it("rejects unknown modes", () => {
     assert.throws(() => resolveConfig({ dest: "out", mode: { css: {} } }));
   });
@@ -69,22 +71,17 @@ describe("resolveConfig", () => {
 
   it("rejects unknown nested keys", () => {
     assert.throws(
-      () =>
-        resolveConfig({ shape: { id: { separator: "--" }, transform: [] } }),
+      () => resolveConfig({ shape: { id: { separator: "--" }, transform: [] } }),
       /transform/,
     );
     assert.throws(
-      () =>
-        resolveConfig({ mode: { symbol: { sprite: "a.svg", bust: true } } }),
+      () => resolveConfig({ mode: { symbol: { sprite: "a.svg", bust: true } } }),
       /bust/,
     );
   });
 
   it("rejects the removed stylesheet option", () => {
-    assert.throws(
-      () => resolveConfig({ mode: { symbol: { stylesheet: false } } }),
-      /stylesheet/,
-    );
+    assert.throws(() => resolveConfig({ mode: { symbol: { stylesheet: false } } }), /stylesheet/);
   });
 });
 
@@ -107,9 +104,7 @@ describe("resolveModes", () => {
   });
 
   it("keeps config order", () => {
-    const modes = resolveModes(
-      resolveConfig({ mode: { view: {}, defs: {}, symbol: {} } }),
-    );
+    const modes = resolveModes(resolveConfig({ mode: { view: {}, defs: {}, symbol: {} } }));
     assert.deepEqual(
       modes.map((mode) => mode.mode),
       ["view", "defs", "symbol"],
@@ -117,9 +112,7 @@ describe("resolveModes", () => {
   });
 
   it("derives stylesheet and example names from the sprite", () => {
-    const [mode] = resolveModes(
-      resolveConfig({ mode: { symbol: { sprite: "icons.svg" } } }),
-    );
+    const [mode] = resolveModes(resolveConfig({ mode: { symbol: { sprite: "icons.svg" } } }));
     assert.equal(mode?.stylesheet, "icons.css");
     assert.equal(mode?.example, "icons.html");
   });
@@ -134,25 +127,17 @@ describe("resolveModes", () => {
   });
 
   it("disables the example with false", () => {
-    const [mode] = resolveModes(
-      resolveConfig({ mode: { view: { example: false } } }),
-    );
+    const [mode] = resolveModes(resolveConfig({ mode: { view: { example: false } } }));
     assert.equal(mode?.example, false);
   });
 
   it("rejects names that leave dest", () => {
     assert.throws(
-      () =>
-        resolveModes(
-          resolveConfig({ mode: { symbol: { sprite: "../x.svg" } } }),
-        ),
+      () => resolveModes(resolveConfig({ mode: { symbol: { sprite: "../x.svg" } } })),
       /must stay inside dest/,
     );
     assert.throws(
-      () =>
-        resolveModes(
-          resolveConfig({ mode: { symbol: { example: "/tmp/x.html" } } }),
-        ),
+      () => resolveModes(resolveConfig({ mode: { symbol: { example: "/tmp/x.html" } } })),
       /must stay inside dest/,
     );
   });

@@ -61,7 +61,9 @@ section {
   width: 100%;
   height: 144px;
   position: relative;
-  background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23fff' d='M6 0h6v6H6zM0 6h6v6H0z'/%3E%3C/svg%3E") top left repeat;
+  background: #ccc
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23fff' d='M6 0h6v6H6zM0 6h6v6H0z'/%3E%3C/svg%3E")
+    top left repeat;
   border: 1px solid #ccc;
 }
 
@@ -91,21 +93,21 @@ h1 {
 }
 
 .grid li figcaption .dims {
-  font-size: .8em;
-  opacity: .7;
+  font-size: 0.8em;
+  opacity: 0.7;
 }
 
 .grid li figcaption .meta {
   display: flex;
   align-items: center;
-  margin-top: .5em;
+  margin-top: 0.5em;
 }
 
 .grid li figcaption .meta .copy {
   display: inline-block;
   margin-left: auto;
-  padding: .05em .5em;
-  font-size: .65em;
+  padding: 0.05em 0.5em;
+  font-size: 0.65em;
   line-height: 1.5;
   color: #0f7595;
   background: #fff;
@@ -138,7 +140,7 @@ footer {
 
 footer p {
   margin: 0;
-  font-size: .7em;
+  font-size: 0.7em;
 }
 
 footer a {
@@ -148,7 +150,7 @@ footer a {
 
     </style>
     <script type="module">
-      (function () {
+      (() => {
   function onCopied(button) {
     button.classList.add("copied");
     button.textContent = "Copied";
@@ -161,9 +163,7 @@ footer a {
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-copy]");
     if (button) {
-      navigator.clipboard
-        .writeText(button.dataset.copy.trim())
-        .then(() => onCopied(button));
+      navigator.clipboard.writeText(button.dataset.copy.trim()).then(() => onCopied(button));
     }
   });
 })();
@@ -252,7 +252,7 @@ footer a {
   </section>
     
   <footer>
-    <p>Generated at Sun, 20 Dec 2026 15:27:04 GMT by <a href="https://github.com/svgforge/svgforge-ng" target="_blank" rel="noopener noreferrer">svgforge-ng</a>.</p>
+    <p>Generated at <date> by <a href="https://github.com/svgforge/svgforge-ng" target="_blank" rel="noopener noreferrer">svgforge-ng</a>.</p>
   </footer>
 
   </body>

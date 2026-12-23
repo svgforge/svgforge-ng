@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatSummary, printSummary } from "../../src/cli/report.ts";
+import { buildRunStats, formatSummary, printSummary } from "../../src/cli/report.ts";
+import { resolveConfig } from "../../src/config/schema.ts";
+import type { RunResult } from "../../src/pipeline/run.ts";
 
 const base = {
   processed: 213,
@@ -106,6 +108,63 @@ describe("formatSummary", () => {
   });
 });
 
+describe("buildRunStats", () => {
+  function makeResult(overrides: Partial<RunResult> = {}): RunResult {
+    return {
+      config: resolveConfig({ dest: "out", mode: { symbol: {} } }),
+      files: ["out/sprite.svg", "out/sprite.css", "out/sprite.html"],
+      warnings: [],
+      processed: 213,
+      excluded: 2,
+      workers: 1,
+      plugins: ["aria", "sort"],
+      faulty: [],
+      ...overrides,
+    };
+  }
+
+  it("maps a run result to summary stats", () => {
+    const stats = buildRunStats(makeResult(), Date.now() - 1000, "0.9.4");
+    assert.equal(stats.processed, 213);
+    assert.equal(stats.skipped, 2);
+    assert.deepEqual(stats.modes, [{ mode: "symbol", example: true }]);
+    assert.equal(stats.files, 3);
+    assert.deepEqual(stats.outputs, ["out/sprite.svg", "out/sprite.css", "out/sprite.html"]);
+    assert.deepEqual(stats.plugins, ["aria", "sort"]);
+    assert.equal(stats.dest, "out");
+    assert.ok(stats.elapsedMs >= 1000);
+    assert.equal(stats.cliVersion, "0.9.4");
+    assert.equal(stats.dryRun, false);
+    assert.ok(!("concurrency" in stats));
+    assert.ok(!("faulty" in stats));
+    assert.ok(!("log" in stats));
+  });
+
+  it("includes concurrency, faulty count and log path when present", () => {
+    const stats = buildRunStats(
+      makeResult({
+        workers: 3,
+        faulty: [{ file: "a.svg", reason: "invalid XML" }],
+        logFile: "out/faulty.log",
+      }),
+      Date.now(),
+      "0.9.4",
+    );
+    assert.equal(stats.concurrency, 3);
+    assert.equal(stats.faulty, 1);
+    assert.equal(stats.log, "out/faulty.log");
+  });
+
+  it("marks modes without an example", () => {
+    const stats = buildRunStats(
+      makeResult({ config: resolveConfig({ dest: "out", mode: { symbol: { example: false } } }) }),
+      Date.now(),
+      "0.9.4",
+    );
+    assert.deepEqual(stats.modes, [{ mode: "symbol", example: false }]);
+  });
+});
+
 describe("printSummary", () => {
   it("writes every formatted line to the stream", () => {
     const written: string[] = [];
@@ -116,10 +175,7 @@ describe("printSummary", () => {
       },
     } as unknown as NodeJS.WriteStream;
     printSummary({ ...base, log: "f.log", faulty: 1 }, stream);
-    assert.equal(
-      written.length,
-      formatSummary({ ...base, log: "f.log", faulty: 1 }).length,
-    );
+    assert.equal(written.length, formatSummary({ ...base, log: "f.log", faulty: 1 }).length);
     assert.ok(written.every((line) => line.endsWith("\n")));
     assert.ok(written.some((line) => line.startsWith("log")));
   });

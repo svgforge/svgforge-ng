@@ -1,14 +1,15 @@
-import type { SvgforgeConfig } from "../../config/schema.ts";
-import { isPluginEnabled } from "../settings.ts";
-import type { Plugin } from "../types.ts";
-import { ariaPlugin } from "./aria.ts";
-import { containPlugin } from "./contain.ts";
-import { manifestPlugin } from "./manifest.ts";
-import { resvgPlugin } from "./resvg.ts";
-import { sortPlugin } from "./sort.ts";
-import { titlePlugin } from "./title.ts";
+import type { SvgforgeConfig } from "../config/schema.ts";
+import { ariaPlugin } from "./builtin/aria.ts";
+import { containPlugin } from "./builtin/contain.ts";
+import { manifestPlugin } from "./builtin/manifest.ts";
+import { resvgPlugin } from "./builtin/resvg.ts";
+import { sortPlugin } from "./builtin/sort.ts";
+import { titlePlugin } from "./builtin/title.ts";
+import { typesPlugin } from "./builtin/types.ts";
+import { isPluginEnabled } from "./settings.ts";
+import type { Plugin } from "./types.ts";
 
-export { isPluginEnabled, pluginSettings } from "../settings.ts";
+export { isPluginEnabled, pluginSettings } from "./settings.ts";
 
 /**
  * Plugins that ship with svgforge and run by default. They are ordinary
@@ -23,6 +24,7 @@ export interface BuiltinPlugin {
   readonly defaultEnabled: boolean;
 }
 
+/** Shipped plugins with their default enabled state. */
 export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
   {
     name: ariaPlugin.name,
@@ -60,6 +62,12 @@ export const BUILTIN_PLUGINS: readonly BuiltinPlugin[] = [
     plugin: resvgPlugin,
     defaultEnabled: false,
   },
+  {
+    name: typesPlugin.name,
+    description: "TypeScript union of icon ids (icons.d.ts) next to the sprite",
+    plugin: typesPlugin,
+    defaultEnabled: false,
+  },
 ];
 
 /**
@@ -71,10 +79,7 @@ export function resolvePlugins(
   config: SvgforgeConfig,
   userPlugins: readonly Plugin[] = [],
 ): Plugin[] {
-  const plugins = [
-    ...BUILTIN_PLUGINS.map((entry) => entry.plugin),
-    ...userPlugins,
-  ];
+  const plugins = [...BUILTIN_PLUGINS.map((entry) => entry.plugin), ...userPlugins];
   const names = new Set<string>();
   for (const plugin of plugins) {
     if (names.has(plugin.name)) {
@@ -84,14 +89,10 @@ export function resolvePlugins(
   }
   for (const name of Object.keys(config.plugins ?? {})) {
     if (!names.has(name)) {
-      throw new Error(
-        `unknown plugin "${name}" (known: ${[...names].sort().join(", ")})`,
-      );
+      throw new Error(`unknown plugin "${name}" (known: ${[...names].sort().join(", ")})`);
     }
   }
-  const defaults = new Map(
-    BUILTIN_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]),
-  );
+  const defaults = new Map(BUILTIN_PLUGINS.map((entry) => [entry.name, entry.defaultEnabled]));
   return plugins.filter((plugin) =>
     isPluginEnabled(config, plugin.name, defaults.get(plugin.name) ?? true),
   );

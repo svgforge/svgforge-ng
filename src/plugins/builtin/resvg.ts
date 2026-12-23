@@ -1,8 +1,10 @@
-import { parseLength, startTagEnd, tagAttributes } from "../../internal/xml.ts";
+import { parseLength } from "../../shapes/values.ts";
+import { startTagEnd, tagAttributes } from "../../shapes/xml.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";
 
+/** Pixel size measured by the renderer. */
 export interface RenderedSize {
   readonly width: number;
   readonly height: number;
@@ -11,13 +13,12 @@ export interface RenderedSize {
 /** Measure an SVG source; `undefined` means "cannot measure, leave it". */
 export type Measure = (xml: string) => Promise<RenderedSize | undefined>;
 
+/** Type guard for a configured measure function. */
 function isMeasure(value: unknown): value is Measure {
   return typeof value === "function";
 }
 
-let resvgModule:
-  | Promise<typeof import("@resvg/resvg-js") | undefined>
-  | undefined;
+let resvgModule: Promise<typeof import("@resvg/resvg-js") | undefined> | undefined;
 
 /** Resolve the optional package once; a failed import stays cached too. */
 function loadResvg(): Promise<typeof import("@resvg/resvg-js") | undefined> {
@@ -33,9 +34,7 @@ function loadResvg(): Promise<typeof import("@resvg/resvg-js") | undefined> {
  * package or an unrenderable source returns `undefined`: the parser then
  * reports the file as faulty with its usual reason.
  */
-async function measureWithResvg(
-  xml: string,
-): Promise<RenderedSize | undefined> {
+async function measureWithResvg(xml: string): Promise<RenderedSize | undefined> {
   try {
     const resvg = await loadResvg();
     if (resvg === undefined) {
@@ -67,6 +66,7 @@ function rootTag(xml: string): RootTag | undefined {
   return { start, end, tag: xml.slice(start, end + 1) };
 }
 
+/** Value of `name` on a start tag, matched exactly. */
 function attr(tag: string, name: string): string | undefined {
   return tagAttributes(tag).get(name);
 }

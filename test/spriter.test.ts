@@ -99,10 +99,7 @@ describe("Spriter", () => {
     const spriter = new Spriter({ dest: "out" });
     assert.throws(() => spriter.add("", "a.svg", circle), /non-empty path/);
     assert.throws(() => spriter.add("a.svg", "", circle), /non-empty string/);
-    assert.throws(
-      () => spriter.add("a.svg", "a.svg", 42 as never),
-      /string or Buffer/,
-    );
+    assert.throws(() => spriter.add("a.svg", "a.svg", 42 as never), /string or Buffer/);
   });
 
   it("fails at compile time naming the file", async () => {
@@ -137,9 +134,7 @@ describe("Spriter", () => {
             }),
           },
         });
-      const spriter = new Spriter({ dest: dir, mode: { symbol: {} } }, [
-        tag("first"),
-      ]);
+      const spriter = new Spriter({ dest: dir, mode: { symbol: {} } }, [tag("first")]);
       const same = spriter.use(tag("second"));
       assert.equal(same, spriter);
       spriter.add("a.svg", "a.svg", circle);

@@ -12,6 +12,7 @@ const modes: Record<ModeName, Mode> = {
   view: viewMode,
 };
 
+/** Renderer for a configured mode name. */
 export function getMode(name: ModeName): Mode {
   return modes[name];
 }

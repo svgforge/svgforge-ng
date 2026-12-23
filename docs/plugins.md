@@ -20,12 +20,12 @@ read inputs → [source:loaded]
   → write files
 ```
 
-| Hook | Runs | Typical use |
-| --- | --- | --- |
-| `source:loaded` | once per input file, before parsing | rewrite the raw SVG (fill in dimensions, normalize markup) |
-| `shape:loaded` | after loading (ids assigned, titles added) | rename, filter, dedupe, reorder shapes |
-| `shape:optimized` | after SVGO/namespacing (unchanged shapes if both are off) | adjust optimized markup, collect metadata |
-| `sprite:rendered` | after all modes rendered, before writing | add/rewrite artifacts (extra files, manifests) |
+| Hook              | Runs                                                      | Typical use                                                |
+| ----------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| `source:loaded`   | once per input file, before parsing                       | rewrite the raw SVG (fill in dimensions, normalize markup) |
+| `shape:loaded`    | after loading (ids assigned, titles added)                | rename, filter, dedupe, reorder shapes                     |
+| `shape:optimized` | after SVGO/namespacing (unchanged shapes if both are off) | adjust optimized markup, collect metadata                  |
+| `sprite:rendered` | after all modes rendered, before writing                  | add/rewrite artifacts (extra files, manifests)             |
 
 ```js
 // SourceState — the source:loaded hook, once per input file
@@ -42,6 +42,7 @@ read inputs → [source:loaded]
 // HookContext — second argument, read-only
 {
   config: SvgforgeConfig,                // defaults, config file and CLI overrides merged
+  log?: (message: string) => void,       // non-fatal note → CLI output + RunResult.warnings
 }
 ```
 
@@ -62,14 +63,15 @@ Rules:
 svgforge ships plugins of its own. They use the same `Plugin` interface and
 run before your plugins, so your hooks always see their result:
 
-| Name | Default | What it does |
-| --- | --- | --- |
-| `aria` | on | container ARIA defaults: `aria-hidden="true" focusable="false"` on every sprite root (all four modes) and `aria-hidden="true"` on example figures. A tag with its own `role`/`aria-*` is left alone |
-| `manifest` | on | writes `manifest.json` next to the sprite: one entry per shape id with `viewBox`, `width`, `height`. File name via `"manifest": { "file": "meta/icons.json" }` |
-| `sort` | on | sorts shapes by id before optimizing/rendering, so output does not depend on file-system order |
-| `title` | on | prepends `<title>` with the shape id when missing; replaces the removed `shape.accessibility.autoTitle` |
-| `contain` | **off** | fits every shape onto one canvas with one uniform scale, centered (may scale up); canvas via `plugins.contain.size` (number or `{ width, height }`), default the bounding size of all shapes |
-| `resvg` | **off** | measures sources whose `width`/`height` are missing or unparseable (`em`, `%`, `pt`) with `@resvg/resvg-js`; the rendered geometry decides, so even sources without any size get dimensions. Enable with `"resvg": true` after installing it (`pnpm add @resvg/resvg-js`). Programmatic `measure(xml)` in its settings replaces the renderer |
+| Name       | Default | What it does                                                                                                                                                                                                                                                                                                                                 |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aria`     | on      | container ARIA defaults: `aria-hidden="true" focusable="false"` on every sprite root (all four modes) and `aria-hidden="true"` on example figures. A tag with its own `role`/`aria-*` is left alone                                                                                                                                          |
+| `manifest` | on      | writes `manifest.json` next to the sprite: one entry per shape id with `viewBox`, `width`, `height`. File name via `"manifest": { "file": "meta/icons.json" }`                                                                                                                                                                               |
+| `sort`     | on      | sorts shapes by id before optimizing/rendering, so output does not depend on file-system order                                                                                                                                                                                                                                               |
+| `title`    | on      | prepends `<title>` with the shape id when missing; replaces the removed `shape.accessibility.autoTitle`                                                                                                                                                                                                                                      |
+| `contain`  | **off** | fits every shape onto one canvas with one uniform scale, centered (may scale up); canvas via `plugins.contain.size` (number or `{ width, height }`), default the bounding size of all shapes                                                                                                                                                 |
+| `resvg`    | **off** | measures sources whose `width`/`height` are missing or unparseable (`em`, `%`, `pt`) with `@resvg/resvg-js`; the rendered geometry decides, so even sources without any size get dimensions. Enable with `"resvg": true` after installing it (`pnpm add @resvg/resvg-js`). Programmatic `measure(xml)` in its settings replaces the renderer |
+| `types`    | **off** | writes `icons.d.ts` next to the sprite: `export type IconId = "a" \| "b"`, so TypeScript consumers get autocomplete for icon names. File name via `"types": { "file": "meta/icons.d.ts" }`                                                                                                                                                   |
 
 Toggle them (or any plugin passed to `run()`) by name in the config file. The
 name is the plugin's id and the namespace for its settings:
@@ -77,7 +79,7 @@ name is the plugin's id and the namespace for its settings:
 ```jsonc
 {
   "plugins": {
-    "aria": false              // shorthand, or: { "enabled": false }
+    "aria": false // shorthand, or: { "enabled": false }
   }
 }
 ```
@@ -122,13 +124,13 @@ generated files** → `sprite:rendered`.
 
 Shape fields you can rewrite (all `readonly`, replace via spread):
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | `string` | must stay a valid fragment id: Unicode letters/digits plus `_.:~-`, no leading digit |
-| `viewBox` | `string` | e.g. `"0 0 24 24"` |
-| `width` / `height` | `number` | used by dims stylesheets and examples |
-| `innerSvg` | `string` | markup inside the root `<svg>`, already validated |
-| `rootAttrs` | `Record<string,string>` | optional; non-structural source-root attributes (`fill`, `stroke`, `class`, `role`, `aria-*`, `preserveAspectRatio`, …), applied to the sprite's per-shape root element |
+| Field              | Type                    | Notes                                                                                                                                                                   |
+| ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | `string`                | must stay a valid fragment id: Unicode letters/digits plus `_.:~-`, no leading digit                                                                                    |
+| `viewBox`          | `string`                | e.g. `"0 0 24 24"`                                                                                                                                                      |
+| `width` / `height` | `number`                | used by dims stylesheets and examples                                                                                                                                   |
+| `innerSvg`         | `string`                | markup inside the root `<svg>`, already validated                                                                                                                       |
+| `rootAttrs`        | `Record<string,string>` | optional; non-structural source-root attributes (`fill`, `stroke`, `class`, `role`, `aria-*`, `preserveAspectRatio`, …), applied to the sprite's per-shape root element |
 
 ### 3. Return the next state
 
@@ -151,10 +153,9 @@ Pass plugins to `run()` (or `new Spriter(config, plugins)` / `.use()`):
 import { run } from "@svgforge/svgforge-ng";
 import { prefixIds } from "./prefix-ids.js";
 
-const result = await run(
-  { inputDir: "assets/icons", dest: "dist", mode: { symbol: {} } },
-  [prefixIds("icon-")],
-);
+const result = await run({ inputDir: "assets/icons", dest: "dist", mode: { symbol: {} } }, [
+  prefixIds("icon-"),
+]);
 console.log(result.files);
 ```
 

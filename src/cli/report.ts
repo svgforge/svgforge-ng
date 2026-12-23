@@ -1,4 +1,6 @@
 import process from "node:process";
+import { resolveModes } from "../config/schema.ts";
+import type { RunResult } from "../pipeline/run.ts";
 
 /**
  * Longest possible summary line.
@@ -10,17 +12,18 @@ const MAX_LINE_WIDTH = 80;
  */
 const LABEL_WIDTH = 10;
 
+/** Truncate a line to the summary width with an ellipsis. */
 function fit(line: string): string {
-  return line.length <= MAX_LINE_WIDTH
-    ? line
-    : `${line.slice(0, MAX_LINE_WIDTH - 1)}…`;
+  return line.length <= MAX_LINE_WIDTH ? line : `${line.slice(0, MAX_LINE_WIDTH - 1)}…`;
 }
 
+/** One mode row of the summary. */
 export interface SummaryMode {
   readonly mode: string;
   readonly example: boolean;
 }
 
+/** Everything the end-of-run summary can show. */
 export interface SummaryStats {
   readonly processed: number;
   readonly skipped?: number;
@@ -40,6 +43,7 @@ export interface SummaryStats {
   readonly log?: string;
 }
 
+/** One-line mode description with its example state. */
 function describeMode(mode: SummaryMode): string {
   return `${mode.mode} (example: ${mode.example ? "yes" : "no"})`;
 }
@@ -56,21 +60,12 @@ export function formatSummary(stats: SummaryStats): string[] {
     .join(", ");
   const excluded = extras === "" ? "" : ` (${extras})`;
   const modes = (stats.modes ?? []).map(describeMode);
-  const versionRow = stats.cliVersion
-    ? [["version", `svgforge-ng ${stats.cliVersion}`]]
-    : [];
+  const versionRow = stats.cliVersion ? [["version", `svgforge-ng ${stats.cliVersion}`]] : [];
   const logRow =
     stats.log !== undefined
-      ? [
-          [
-            "log",
-            `${stats.log}${stats.faulty ? ` (${stats.faulty} faulty)` : ""}`,
-          ],
-        ]
+      ? [["log", `${stats.log}${stats.faulty ? ` (${stats.faulty} faulty)` : ""}`]]
       : [];
-  const concurrency = stats.concurrency
-    ? ` (concurrency ${stats.concurrency})`
-    : "";
+  const concurrency = stats.concurrency ? ` (concurrency ${stats.concurrency})` : "";
   const modeRows: string[][] =
     modes.length === 0
       ? [["modes", "none"]]
@@ -83,17 +78,42 @@ export function formatSummary(stats: SummaryStats): string[] {
     ["shapes", `${stats.processed} processed${excluded}`],
     ...modeRows,
     ...pluginRow,
-    [
-      "output",
-      `${stats.files} file${stats.files === 1 ? "" : "s"} → ${stats.dest}`,
-    ],
+    ["output", `${stats.files} file${stats.files === 1 ? "" : "s"} → ${stats.dest}`],
     ...logRow,
     ["elapsed", `${(stats.elapsedMs / 1000).toFixed(2)}s${concurrency}`],
     ...versionRow,
   ];
-  return entries.map(([label, value]) =>
-    fit(`${label?.padEnd(LABEL_WIDTH)}${value}`),
-  );
+  return entries.map(([label, value]) => fit(`${label?.padEnd(LABEL_WIDTH)}${value}`));
+}
+
+/**
+ * Build the end-of-run summary stats from a `RunResult` and start time.
+ * Extracted from `cli.ts` so the CLI stays thin.
+ */
+export function buildRunStats(
+  result: RunResult,
+  startedAt: number,
+  cliVersion: string,
+): SummaryStats {
+  const stats: SummaryStats = {
+    processed: result.processed,
+    skipped: result.excluded,
+    modes: resolveModes(result.config).map((output) => ({
+      mode: output.mode,
+      example: output.example !== false,
+    })),
+    files: result.files.length,
+    outputs: result.files,
+    plugins: result.plugins,
+    dest: result.config.dest,
+    elapsedMs: Date.now() - startedAt,
+    cliVersion,
+    dryRun: result.config.dryRun,
+    ...(result.workers > 1 ? { concurrency: result.workers } : {}),
+    ...(result.faulty.length > 0 ? { faulty: result.faulty.length } : {}),
+    ...(result.logFile !== undefined ? { log: result.logFile } : {}),
+  };
+  return stats;
 }
 
 /**

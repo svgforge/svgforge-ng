@@ -1,35 +1,23 @@
 import { DOMParser } from "@xmldom/xmldom";
-import {
-  eachAttribute,
-  parseLength,
-  readViewBox,
-  serializeChildNodes,
-  startTagEnd,
-  stripNamespaceDeclarations,
-  tagAttributes,
-  unescapeXmlAttr,
-} from "../internal/xml.ts";
 import type { Shape, ShapeIdConfig } from "./shape.ts";
 import { DEFAULT_SHAPE_ID, ShapeError, shapeId } from "./shape.ts";
+import { parseLength, readViewBox } from "./values.ts";
+import { startTagEnd, stripNamespaceDeclarations, tagAttributes, unescapeXmlAttr } from "./xml.ts";
+import { eachAttribute, serializeChildNodes } from "./xml-dom.ts";
 
 /**
  * Root attributes handled elsewhere (dimensions, identity, namespaces) or
  * irrelevant to the sprite; everything else on the source `<svg>` is kept as
  * `rootAttrs` so root-level paint/stroke/aria/class survive.
  */
-const STRUCTURAL_ROOT_ATTRS = new Set([
-  "xmlns",
-  "viewBox",
-  "width",
-  "height",
-  "id",
-  "version",
-]);
+const STRUCTURAL_ROOT_ATTRS = new Set(["xmlns", "viewBox", "width", "height", "id", "version"]);
 
+/** Whether a root attribute is handled separately. */
 function isStructuralAttr(name: string): boolean {
   return STRUCTURAL_ROOT_ATTRS.has(name) || name.startsWith("xmlns:");
 }
 
+/** Parse XML, collecting parser problems instead of throwing. */
 function parseXml(file: string, xml: string, problems: string[]) {
   try {
     return new DOMParser({
@@ -38,13 +26,11 @@ function parseXml(file: string, xml: string, problems: string[]) {
       },
     }).parseFromString(xml, "image/svg+xml");
   } catch (error) {
-    throw new ShapeError(
-      file,
-      error instanceof Error ? error.message : String(error),
-    );
+    throw new ShapeError(file, error instanceof Error ? error.message : String(error));
   }
 }
 
+/** Parse and validate the root element, or throw a ShapeError. */
 function parseDocument(file: string, xml: string) {
   const problems: string[] = [];
   const doc = parseXml(file, xml, problems);
@@ -58,6 +44,7 @@ function parseDocument(file: string, xml: string) {
   return root;
 }
 
+/** Parse a standalone SVG document into a shape. */
 export function parseShape(file: string, xml: string): Shape {
   return parseNamedShape(file, file, DEFAULT_SHAPE_ID, xml);
 }
@@ -85,8 +72,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
   const attrHeight = parseLength(attr("height") ?? null);
   const width = attrWidth ?? box?.width ?? shape.width;
   const height = attrHeight ?? box?.height ?? shape.height;
-  const viewBox =
-    rawViewBox ?? (box ? `0 0 ${box.width} ${box.height}` : shape.viewBox);
+  const viewBox = rawViewBox ?? (box ? `0 0 ${box.width} ${box.height}` : shape.viewBox);
   // Root namespace declarations come from the SVGO output root (post-strip),
   // not from the input: editor prefixes are already gone here.
   const rootNamespaces: Record<string, string> = {};
@@ -112,6 +98,7 @@ export function parseOptimizedShape(shape: Shape, xml: string): Shape {
   };
 }
 
+/** Parse an SVG source under an explicit name and id config. */
 export function parseNamedShape(
   file: string,
   name: string,
@@ -125,10 +112,7 @@ export function parseNamedShape(
   const width = attrWidth ?? box?.width;
   const height = attrHeight ?? box?.height;
   if (width === undefined || height === undefined) {
-    throw new ShapeError(
-      file,
-      "cannot determine dimensions (need viewBox or width/height)",
-    );
+    throw new ShapeError(file, "cannot determine dimensions (need viewBox or width/height)");
   }
 
   const innerSvg = serializeChildNodes(root);

@@ -29,22 +29,14 @@ describe("runHook", () => {
         },
       },
     });
-    const result = await runHook(
-      [first, second],
-      "shape:loaded",
-      empty,
-      context,
-    );
+    const result = await runHook([first, second], "shape:loaded", empty, context);
     assert.deepEqual(seen, ["first", "second"]);
     assert.deepEqual(result.artifacts, { "a.txt": "a", "b.txt": "b" });
   });
 
   it("skips plugins without the hook", async () => {
     const plugin = definePlugin({ name: "other", hooks: {} });
-    assert.equal(
-      await runHook([plugin], "shape:loaded", empty, context),
-      empty,
-    );
+    assert.equal(await runHook([plugin], "shape:loaded", empty, context), empty);
   });
 
   it("wraps plugin errors with plugin and hook", async () => {
@@ -63,10 +55,7 @@ describe("runHook", () => {
     assert.ok(error instanceof PluginError);
     assert.equal(error.plugin, "bad");
     assert.equal(error.hook, "shape:loaded");
-    assert.match(
-      error.message,
-      /Plugin "bad" failed in hook "shape:loaded" \(boom\)/,
-    );
+    assert.match(error.message, /Plugin "bad" failed in hook "shape:loaded" \(boom\)/);
     assert.equal((error.cause as Error).message, "boom");
   });
 
@@ -89,9 +78,6 @@ describe("runHook", () => {
 
 describe("definePlugin", () => {
   it("rejects empty names", () => {
-    assert.throws(
-      () => definePlugin({ name: "", hooks: {} }),
-      /must have a name/,
-    );
+    assert.throws(() => definePlugin({ name: "", hooks: {} }), /must have a name/);
   });
 });

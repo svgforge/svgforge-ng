@@ -43,10 +43,7 @@ describe("resolveSvgoOptions", () => {
   it("discovers a CommonJS svgo.config.js", async () => {
     const dir = await makeTempDir("svgforge-svgo-cjs-");
     try {
-      await writeFile(
-        join(dir, "svgo.config.js"),
-        "module.exports = { multipass: true };\n",
-      );
+      await writeFile(join(dir, "svgo.config.js"), "module.exports = { multipass: true };\n");
       assert.deepEqual(await resolveSvgoOptions(undefined, dir), {
         multipass: true,
       });
@@ -87,10 +84,7 @@ describe("resolveSvgoOptions", () => {
         dest: "out",
         mode: { symbol: { example: false } },
       });
-      const sprite = await readFile(
-        join(dir, "out", "sprite.symbol.svg"),
-        "utf8",
-      );
+      const sprite = await readFile(join(dir, "out", "sprite.symbol.svg"), "utf8");
       assert.match(sprite, /<title>circle<\/title>/);
     } finally {
       process.chdir(cwd);

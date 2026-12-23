@@ -1,6 +1,8 @@
 import { parseArgs } from "node:util";
+import { isRecord } from "../internal/guards.ts";
 import { buildParseOptions, FLAGS } from "./flags.ts";
 
+/** Flags and positionals of one CLI invocation. */
 export interface ParsedCli {
   /** Config overrides derived from flags with a `configPath`. */
   readonly configOverrides: Record<string, unknown>;
@@ -33,21 +35,13 @@ const EMPTY: ParsedCli = {
  * prototype-pollution vector if a path ever becomes dynamic.
  */
 function assertOwnSegment(segment: string): void {
-  if (
-    segment === "__proto__" ||
-    segment === "constructor" ||
-    segment === "prototype"
-  ) {
+  if (segment === "__proto__" || segment === "constructor" || segment === "prototype") {
     throw new Error(`refusing prototype segment "${segment}" in a config path`);
   }
 }
 
 /** Assign `value` at the dotted `path` of `target`, creating objects as needed. */
-export function setPath(
-  target: Record<string, unknown>,
-  path: string,
-  value: unknown,
-): void {
+export function setPath(target: Record<string, unknown>, path: string, value: unknown): void {
   const parts = path.split(".");
   for (const part of parts) {
     assertOwnSegment(part);
@@ -56,7 +50,7 @@ export function setPath(
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i] as string;
     const next = cur[part];
-    if (typeof next !== "object" || next === null || Array.isArray(next)) {
+    if (!isRecord(next)) {
       cur[part] = {};
     }
     cur = cur[part] as Record<string, unknown>;
@@ -64,6 +58,7 @@ export function setPath(
   cur[parts[parts.length - 1] as string] = value;
 }
 
+/** Parse argv into config overrides, inputs and runtime switches. */
 export function parseCliArgs(argv: string[]): ParsedCli {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -85,9 +80,7 @@ export function parseCliArgs(argv: string[]): ParsedCli {
     if (flag.choices === undefined) continue;
     const value = values[flag.name];
     if (typeof value === "string" && !flag.choices.includes(value)) {
-      throw new Error(
-        `option "--${flag.name}" must be one of: ${flag.choices.join(", ")}`,
-      );
+      throw new Error(`option "--${flag.name}" must be one of: ${flag.choices.join(", ")}`);
     }
   }
 
@@ -106,14 +99,11 @@ export function parseCliArgs(argv: string[]): ParsedCli {
 
   // `--mode` replaces the config-file mode map (default file names).
   const modes =
-    Array.isArray(values.mode) && values.mode.length > 0
-      ? (values.mode as string[])
-      : undefined;
+    Array.isArray(values.mode) && values.mode.length > 0 ? (values.mode as string[]) : undefined;
 
   return {
     configOverrides,
-    variablesPath:
-      typeof values.variables === "string" ? values.variables : undefined,
+    variablesPath: typeof values.variables === "string" ? values.variables : undefined,
     runtime: { quiet: values.quiet === true, json: values.json === true },
     positionals,
     configPath: typeof values.config === "string" ? values.config : undefined,

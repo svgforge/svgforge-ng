@@ -5,11 +5,7 @@ import { after, describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { optimizeShapesParallel } from "../../src/optimize/parallel.ts";
-import {
-  optimizeInWorker,
-  prewarmPool,
-  terminatePool,
-} from "../../src/optimize/pool.ts";
+import { optimizeInWorker, prewarmPool, terminatePool } from "../../src/optimize/pool.ts";
 import type { Shape } from "../../src/shapes/shape.ts";
 
 const runNode = promisify(execFile);
@@ -31,10 +27,7 @@ describe("worker pool lifecycle", () => {
   it("rejects running and queued tasks when the pool terminates", async () => {
     await terminatePool();
     const settle = (index: number) =>
-      optimizeInWorker(
-        { index, shape: big(`t${index}`), config: null, namespace: false },
-        1,
-      ).then(
+      optimizeInWorker({ index, shape: big(`t${index}`), config: null, namespace: false }, 1).then(
         () => undefined,
         (error: unknown) => error as Error,
       );
@@ -61,9 +54,7 @@ describe("worker pool lifecycle", () => {
   });
 
   it("spawns workers when the process runs from node -e", async () => {
-    const poolUrl = pathToFileURL(
-      join(import.meta.dirname, "../../src/optimize/pool.ts"),
-    ).href;
+    const poolUrl = pathToFileURL(join(import.meta.dirname, "../../src/optimize/pool.ts")).href;
     const script = `
       const { optimizeInWorker, terminatePool } = await import(${JSON.stringify(poolUrl)});
       const shape = { id: "a", viewBox: "0 0 8 8", width: 8, height: 8, innerSvg: "<circle/>" };
@@ -84,13 +75,9 @@ describe("worker pool lifecycle", () => {
   it("prewarms workers up to the target size", async () => {
     await terminatePool();
     prewarmPool(2);
-    const result = await optimizeShapesParallel(
-      [big("a"), big("b")],
-      undefined,
-      {
-        poolSize: 2,
-      },
-    );
+    const result = await optimizeShapesParallel([big("a"), big("b")], undefined, {
+      poolSize: 2,
+    });
     assert.equal(result.parallel, true);
     assert.equal(result.workers, 2);
   });

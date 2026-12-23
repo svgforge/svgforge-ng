@@ -5,12 +5,8 @@ import { describe, it } from "node:test";
 import { repoRoot } from "./helpers.ts";
 
 const distReady = existsSync(join(repoRoot(), "dist", "index.js"));
-const facade = distReady
-  ? await import("../dist/index.js")
-  : ({} as Record<string, unknown>);
-const advanced = distReady
-  ? await import("../dist/advanced.js")
-  : ({} as Record<string, unknown>);
+const facade = distReady ? await import("../dist/index.js") : ({} as Record<string, unknown>);
+const advanced = distReady ? await import("../dist/advanced.js") : ({} as Record<string, unknown>);
 
 describe("public surface", { skip: !distReady && "dist not built" }, () => {
   it("exposes the facade entry", () => {

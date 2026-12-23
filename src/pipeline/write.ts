@@ -1,7 +1,12 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { ensureDir } from "./fs.ts";
 
+/** Create `path` recursively; a no-op when it already exists. */
+export async function ensureDir(path: string): Promise<void> {
+  await mkdir(path, { recursive: true });
+}
+
+/** Write artifact name/content pairs below `dest`; returns the written paths. */
 export async function writeArtifacts(
   dest: string,
   artifacts: Readonly<Record<string, string>>,

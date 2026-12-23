@@ -5,9 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.9.4
 
 - Breaking: template data `attrs` is now `[name, value]` pairs; custom templates must loop over them instead of `|> safe`.
+- `types` built-in plugin (off by default): writes `icons.d.ts` with the union of shape ids.
+- Plugin context gets an optional `log` callback; its lines are printed by the CLI and returned in `RunResult.warnings`.
+- `svgoOptions` must be an object; other values are rejected by config validation.
+- Clear errors when `inputDir` or `dest` is not a directory.
+- Glob `./` marker keeps its base with a leading `./` anchor; `../` without a marker strips nothing.
+- JSONC configs accept trailing commas followed by comments.
 
 ## 0.9.3
 
@@ -67,4 +73,3 @@ Thanks to @KodYazicam for the first contribution (root-attribute parsing, [#13](
   like the other template paths.
 - Template includes resolve absolute paths as-is, `./` paths relative to the
   including template, and bare paths against the working directory.
-

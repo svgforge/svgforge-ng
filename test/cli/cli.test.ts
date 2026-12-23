@@ -13,13 +13,9 @@ function cli(...args: string[]): {
   stdout: string;
   stderr: string;
 } {
-  const result = spawnSync(
-    process.execPath,
-    [join(repoRoot(), "dist", "cli.js"), ...args],
-    {
-      encoding: "utf8",
-    },
-  );
+  const result = spawnSync(process.execPath, [join(repoRoot(), "dist", "cli.js"), ...args], {
+    encoding: "utf8",
+  });
   return {
     status: result.status ?? -1,
     stdout: result.stdout,
@@ -27,10 +23,7 @@ function cli(...args: string[]): {
   };
 }
 
-async function writeConfig(
-  dir: string,
-  config: Record<string, unknown>,
-): Promise<string> {
+async function writeConfig(dir: string, config: Record<string, unknown>): Promise<string> {
   const file = join(dir, "svgforge.json");
   await writeFile(file, JSON.stringify(config));
   return file;
@@ -40,14 +33,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
   it("builds from a directory with progress and summary", async () => {
     const out = await makeTempDir("svgforge-cli-");
     try {
-      const result = cli(
-        fixtureDir(),
-        "--dest",
-        out,
-        "--mode",
-        "symbol",
-        "--no-svgo",
-      );
+      const result = cli(fixtureDir(), "--dest", out, "--mode", "symbol", "--no-svgo");
       assert.equal(result.status, 0);
       assert.equal(result.stdout, "");
       assert.match(result.stderr, /4\/4 \(100\.0%\)/);
@@ -111,14 +97,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
         svgo: false,
         shape: { id: { separator: "__" } },
       });
-      const result = cli(
-        "--config",
-        config,
-        "--dest",
-        flagged,
-        "--shape-id-generator",
-        "icon-%s",
-      );
+      const result = cli("--config", config, "--dest", flagged, "--shape-id-generator", "icon-%s");
       assert.equal(result.status, 0);
       const svg = await readFile(join(flagged, "sprite.symbol.svg"), "utf8");
       assert.match(svg, /id="icon-circle"/);
@@ -193,14 +172,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
   it("expands glob patterns relative to the ./ marker", async () => {
     const out = await makeTempDir("svgforge-glob-");
     try {
-      const result = cli(
-        `${fixtureDir()}/./*.svg`,
-        "--dest",
-        out,
-        "--mode",
-        "symbol",
-        "--no-svgo",
-      );
+      const result = cli(`${fixtureDir()}/./*.svg`, "--dest", out, "--mode", "symbol", "--no-svgo");
       assert.equal(result.status, 0);
       const svg = await readFile(join(out, "sprite.symbol.svg"), "utf8");
       assert.match(svg, /id="circle"/);
@@ -303,15 +275,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
         svgo: false,
         templates: { example: { symbol: shell } },
       });
-      const result = cli(
-        fixtureDir(),
-        "--dest",
-        out,
-        "--config",
-        config,
-        "--variables",
-        vars,
-      );
+      const result = cli(fixtureDir(), "--dest", out, "--config", config, "--variables", vars);
       assert.equal(result.status, 0);
       const html = await readFile(join(out, "sprite.symbol.html"), "utf8");
       assert.match(html, /acme/);
@@ -351,14 +315,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
   it("supports dry-run with json output", async () => {
     const out = await makeTempDir("svgforge-json-");
     await removeDir(out);
-    const result = cli(
-      "--dry-run",
-      "--json",
-      fixtureDir(),
-      "--dest",
-      out,
-      "--no-svgo",
-    );
+    const result = cli("--dry-run", "--json", fixtureDir(), "--dest", out, "--no-svgo");
     assert.equal(result.status, 0);
     const summary = JSON.parse(result.stdout) as {
       files: number;
@@ -397,15 +354,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
         "--symbol-render-css",
         "--ignore=**/x.svg",
       ]) {
-        const result = cli(
-          fixtureDir(),
-          "--dest",
-          out,
-          "--mode",
-          "symbol",
-          "--no-svgo",
-          flag,
-        );
+        const result = cli(fixtureDir(), "--dest", out, "--mode", "symbol", "--no-svgo", flag);
         assert.notEqual(result.status, 0, `expected ${flag} to be rejected`);
         assert.match(result.stderr, /Unknown option|unknown option/i);
       }
@@ -419,13 +368,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     const out = join(dir, "out");
     try {
       await writeFile(join(dir, "bad.svg"), "<not svg");
-      const result = cli(
-        join(dir, "bad.svg"),
-        "--dest",
-        out,
-        "--mode",
-        "symbol",
-      );
+      const result = cli(join(dir, "bad.svg"), "--dest", out, "--mode", "symbol");
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, /bad\.svg/);
       assert.ok(!existsSync(join(out, "sprite.symbol.svg")));
@@ -442,13 +385,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
         join(dir, "nodims.svg"),
         '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>',
       );
-      const result = cli(
-        join(dir, "nodims.svg"),
-        "--dest",
-        out,
-        "--mode",
-        "symbol",
-      );
+      const result = cli(join(dir, "nodims.svg"), "--dest", out, "--mode", "symbol");
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, /nodims\.svg/);
       assert.match(result.stderr, /cannot determine dimensions/);
@@ -462,20 +399,10 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     const out = join(dir, "out");
     const log = join(dir, "faulty.log");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       await writeFile(join(dir, "bad.svg"), "<not svg");
-      const result = cli(
-        dir,
-        "--dest",
-        out,
-        "--mode",
-        "symbol",
-        "--no-svgo",
-        "--log-file",
-        log,
-      );
+      const result = cli(dir, "--dest", out, "--mode", "symbol", "--no-svgo", "--log-file", log);
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, /Cannot load 1 file\(s\)/);
       assert.match(result.stderr, new RegExp(`log: ${log}`));
@@ -491,8 +418,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     const out = join(dir, "out");
     const log = join(dir, "faulty.log");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "good.svg"), svg);
       await writeFile(join(dir, "bad.svg"), "<not svg");
       const result = cli(
@@ -511,8 +437,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
       assert.match(result.stderr, /- "[^"]*bad\.svg"; /);
       // warnings trail the summary, they do not split progress and result
       assert.ok(
-        result.stderr.indexOf("warning: skipped") >
-          result.stderr.indexOf("shapes    1 processed"),
+        result.stderr.indexOf("warning: skipped") > result.stderr.indexOf("shapes    1 processed"),
         "expected warnings after the summary",
       );
       assert.ok(existsSync(join(out, "sprite.symbol.svg")));
@@ -575,8 +500,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     const dir = await makeTempDir("svgforge-nonsvg-");
     const out = join(dir, "out");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "a.svg"), svg);
       await writeFile(join(dir, "notes.txt"), "hello");
       const result = cli(
@@ -613,15 +537,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
   it("suppresses progress and summary with --quiet", async () => {
     const out = await makeTempDir("svgforge-quiet-");
     try {
-      const result = cli(
-        fixtureDir(),
-        "--dest",
-        out,
-        "--mode",
-        "symbol",
-        "--no-svgo",
-        "--quiet",
-      );
+      const result = cli(fixtureDir(), "--dest", out, "--mode", "symbol", "--no-svgo", "--quiet");
       assert.equal(result.status, 0);
       assert.equal(result.stderr, "");
       assert.equal(result.stdout, "");
@@ -653,8 +569,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     const dir = await makeTempDir("svgforge-sanitizecli-");
     const out = join(dir, "out");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "app+rss.svg"), svg);
       await writeFile(join(dir, "Straße Ärg.svg"), svg);
       const result = cli(
@@ -679,8 +594,7 @@ describe("cli", { skip: !hasDist && "dist not built" }, () => {
     const dir = await makeTempDir("svgforge-plus-");
     const out = join(dir, "out");
     try {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>';
       await writeFile(join(dir, "app+rss.svg"), svg);
       const result = cli(dir, "--dest", out, "--mode", "symbol", "--no-svgo");
       assert.notEqual(result.status, 0);

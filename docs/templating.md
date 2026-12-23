@@ -7,12 +7,12 @@ mode.
 
 ## Which template renders what
 
-| Config key   | Default                       | Rendered                            | Receives            |
-| ------------ | ----------------------------- | ----------------------------------- | ------------------- |
-| `sprite`     | `sprites/<mode>.vto`          | once per mode                       | sprite data         |
-| `stylesheet` | `example/stylesheet.css.vto`  | once per mode                       | dims data           |
-| `example`    | `example.vto`                 | once per mode                       | page data           |
-| `figure`     | `figures/<mode>.vto`          | once per shape, from the example    | shape data          |
+| Config key   | Default                      | Rendered                         | Receives    |
+| ------------ | ---------------------------- | -------------------------------- | ----------- |
+| `sprite`     | `sprites/<mode>.vto`         | once per mode                    | sprite data |
+| `stylesheet` | `example/stylesheet.css.vto` | once per mode                    | dims data   |
+| `example`    | `example.vto`                | once per mode                    | page data   |
+| `figure`     | `figures/<mode>.vto`         | once per shape, from the example | shape data  |
 
 `templates` is a config object of four per-mode maps:
 
@@ -30,12 +30,12 @@ mode.
 
 ## Paths and includes
 
-| Path form                       | Resolves against                        |
-| ------------------------------- | --------------------------------------- |
-| `./theme/parts/overview.vto`    | working directory (like config paths)   |
-| `./partial.vto` in a template   | the including template's directory      |
-| `partial.vto` in a template     | working directory                       |
-| `/abs/path.vto`                 | as-is                                   |
+| Path form                     | Resolves against                      |
+| ----------------------------- | ------------------------------------- |
+| `./theme/parts/overview.vto`  | working directory (like config paths) |
+| `./partial.vto` in a template | the including template's directory    |
+| `partial.vto` in a template   | working directory                     |
+| `/abs/path.vto`               | as-is                                 |
 
 The pipeline passes `figure` to the example shell as an absolute path.
 
@@ -45,44 +45,47 @@ The pipeline passes `figure` to the example shell as an absolute path.
   you come from Twig/Jinja: `{% … %}` is not Vento syntax.
 - Autoescape is on. Use `|> safe` for markup you built yourself:
   `{{ shape.innerSvg |> safe }}`.
+- Attribute values are escaped by Vento: `attrs` is a `[name, value]` array,
+  render it with
+  `{{ for [name, value] of s.attrs }} {{ name }}="{{ value }}"{{ /for }}`.
 - Layouts, slots, includes, imports, and pipes work as documented by Vento.
 
 ## Data
 
 ### Sprite
 
-| Key              | Value                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `shapes`         | `{ id, viewBox, width, height, inner, x? }[]` (`inner` is raw SVG; `x` is a view-strip offset string)   |
-| `width`, `height` | sprite dimensions (stack/view)                                                                        |
+| Key               | Value                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shapes`          | `{ id, viewBox, attrs, width, height, inner, x? }[]` (`attrs` is `[name, value][]`; `inner` is raw SVG; `x` is a view-strip offset string) |
+| `width`, `height` | sprite dimensions (stack/view)                                                                                                             |
 
 ### Stylesheet
 
-| Key      | Value                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------ |
-| `shapes` | `{ id, width, height, cssId, pseudo }[]` — `cssId` is CSS-escaped base id, `pseudo` is `:state` or empty |
+| Key      | Value                                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| `shapes` | `{ id, width, height, cssId, pseudoClass }[]` — `cssId` is the base id, `pseudoClass` is `:state` or empty |
 
 ### Example page
 
-| Key          | Value                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------- |
-| `title`      | `"<mode> sprite preview"`                                                                     |
-| `shapes`     | `{ id, viewBox, width, height, innerSvg }[]` (`innerSvg` is raw SVG)                          |
-| `mode`       | mode name                                                                                     |
-| `spriteFile` | sprite URL relative to the HTML file                                                          |
-| `cssFile`    | stylesheet URL relative to the HTML file                                                      |
-| `figure`     | absolute path of the figure template (include it)                                             |
-| `date`       | build date (`toUTCString`)                                                                    |
-| `variables`  | every config `variables` key, merged into the data                                            |
+| Key          | Value                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `title`      | `"<mode> sprite preview"`                                                                |
+| `shapes`     | `{ id, viewBox, width, height, innerSvg, cssId, pseudoClass }[]` (`innerSvg` is raw SVG) |
+| `mode`       | mode name                                                                                |
+| `spriteFile` | sprite URL relative to the HTML file                                                     |
+| `cssFile`    | stylesheet URL relative to the HTML file                                                 |
+| `figure`     | absolute path of the figure template (include it)                                        |
+| `date`       | build date (`toUTCString`)                                                               |
+| `variables`  | every config `variables` key, merged into the data                                       |
 
 ### Figure
 
-| Key          | Value                                                          |
-| ------------ | -------------------------------------------------------------- |
-| `shape`      | one shape object (`id`, `viewBox`, `width`, `height`, `innerSvg`) |
-| `spriteFile` | sprite URL relative to the HTML file                           |
-| `mode`       | mode name                                                      |
-| `cssFile`    | stylesheet URL relative to the HTML file                       |
+| Key          | Value                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `shape`      | one shape object (`id`, `viewBox`, `width`, `height`, `innerSvg`, `cssId`, `pseudoClass`) |
+| `spriteFile` | sprite URL relative to the HTML file                                                      |
+| `mode`       | mode name                                                                                 |
+| `cssFile`    | stylesheet URL relative to the HTML file                                                  |
 
 ## Example: branded icon overview
 

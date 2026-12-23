@@ -20,11 +20,13 @@ class TemplateLoader extends FileLoader {
   }
 }
 
+/** Shared Vento environment: autoescape on, project-aware loader. */
 export const env = createVento({
   includes: new TemplateLoader(),
   autoescape: true,
 });
 
+/** Inputs for the example page template. */
 export interface HtmlFiles {
   readonly spriteFile: string;
   readonly cssFile: string;
@@ -40,6 +42,7 @@ function relativeUrl(from: string, target: string): string {
   return relative(dirname(from), target).split(sep).join("/");
 }
 
+/** Render the example page for a mode. */
 export async function renderHtmlExample(
   mode: ModeName,
   shapes: readonly Shape[],

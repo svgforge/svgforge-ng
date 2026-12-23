@@ -45,11 +45,15 @@ const result = await run(
 // result.workers    — SVGO worker count used (1 = in-process)
 ```
 
-| Argument    | Type                                | Description                                                                                                                                                                                                |
-| ----------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `input`     | `unknown`                           | validated with `resolveConfig` (throws `zod` on misuse)                                                                                                                                                    |
-| `plugins`   | `readonly Plugin[]`                 | optional, see [Plugins](#plugins)                                                                                                                                                                          |
-| `overrides` | `{ files?, entries?, onProgress? }` | `files`: explicit paths (basenames become ids); `entries`: `{ file, name }` pairs where `name` is the id source (supports nested ids like `actions/icon.svg`); `onProgress(done, total)` progress callback |
+| Argument    | Type           | Description                                    |
+| ----------- | -------------- | ---------------------------------------------- |
+| `input`     | `unknown`      | validated with `resolveConfig` (zod on misuse) |
+| `plugins`   | `Plugin[]`     | optional, see [Plugins](#plugins)              |
+| `overrides` | `RunOverrides` | optional inputs and progress callback          |
+
+`RunOverrides` carries `files` (explicit paths, basenames become ids),
+`entries` (`{ file, name }` pairs where `name` is the id source, supports
+nested ids like `actions/icon.svg`) and `onProgress(done, total)`.
 
 `config.dryRun` resolves the file list without writing anything (this includes
 the faulty-file log).
@@ -82,13 +86,13 @@ console.log((await spriter.shapes()).map((shape) => shape.id));
 const result = await spriter.compile();
 ```
 
-| Method | Description |
-| --- | --- |
-| `new Spriter(input, plugins?)` | validated config + optional plugins |
-| `.add(file, name, svg)` | add one shape (`svg` as string or Buffer); chainable |
-| `.use(plugin)` | add a plugin for the next `compile()`; chainable |
-| `.shapes()` | inspect the loaded shapes (ids, dimensions) before compiling (plugins run at compile time) |
-| `.compile({ onProgress? }?)` | run the pipeline for all added shapes (output naming via the `mode` config) |
+| Method                         | Description                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `new Spriter(input, plugins?)` | validated config + optional plugins                                                        |
+| `.add(file, name, svg)`        | add one shape (`svg` as string or Buffer); chainable                                       |
+| `.use(plugin)`                 | add a plugin for the next `compile()`; chainable                                           |
+| `.shapes()`                    | inspect the loaded shapes (ids, dimensions) before compiling (plugins run at compile time) |
+| `.compile({ onProgress? }?)`   | run the pipeline for all added shapes (output naming via the `mode` config)                |
 
 Plugins are code; pass them to the constructor or `use()`. The JSON config
 carries data only; `defineConfig` accepts functions for programmatic use.
@@ -96,7 +100,6 @@ carries data only; `defineConfig` accepts functions for programmatic use.
 `add()` validates its arguments eagerly; shape content is parsed at
 `compile()` (or `shapes()`) time and fails there with a `FaultyFilesError`
 naming every faulty file — same fail-fast contract as `run()`.
-
 
 ### Config
 
@@ -108,24 +111,24 @@ editors autocomplete it, including function values like a custom
 Mode markup and how each sprite is consumed (`<img>`, CSS background, mask,
 `<use>`): [`modes.md`](modes.md).
 
-| Key                             | Default           | Description                                                                                                |
-| ------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `inputDir`                      | `"."`             | directory scanned recursively for `.svg` files (ignored when `overrides` are passed)                       |
-| `dest`                          | `"."`             | output directory (created incl. subdirectories); input files below it are excluded from the scan           |
-| `mode`                          | one `symbol` sprite | per-mode output settings, see below                                                                      |
-| `svgo`                          | `true`            | run SVGO optimization (`false` skips it)                                                                   |
-| `svgoOptions`                   | preset-default    | merged over a discovered `svgo.config.*`; non-serializable values force in-process optimization      |
-| `namespaceIds`                  | `true`            | prefix inner `id`s per shape (`<shapeId>--<id>`) and rewrite `url(#…)`/`href="#…"` references              |
-| `plugins`                       | plugin defaults   | toggle plugins by name: `false` disables, `{ enabled: false }` too; built-in plugins run first, your own are always added. See [plugins.md](plugins.md#built-in-plugins) for the list |
-| `shape.id.separator`            | `"--"`            | join nested directories, e.g. `actions/new.svg` → `actions--new` (empty string disables)                   |
-| `shape.id.generator`            | `"%s"`            | template string (`%s` = id, appended if missing) or a function `(name) => id`                              |
-| `shape.id.whitespace`           | `"_"`             | replacement for whitespace in file names                                                                   |
-| `shape.id.sanitize`             | `false`           | reduce each path segment to plain `[a-z0-9-]` (lowercase, folded accents, other chars → `-`); CLI `--shape-id-sanitize` |
-| `variables`                     | —                 | extra data merged into every Vento template render                                                         |
-| `templates`                     | shipped defaults  | per-mode template overrides, see below                                                                     |
-| `dryRun`                        | `false`           | resolve without writing                                                                                    |
-| `logFile`                       | —                 | write faulty inputs to this path, one `"file"; reason` line each (only when there are any)                 |
-| `continueOnError`               | `false`           | build from the valid files instead of failing; faulty inputs go to `result.faulty` and the `logFile`       |
+| Key                   | Default             | Description                                                                                                                                                                           |
+| --------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inputDir`            | `"."`               | directory scanned recursively for `.svg` files (ignored when `overrides` are passed)                                                                                                  |
+| `dest`                | `"."`               | output directory (created incl. subdirectories); input files below it are excluded from the scan                                                                                      |
+| `mode`                | one `symbol` sprite | per-mode output settings, see below                                                                                                                                                   |
+| `svgo`                | `true`              | run SVGO optimization (`false` skips it)                                                                                                                                              |
+| `svgoOptions`         | preset-default      | merged over a discovered `svgo.config.*`; non-serializable values force in-process optimization                                                                                       |
+| `namespaceIds`        | `true`              | prefix inner `id`s per shape (`<shapeId>--<id>`) and rewrite `url(#…)`/`href="#…"` references                                                                                         |
+| `plugins`             | plugin defaults     | toggle plugins by name: `false` disables, `{ enabled: false }` too; built-in plugins run first, your own are always added. See [plugins.md](plugins.md#built-in-plugins) for the list |
+| `shape.id.separator`  | `"--"`              | join nested directories, e.g. `actions/new.svg` → `actions--new` (empty string disables)                                                                                              |
+| `shape.id.generator`  | `"%s"`              | template string (`%s` = id, appended if missing) or a function `(name) => id`                                                                                                         |
+| `shape.id.whitespace` | `"_"`               | replacement for whitespace in file names                                                                                                                                              |
+| `shape.id.sanitize`   | `false`             | reduce each path segment to plain `[a-z0-9-]` (lowercase, folded accents, other chars → `-`); CLI `--shape-id-sanitize`                                                               |
+| `variables`           | —                   | extra data merged into every Vento template render                                                                                                                                    |
+| `templates`           | shipped defaults    | per-mode template overrides, see below                                                                                                                                                |
+| `dryRun`              | `false`             | resolve without writing                                                                                                                                                               |
+| `logFile`             | —                   | write faulty inputs to this path, one `"file"; reason` line each (only when there are any)                                                                                            |
+| `continueOnError`     | `false`             | build from the valid files instead of failing; faulty inputs go to `result.faulty` and the `logFile`                                                                                  |
 
 `templates: { sprite?, stylesheet?, example?, figure? }` — each a
 `{ [mode]: path }` map. Unset keys fall back to the shipped templates, so
@@ -137,11 +140,12 @@ the including file and bare includes against the working directory, so a
 copied `templates/` tree works unchanged. See
 [`docs/templating.md`](templating.md).
 
-Config files are plain JSON. For editor autocomplete (e.g. VS Code), point
-the file at the shipped schema: `"$schema": "./schema/svgforge-config.schema.json"`
-(relative to the package root, or via the published file). The `$schema`
-key is ignored at load time. Regenerate the schema with `pnpm schema`;
-`configJsonSchema()` exposes the same schema programmatically.
+Config files are JSON or JSONC (comments and trailing commas are fine).
+For editor autocomplete (e.g. VS Code), point the file at the shipped
+schema: `"$schema": "./schema/svgforge-config.schema.json"` (relative to the
+package root, or via the published file). The `$schema` key is ignored at
+load time. Regenerate the schema with `pnpm schema`; `configJsonSchema()`
+exposes the same schema programmatically.
 
 `mode` maps each sprite mode to its output settings: `sprite` (file name)
 and `example` (file name, `true` for the default, `false` to skip). Names
@@ -150,16 +154,37 @@ written as `<sprite>.css`; its content comes from the `stylesheet` template.
 An omitted sprite name defaults to `sprite.<mode>.svg`, and the example
 defaults to `<sprite>.html`.
 
-```json
+```jsonc
+// svgforge.config.jsonc
 {
+  "$schema": "./schema/svgforge-config.schema.json",
+  "inputDir": "assets/icons",
   "dest": "dist/icons",
   "mode": {
-    "defs":   { "sprite": "defs/sprite.svg", "example": "defs/icons.html" },
+    // Output names per mode; the stylesheet is always <sprite>.css
+    "defs": { "sprite": "defs/sprite.svg", "example": "defs/icons.html" },
     "symbol": { "sprite": "symbol/sprite.svg" },
-    "view":   { "sprite": "view/sprite.svg", "example": false }
-  }
+    "view": { "sprite": "view/sprite.svg", "example": false }
+  },
+  "templates": {
+    // Override single templates, e.g. only the figure for symbol
+    "figure": { "symbol": "./theme/icon-card.vto" }
+  },
+  "plugins": {
+    // Toggle by name; object entries configure the plugin
+    "manifest": { "file": "meta/icons.json" },
+    // Enables the opt-in types plugin (writes icons.d.ts)
+    "types": { "file": "icons.d.ts" }
+  },
+  "svgoOptions": { "multipass": true },
+  "variables": { "brand": "ACME" },
+  "logFile": "icons.log",
+  "continueOnError": false
 }
 ```
+
+Everything a CLI flag can set also works here, but `templates`, per-mode
+output names and plugin settings exist only in the config file.
 
 ### SVGO configuration
 
@@ -209,11 +234,11 @@ Config file (JSON/JSONC) — serializable values only:
 This keeps `preset-default` plus `role` attributes and drops `removeTitle`,
 so every shape keeps its `<title>`.
 
-| | config file / CLI | library (`run`, `Spriter`) |
-| ------------------ | ----------------- | -------------------------- |
-| Plugin lists, preset overrides, `multipass` etc. | yes | yes |
-| Functions (custom plugins, param callbacks) | no — JSON only | yes |
-| Worker pool | used | skipped when the options contain functions (falls back in-process) |
+|                                                  | config file / CLI | library (`run`, `Spriter`)                                         |
+| ------------------------------------------------ | ----------------- | ------------------------------------------------------------------ |
+| Plugin lists, preset overrides, `multipass` etc. | yes               | yes                                                                |
+| Functions (custom plugins, param callbacks)      | no — JSON only    | yes                                                                |
+| Worker pool                                      | used              | skipped when the options contain functions (falls back in-process) |
 
 Set `"svgo": false` (CLI: `--no-svgo`) to skip optimization entirely;
 `svgoOptions` lives in the config file.
@@ -254,13 +279,13 @@ non-empty `name`.
 
 ### Shapes
 
-| Export                   | Description                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Export                   | Description                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `shapeId(name, config?)` | derive a shape id from a relative path (`actions/x.svg` → `actions--x` by default). Honors `separator` / `generator` (string template or function) / `whitespace` / `sanitize`. |
-| `ensureTitle(shape)`     | prepend `<title id>` unless the shape already has one.                                                                                                             |
-| `DEFAULT_SHAPE_ID`       | the default id config.                                                                                                                                             |
-| `ShapeError`             | load/parse failures, carrying `file` and reason.                                                                                                                   |
-| `FaultyFilesError`       | aggregated faulty-input failure thrown by `run()`; carries `faults` and the `logFile` path (when one was written).                                                  |
+| `ensureTitle(shape)`     | prepend `<title id>` unless the shape already has one.                                                                                                                          |
+| `DEFAULT_SHAPE_ID`       | the default id config.                                                                                                                                                          |
+| `ShapeError`             | load/parse failures, carrying `file` and reason.                                                                                                                                |
+| `FaultyFilesError`       | aggregated faulty-input failure thrown by `run()`; carries `faults` and the `logFile` path (when one was written).                                                              |
 
 ### Config files
 
@@ -273,29 +298,26 @@ key fails the strict schema with a clear error. For functions, use
 ## Advanced
 
 ```js
-import {
-  getMode,
-  optimizeShapesParallel,
-} from "@svgforge/svgforge-ng/advanced";
+import { getMode, optimizeShapesParallel } from "@svgforge/svgforge-ng/advanced";
 ```
 
 Building blocks for custom pipelines. Each module owns one job; combine
 freely, but prefer `run()` unless you really need the pieces.
 
-| Export                                                                                                                                   | Job                                                                                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getMode(name)` / `Mode` / `ModeFiles`                                                                                                   | mode renderers (`defs`, `stack`, `symbol`, `view`)                                                                                                                                                               |
-| `namespaceShapeIds(shape)`                                                                                                               | id namespacing + reference rewriting for one shape                                                                                                                                                               |
-| `shapeToSvg(shape)`                                                                                                                      | rebuild a standalone `<svg>` document from a shape                                                                                                                                                               |
-| `optimizeShapes(shapes, options?, onProgress?)`                                                                                          | synchronous in-process SVGO run                                                                                                                                                                                  |
+| Export                                                                                                                                   | Job                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getMode(name)` / `Mode` / `ModeFiles`                                                                                                   | mode renderers (`defs`, `stack`, `symbol`, `view`)                                                                                                                                                                                            |
+| `namespaceShapeIds(shape)`                                                                                                               | id namespacing + reference rewriting for one shape                                                                                                                                                                                            |
+| `shapeToSvg(shape)`                                                                                                                      | rebuild a standalone `<svg>` document from a shape                                                                                                                                                                                            |
+| `optimizeShapes(shapes, options?, onProgress?)`                                                                                          | synchronous in-process SVGO run                                                                                                                                                                                                               |
 | `optimizeShapesParallel(shapes, options?, { onProgress?, poolSize? })`                                                                   | worker-thread pool (`SVGFORGE_SVGO_WORKERS` overrides the core-based default); falls back to in-process for single shapes or non-transferable options. Resolves `{ shapes, workers, parallel }`; a shape failure rejects with the first error |
-| `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                     | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings |
-| `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                                                          | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                             |
-| `shouldParallelize(shapes, options?)`                                                                                                                                                                           | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                     |
-| `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                      |
-| `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content` |
-| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object     |
-| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config }`)                                                                                                      |
+| `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                  | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings   |
+| `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                             | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                                               |
+| `shouldParallelize(shapes, options?)`                                                                                                    | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                                                   |
+| `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                                                   |
+| `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content`        |
+| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object                         |
+| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config }`)                                                                                                                                  |
 
 ## Errors
 

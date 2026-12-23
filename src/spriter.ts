@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises";
 import type { SvgforgeConfig } from "./config/schema.ts";
 import { resolveConfig } from "./config/schema.ts";
 import { type RunResult, run, sourceTransform } from "./pipeline/run.ts";
-import { resolvePlugins } from "./plugins/builtin/registry.ts";
+import { resolvePlugins } from "./plugins/registry.ts";
 import type { Plugin } from "./plugins/types.ts";
 import { loadShapesFromEntries } from "./shapes/load.ts";
-import type { Shape, ShapeIdConfig } from "./shapes/shape.ts";
-import { DEFAULT_SHAPE_ID } from "./shapes/shape.ts";
+import type { Shape } from "./shapes/shape.ts";
+import { resolveShapeIdConfig } from "./shapes/shape.ts";
 
 /**
  * Stateful builder over the pure pipeline: collect shapes and plugins
@@ -38,11 +38,7 @@ export class Spriter {
       throw new Error("Spriter.add: name must be a non-empty string");
     }
     const content =
-      typeof svg === "string"
-        ? svg
-        : Buffer.isBuffer(svg)
-          ? svg.toString("utf8")
-          : undefined;
+      typeof svg === "string" ? svg : Buffer.isBuffer(svg) ? svg.toString("utf8") : undefined;
     if (content === undefined) {
       throw new Error("Spriter.add: SVG contents must be a string or Buffer");
     }
@@ -59,13 +55,12 @@ export class Spriter {
 
   /** Inspect the loaded shapes (ids, dimensions) before compiling. */
   async shapes(): Promise<readonly Shape[]> {
-    const transformSource = sourceTransform(
-      resolvePlugins(this.config, this.plugins),
-      { config: this.config },
-    );
+    const transformSource = sourceTransform(resolvePlugins(this.config, this.plugins), {
+      config: this.config,
+    });
     const loaded = await loadShapesFromEntries(
       this.entries,
-      this.idConfig(),
+      resolveShapeIdConfig(this.config.shape?.id),
       [],
       this.read,
       transformSource,
@@ -84,20 +79,8 @@ export class Spriter {
     });
   }
 
-  private idConfig(): ShapeIdConfig {
-    return {
-      separator: this.config.shape?.id?.separator ?? DEFAULT_SHAPE_ID.separator,
-      generator: this.config.shape?.id?.generator ?? DEFAULT_SHAPE_ID.generator,
-      whitespace:
-        this.config.shape?.id?.whitespace ?? DEFAULT_SHAPE_ID.whitespace,
-      sanitize: this.config.shape?.id?.sanitize === true,
-    };
-  }
-
   private read = (file: string): Promise<string> => {
     const content = this.contents[file];
-    return content !== undefined
-      ? Promise.resolve(content)
-      : readFile(file, "utf8");
+    return content !== undefined ? Promise.resolve(content) : readFile(file, "utf8");
   };
 }

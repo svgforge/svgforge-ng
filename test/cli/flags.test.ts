@@ -28,9 +28,7 @@ describe("buildHelp", () => {
   it("starts with usage and the glob-marker explanation", () => {
     const lines = help.split("\n");
     assert.equal(lines[0], "Usage: svgforge-ng [options] <inputs...>");
-    assert.ok(
-      help.includes('The "./" marker in a glob sets the base for shape names'),
-    );
+    assert.ok(help.includes('The "./" marker in a glob sets the base for shape names'));
     assert.ok(help.includes("Options:"));
   });
 
@@ -49,9 +47,7 @@ describe("buildHelp", () => {
   });
 
   it("aligns the descriptions in one column", () => {
-    const optionLines = help
-      .split("\n")
-      .filter((line) => line.startsWith("  --"));
+    const optionLines = help.split("\n").filter((line) => line.startsWith("  --"));
     const descriptionStarts = new Set(
       optionLines.map((line) => {
         const match = / {2}\S/.exec(line.slice(2));
