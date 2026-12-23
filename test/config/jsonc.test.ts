@@ -51,6 +51,15 @@ describe("stripJsonc", () => {
     });
   });
 
+  it("accepts trailing commas followed by comments", async () => {
+    assert.deepEqual(await load('{"mode": {"symbol": {}}, // pick a mode\n}'), {
+      mode: { symbol: {} },
+    });
+    assert.deepEqual(await load('{"mode": {"symbol": {}}, /* pick a mode */ }'), {
+      mode: { symbol: {} },
+    });
+  });
+
   it("keeps error positions after stripping", async () => {
     await assert.rejects(load('{\n// comment\n"mode": { "symbol": {},\n"oops"\n}'), /line 5/);
   });

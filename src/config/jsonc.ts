@@ -1,4 +1,32 @@
 /**
+ * Index of the next significant character after `from`, skipping whitespace
+ * and comments. Used to look past a trailing comma's comment before deciding
+ * whether the comma can be dropped.
+ */
+function skipTrivia(raw: string, from: number): number {
+  let index = from;
+  while (index < raw.length) {
+    const char = raw[index] as string;
+    if (/\s/.test(char)) {
+      index += 1;
+    } else if (char === "/" && raw[index + 1] === "/") {
+      while (index < raw.length && raw[index] !== "\n") {
+        index += 1;
+      }
+    } else if (char === "/" && raw[index + 1] === "*") {
+      index += 2;
+      while (index < raw.length && !(raw[index] === "*" && raw[index + 1] === "/")) {
+        index += 1;
+      }
+      index += 2;
+    } else {
+      break;
+    }
+  }
+  return index;
+}
+
+/**
  * Strip JSONC extras (line/block comments, trailing commas) so config
  * files can be documented. Comment characters become spaces (newlines
  * kept), so `JSON.parse` errors still point at the right line.
@@ -56,11 +84,7 @@ export function stripJsonc(raw: string): string {
       continue;
     }
     if (char === ",") {
-      let lookahead = index + 1;
-      while (lookahead < raw.length && /\s/.test(raw[lookahead] as string)) {
-        lookahead += 1;
-      }
-      const next = raw[lookahead];
+      const next = raw[skipTrivia(raw, index + 1)];
       if (next === "}" || next === "]") {
         out.push(" ");
         index += 1;

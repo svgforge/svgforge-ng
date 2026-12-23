@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `svgoOptions` must be an object; other values are rejected by config validation.
 - Clear errors when `inputDir` or `dest` is not a directory.
 - Glob `./` marker keeps its base with a leading `./` anchor; `../` without a marker strips nothing.
+- JSONC configs accept trailing commas followed by comments.
 
 ## 0.9.3
 
