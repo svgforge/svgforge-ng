@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { escapeXmlAttr } from "../../src/internal/xml.ts";
 import { loadShapes, loadShapesFromEntries, loadShapesFromFiles } from "../../src/shapes/load.ts";
 import {
   DEFAULT_SHAPE_ID,
@@ -11,6 +10,7 @@ import {
   shapeId,
   shapeToSvg,
 } from "../../src/shapes/shape.ts";
+import { escapeXmlAttr } from "../../src/shapes/xml.ts";
 import { fixtureDir, makeTempDir, removeDir } from "../helpers.ts";
 
 describe("isValidShapeId", () => {

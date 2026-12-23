@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { errorMessage } from "../internal/errors.ts";
 import { isRecord } from "../internal/guards.ts";
-import { stripJsonc } from "../internal/jsonc.ts";
+import { stripJsonc } from "./jsonc.ts";
 
 const JS_EXTENSIONS = new Set([".js", ".mjs", ".cjs"]);
 

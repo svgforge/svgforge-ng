@@ -1,5 +1,5 @@
 import { availableParallelism, totalmem } from "node:os";
-import { isPositive } from "./guards.ts";
+import { isPositive } from "../internal/guards.ts";
 
 /**
  * Number of CPU cores available to the process.
@@ -40,10 +40,10 @@ export function availableMemoryBytes(
  * Main-thread memory reserve. Measured on the tango set (213 icons,
  * 6.6 MB): ~210 MB peak running fully serially; the budget carries headroom.
  */
-export const MAIN_RESERVE_BYTES = 256 * 1024 * 1024;
+const MAIN_RESERVE_BYTES = 256 * 1024 * 1024;
 
 /** Memory budget per additional SVGO worker (~95 MB measured). */
-export const PER_WORKER_BYTES = 128 * 1024 * 1024;
+const PER_WORKER_BYTES = 128 * 1024 * 1024;
 
 /** CPU and memory available for sizing the worker pool. */
 export interface WorkerSizing {
@@ -60,14 +60,4 @@ export function defaultWorkerCount({ cores, memBytes }: WorkerSizing): number {
   const byCpu = Math.max(1, coreCount(cores) - 1);
   const byMem = Math.floor((memBytes - MAIN_RESERVE_BYTES) / PER_WORKER_BYTES);
   return Math.max(0, Math.min(byCpu, byMem));
-}
-
-/**
- * Number of worker threads for the SVGO pool.
- *
- * One core is deliberately left to the main thread, which keeps parsing and
- * serializing shapes while the workers optimize.
- */
-export function svgoWorkerCount(cores?: number): number {
-  return Math.max(1, coreCount(cores ?? availableParallelism()) - 1);
 }

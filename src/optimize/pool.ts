@@ -2,8 +2,8 @@ import { availableParallelism } from "node:os";
 import process from "node:process";
 import { Worker } from "node:worker_threads";
 import { asError } from "../internal/errors.ts";
-import { availableMemoryBytes, defaultWorkerCount } from "../internal/parallelism.ts";
 import type { Shape } from "../shapes/shape.ts";
+import { availableMemoryBytes, defaultWorkerCount } from "./parallelism.ts";
 import type { SvgoResult, SvgoTask } from "./svgo-worker.ts";
 
 const WORKER_PATH = new URL(

@@ -7,14 +7,20 @@ export function escapeXmlAttr(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
+const XML_ENTITIES: Readonly<Record<string, string>> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&apos;": "'",
+};
+
 /** Reverse of `escapeXmlAttr` for values read back from serialized XML. */
 export function unescapeXmlAttr(value: string): string {
-  return value
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+  if (!value.includes("&")) {
+    return value;
+  }
+  return value.replace(/&(amp|lt|gt|quot|apos);/g, (match) => XML_ENTITIES[match] ?? match);
 }
 
 /**

@@ -1,6 +1,6 @@
 import { basename } from "node:path";
 import { format } from "node:util";
-import { escapeXmlAttr } from "../internal/xml.ts";
+import { escapeXmlAttr } from "./xml.ts";
 
 /** One loaded SVG shape: geometry, inner markup and root attributes. */
 export interface Shape {

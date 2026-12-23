@@ -1,14 +1,9 @@
 import { DOMParser } from "@xmldom/xmldom";
-import { parseLength, readViewBox } from "../internal/svg-values.ts";
-import {
-  startTagEnd,
-  stripNamespaceDeclarations,
-  tagAttributes,
-  unescapeXmlAttr,
-} from "../internal/xml.ts";
-import { eachAttribute, serializeChildNodes } from "../internal/xml-dom.ts";
 import type { Shape, ShapeIdConfig } from "./shape.ts";
 import { DEFAULT_SHAPE_ID, ShapeError, shapeId } from "./shape.ts";
+import { parseLength, readViewBox } from "./values.ts";
+import { startTagEnd, stripNamespaceDeclarations, tagAttributes, unescapeXmlAttr } from "./xml.ts";
+import { eachAttribute, serializeChildNodes } from "./xml-dom.ts";
 
 /**
  * Root attributes handled elsewhere (dimensions, identity, namespaces) or

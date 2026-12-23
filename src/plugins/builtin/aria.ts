@@ -1,4 +1,4 @@
-import { startTagEnd } from "../../internal/xml.ts";
+import { startTagEnd } from "../../shapes/xml.ts";
 import { definePlugin } from "../types.ts";
 
 /**

@@ -1,6 +1,6 @@
 import { isPositive } from "../../internal/guards.ts";
-import { readViewBox } from "../../internal/svg-values.ts";
 import type { Shape } from "../../shapes/shape.ts";
+import { readViewBox } from "../../shapes/values.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin } from "../types.ts";
 import { definePlugin } from "../types.ts";

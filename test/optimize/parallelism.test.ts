@@ -4,8 +4,7 @@ import {
   availableMemoryBytes,
   coreCount,
   defaultWorkerCount,
-  svgoWorkerCount,
-} from "../../src/internal/parallelism.ts";
+} from "../../src/optimize/parallelism.ts";
 
 const GB = 1024 * 1024 * 1024;
 const MB = 1024 * 1024;
@@ -22,18 +21,6 @@ describe("coreCount", () => {
 
   it("defaults to the available parallelism", () => {
     assert.ok(coreCount() >= 1);
-  });
-});
-
-describe("svgoWorkerCount", () => {
-  it("leaves one core for the main thread", () => {
-    assert.equal(svgoWorkerCount(4), 3);
-    assert.equal(svgoWorkerCount(8), 7);
-  });
-
-  it("never drops below one worker", () => {
-    assert.equal(svgoWorkerCount(1), 1);
-    assert.equal(svgoWorkerCount(2), 1);
   });
 });
 

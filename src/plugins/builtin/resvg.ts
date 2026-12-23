@@ -1,5 +1,5 @@
-import { parseLength } from "../../internal/svg-values.ts";
-import { startTagEnd, tagAttributes } from "../../internal/xml.ts";
+import { parseLength } from "../../shapes/values.ts";
+import { startTagEnd, tagAttributes } from "../../shapes/xml.ts";
 import { pluginSettings } from "../settings.ts";
 import type { Plugin, SourceState } from "../types.ts";
 import { definePlugin } from "../types.ts";

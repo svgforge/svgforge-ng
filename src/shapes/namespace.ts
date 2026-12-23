@@ -1,8 +1,8 @@
 import type { Element as XmlElement } from "@xmldom/xmldom";
 import { DOMParser } from "@xmldom/xmldom";
-import { eachAttribute, serializeChildNodes } from "../internal/xml-dom.ts";
 import type { Shape } from "./shape.ts";
 import { shapeToSvg } from "./shape.ts";
+import { eachAttribute, serializeChildNodes } from "./xml-dom.ts";
 
 /** Visit every descendant element of `root`. */
 function eachElement(root: XmlElement, visit: (element: XmlElement) => void): void {
