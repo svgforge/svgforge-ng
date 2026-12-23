@@ -1,4 +1,6 @@
 import process from "node:process";
+import { resolveModes } from "../config/schema.ts";
+import type { RunResult } from "../pipeline/run.ts";
 
 /**
  * Longest possible summary line.
@@ -82,6 +84,36 @@ export function formatSummary(stats: SummaryStats): string[] {
     ...versionRow,
   ];
   return entries.map(([label, value]) => fit(`${label?.padEnd(LABEL_WIDTH)}${value}`));
+}
+
+/**
+ * Build the end-of-run summary stats from a `RunResult` and start time.
+ * Extracted from `cli.ts` so the CLI stays thin.
+ */
+export function buildRunStats(
+  result: RunResult,
+  startedAt: number,
+  cliVersion: string,
+): SummaryStats {
+  const stats: SummaryStats = {
+    processed: result.processed,
+    skipped: result.excluded,
+    modes: resolveModes(result.config).map((output) => ({
+      mode: output.mode,
+      example: output.example !== false,
+    })),
+    files: result.files.length,
+    outputs: result.files,
+    plugins: result.plugins,
+    dest: result.config.dest,
+    elapsedMs: Date.now() - startedAt,
+    cliVersion,
+    dryRun: result.config.dryRun,
+    ...(result.workers > 1 ? { concurrency: result.workers } : {}),
+    ...(result.faulty.length > 0 ? { faulty: result.faulty.length } : {}),
+    ...(result.logFile !== undefined ? { log: result.logFile } : {}),
+  };
+  return stats;
 }
 
 /**

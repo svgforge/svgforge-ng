@@ -6,9 +6,8 @@ import { buildHelp } from "./cli/flags.ts";
 import type { InputEntry } from "./cli/inputs.ts";
 import { resolveInputs } from "./cli/inputs.ts";
 import { createProgressBar } from "./cli/progress.ts";
-import { printSummary } from "./cli/report.ts";
+import { buildRunStats, printSummary } from "./cli/report.ts";
 import { loadConfigFile } from "./config/loader.ts";
-import { resolveModes } from "./config/schema.ts";
 import { errorMessage } from "./internal/errors.ts";
 import { isRecord } from "./internal/guards.ts";
 import { FaultyFilesError, faultLines, run } from "./pipeline/run.ts";
@@ -150,24 +149,7 @@ try {
   });
   progress.finish();
 
-  const stats = {
-    processed: result.processed,
-    skipped: result.excluded,
-    modes: resolveModes(result.config).map((output) => ({
-      mode: output.mode,
-      example: output.example !== false,
-    })),
-    files: result.files.length,
-    outputs: result.files,
-    plugins: result.plugins,
-    dest: result.config.dest,
-    elapsedMs: Date.now() - startedAt,
-    ...(result.workers > 1 ? { concurrency: result.workers } : {}),
-    ...(result.faulty.length > 0 ? { faulty: result.faulty.length } : {}),
-    ...(result.logFile === undefined ? {} : { log: result.logFile }),
-    cliVersion: readVersion(),
-    dryRun: result.config.dryRun,
-  };
+  const stats = buildRunStats(result, startedAt, readVersion());
   if (json) {
     console.log(JSON.stringify(stats, null, 2));
   } else if (!quiet) {
