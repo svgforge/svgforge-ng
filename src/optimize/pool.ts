@@ -203,7 +203,10 @@ export class SvgoPool {
     });
     worker.on("exit", () => {
       this.#rejectWorkerTask(worker, new Error("SVGO worker exited unexpectedly"));
-      this.#workers.splice(this.#workers.indexOf(worker), 1);
+      const workerIndex = this.#workers.indexOf(worker);
+      if (workerIndex !== -1) {
+        this.#workers.splice(workerIndex, 1);
+      }
       const idleIndex = this.#idle.indexOf(worker);
       if (idleIndex !== -1) {
         this.#idle.splice(idleIndex, 1);
