@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Plugin context gets an optional `log` callback; its lines are printed by the CLI and returned in `RunResult.warnings`.
 - `svgoOptions` must be an object; other values are rejected by config validation.
 - Clear errors when `inputDir` or `dest` is not a directory.
+- Glob `./` marker keeps its base with a leading `./` anchor; `../` without a marker strips nothing.
 
 ## 0.9.3
 

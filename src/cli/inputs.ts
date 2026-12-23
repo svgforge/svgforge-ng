@@ -16,13 +16,21 @@ function hasMagic(entry: string): boolean {
  * Number of leading path segments before the last "./" marker in a glob
  * pattern. The marker sets the base for shape names (kept from svg-sprite):
  * "assets/./*.svg" strips "assets/", without a marker nothing is stripped.
+ * The marker must be a whole path segment: a leading "./" (cwd anchor) adds
+ * no segment, and the "./" inside "../" is not a marker.
  */
 function baseDepth(pattern: string): number {
-  const marker = pattern.lastIndexOf("./");
+  let marker = -1;
+  for (const match of pattern.matchAll(/(?=(?:^|\/)\.\/)/g)) {
+    marker = match.index;
+  }
   if (marker === -1) {
     return 0;
   }
-  return pattern.slice(0, marker).split("/").filter(Boolean).length;
+  return pattern
+    .slice(0, marker)
+    .split("/")
+    .filter((segment) => segment !== "" && segment !== ".").length;
 }
 
 /** Drop the first `depth` path segments. */
