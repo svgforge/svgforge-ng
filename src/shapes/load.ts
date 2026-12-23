@@ -1,4 +1,5 @@
-import { readdir, readFile } from "node:fs/promises";
+import type { Stats } from "node:fs";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
 import { compareCodeUnits } from "../internal/compare.ts";
 import { errorMessage } from "../internal/errors.ts";
@@ -154,6 +155,18 @@ export async function loadShapes(
   exclude: readonly string[] = [],
   transformSource: SourceTransform = keepSource,
 ): Promise<LoadedShapes> {
+  let stats: Stats;
+  try {
+    stats = await stat(inputDir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new ShapeError(inputDir, "input directory does not exist");
+    }
+    throw new ShapeError(inputDir, errorMessage(error));
+  }
+  if (!stats.isDirectory()) {
+    throw new ShapeError(inputDir, "input path is not a directory");
+  }
   const files = await walkSvgFiles(inputDir);
   if (files.length === 0) {
     throw new ShapeError(inputDir, "no .svg files found");

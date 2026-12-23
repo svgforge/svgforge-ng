@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Breaking: template data `attrs` is now `[name, value]` pairs; custom templates must loop over them instead of `|> safe`.
 - `types` built-in plugin (off by default): writes `icons.d.ts` with the union of shape ids.
 - Plugin context gets an optional `log` callback; its lines are printed by the CLI and returned in `RunResult.warnings`.
+- `svgoOptions` must be an object; other values are rejected by config validation.
+- Clear errors when `inputDir` or `dest` is not a directory.
 
 ## 0.9.3
 

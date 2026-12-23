@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SvgforgeConfig } from "../config/schema.ts";
@@ -120,6 +120,16 @@ export async function run(
   };
   const svgoOptions = config.svgo ? await resolveSvgoOptions(config.svgoOptions) : undefined;
   const outRoot = resolve(config.dest);
+  try {
+    const destStats = await stat(outRoot);
+    if (!destStats.isDirectory()) {
+      throw new Error(`dest must be a directory: ${config.dest}`);
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      throw error;
+    }
+  }
   const exclude = outRoot === resolve(".") ? [] : [outRoot];
   const idConfig = resolveShapeIdConfig(config.shape?.id);
   // Warm up SVGO workers while shapes load from disk; their startup

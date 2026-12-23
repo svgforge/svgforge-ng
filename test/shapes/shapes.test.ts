@@ -161,6 +161,20 @@ describe("loadShapes", () => {
     }
   });
 
+  it("rejects inputDir that is not a directory", async () => {
+    const dir = await makeTempDir("svgforge-fileinput-");
+    try {
+      const file = join(dir, "icon.svg");
+      await writeFile(
+        file,
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle r="4"/></svg>',
+      );
+      await assert.rejects(loadShapes(file), /input path is not a directory/);
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
   it("fails on empty directories", async () => {
     const dir = await makeTempDir("svgforge-empty-");
     try {

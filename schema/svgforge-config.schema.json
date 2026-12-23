@@ -20,7 +20,13 @@
       "default": true,
       "type": "boolean"
     },
-    "svgoOptions": {},
+    "svgoOptions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
     "namespaceIds": {
       "default": true,
       "type": "boolean"

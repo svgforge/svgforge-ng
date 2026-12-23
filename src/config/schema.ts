@@ -100,7 +100,7 @@ const ConfigObjectSchema = z.strictObject({
   inputDir: z.string().min(1).optional(),
   dest: z.string().min(1).default("."),
   svgo: z.boolean().default(true),
-  svgoOptions: z.unknown().optional(),
+  svgoOptions: z.record(z.string(), z.unknown()).optional(),
   namespaceIds: z.boolean().default(true),
   /** Toggles plugins by name: internal ones and any passed at runtime. */
   plugins: z.record(z.string(), PluginSettingsSchema).optional(),

@@ -32,6 +32,20 @@ describe("run", () => {
     }
   });
 
+  it("rejects dest that is not a directory", async () => {
+    const dir = await makeTempDir("svgforge-destfile-");
+    try {
+      const file = join(dir, "out.svg");
+      await writeFile(file, "not a directory");
+      await assert.rejects(
+        run({ inputDir: fixtureDir(), dest: file, svgo: false }),
+        /dest must be a directory/,
+      );
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
   it("collects plugin log lines as warnings", async () => {
     const out = await makeTempDir("svgforge-log-");
     try {

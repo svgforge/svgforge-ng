@@ -46,6 +46,12 @@ describe("resolveConfig", () => {
     assert.equal(typeof config.shape?.id?.generator, "function");
   });
 
+  it("rejects svgoOptions that is not a record", () => {
+    assert.throws(() => resolveConfig({ dest: "out", svgoOptions: "nope" }), /svgoOptions/);
+    assert.throws(() => resolveConfig({ dest: "out", svgoOptions: [1] }), /svgoOptions/);
+    assert.throws(() => resolveConfig({ dest: "out", svgoOptions: () => "nope" }), /svgoOptions/);
+  });
+
   it("rejects unknown modes", () => {
     assert.throws(() => resolveConfig({ dest: "out", mode: { css: {} } }));
   });
