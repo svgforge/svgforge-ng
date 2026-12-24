@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 0.9.5
+
+- Default SVGO pass now includes `removeScripts`: `<script>` elements and event-handler attributes no longer reach the sprite.
+- Override svgo's transitive `css-select`/`css-what` chain with patched versions in this repo; consumer installs need their own overrides until svgo bumps upstream (see `docs/security.md`).
+- The flagged DoS advisories are not a security issue for svgforge-ng: it runs at build time on your own icon files, never on untrusted input.
+
 ## 0.9.4
 
 - Breaking: template data `attrs` is now `[name, value]` pairs; custom templates must loop over them instead of `|> safe`.

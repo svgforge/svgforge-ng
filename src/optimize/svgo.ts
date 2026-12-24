@@ -7,8 +7,10 @@ import { shapeToSvg } from "../shapes/shape.ts";
 
 /**
  * Default SVGO configuration: preset-default (keeping `role` attributes for
- * accessible output) plus explicit `removeTitle`, so auto-generated titles
- * are stripped again unless a custom config drops the plugin.
+ * accessible output), explicit `removeTitle` so auto-generated titles are
+ * stripped again, and `removeScripts` so `<script>` elements and event-handler
+ * attributes never reach the sprite. A custom `plugins` list replaces this
+ * wholesale — see docs/security.md.
  */
 export const DEFAULT_SVGO_CONFIG: SvgoConfig = {
   plugins: [
@@ -19,6 +21,7 @@ export const DEFAULT_SVGO_CONFIG: SvgoConfig = {
       },
     },
     { name: "removeTitle" },
+    { name: "removeScripts" },
   ],
 };
 

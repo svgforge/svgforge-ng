@@ -160,7 +160,7 @@ defaults to `<sprite>.html`.
 for tools that need the same resolution `run()` uses.
 
 ```jsonc
-// svgforge.config.jsonc
+// svgforge-ng.config.jsonc
 {
   "$schema": "./schema/svgforge-config.schema.json",
   "inputDir": "assets/icons",
@@ -210,13 +210,17 @@ the other wholesale:
       },
     },
     { name: "removeTitle" },
+    { name: "removeScripts" },
   ],
 }
 ```
 
 Keep `preset-default` in your own list unless you really want no preset
 optimizations. The default `removeTitle` strips the auto-generated `<title>`
-(accessibility); omit it to keep titles in the sprite.
+(accessibility); omit it to keep titles in the sprite. The default
+`removeScripts` strips `<script>` elements and event handlers
+([security](security.md)); a custom `plugins` list replaces the default
+wholesale, so include it again to keep that protection.
 
 Config file (JSON/JSONC) — serializable values only:
 
@@ -236,8 +240,9 @@ Config file (JSON/JSONC) — serializable values only:
 }
 ```
 
-This keeps `preset-default` plus `role` attributes and drops `removeTitle`,
-so every shape keeps its `<title>`.
+This keeps `preset-default` plus `role` attributes and drops `removeTitle` and
+`removeScripts`: every shape keeps its `<title>`, and scripts are no longer
+stripped.
 
 |                                                  | config file / CLI | library (`run`, `Spriter`)                                         |
 | ------------------------------------------------ | ----------------- | ------------------------------------------------------------------ |

@@ -133,6 +133,7 @@ See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, 
 - [`docs/plugins.md`](docs/plugins.md) — plugin tutorial with recipes.
 - [`docs/templating.md`](docs/templating.md) — which template renders what, partial overrides, path resolution, data tables, and a branded example.
 - [`docs/svgo.md`](docs/svgo.md) — config discovery, precedence, and SVGO plugin recipes.
+- [`docs/security.md`](docs/security.md) — untrusted SVGs, script stripping, consumption modes, dependency advisories.
 - [`docs/differences-svg-sprite.md`](docs/differences-svg-sprite.md) — what changed vs `svg-sprite`/`svgforge`, with migration notes.
 - [`docs/performance.md`](docs/performance.md) — worker pool, throughput and memory numbers.
 - [`docs/examples/`](docs/examples/) — runnable plugin examples.

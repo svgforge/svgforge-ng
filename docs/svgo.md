@@ -33,7 +33,7 @@ low-level `optimizeShapes()` takes options directly.
 - Each level is shallow-merged.
 - A `plugins` array replaces the previous one wholesale; keep
   `preset-default` in your list.
-- `svgoOptions` lives in the svgforge config (JSON/JSONC) or the `run()` call.
+- `svgoOptions` lives in the svgforge-ng config (JSON/JSONC) or the `run()` call.
 
 Built-in default:
 
@@ -47,12 +47,15 @@ Built-in default:
       },
     },
     { name: "removeTitle" },
+    { name: "removeScripts" },
   ],
 }
 ```
 
 `removeTitle` strips the auto-generated accessible `<title>`; omit it to keep
-titles. `"svgo": false` / `--no-svgo` skips optimization entirely.
+titles. `removeScripts` drops `<script>` elements and event-handler attributes
+([security](security.md)). `"svgo": false` / `--no-svgo` skips optimization
+entirely.
 
 ## Tuning plugins
 
@@ -85,16 +88,16 @@ export default {
 
 Useful plugins:
 
-| Plugin                      | Use                                                                                                 |
-| --------------------------- | --------------------------------------------------------------------------------------------------- |
-| `addAttributesToSVGElement` | add `fill`, `stroke`, `class`, … to the root                                                        |
-| `removeAttrs`               | strip editor-specific attributes (`data-name`, `xml:space`, …)                                      |
-| `removeDimensions`          | drop `width`/`height` and keep `viewBox`                                                            |
-| `removeViewBox`             | standalone plugin; removes the viewBox — do not add it for sprites                                  |
-| `prefixIds`                 | extra id prefix; svgforge already namespaces ids per shape (`namespaceIds`), so normally not needed |
-| `convertColors`             | normalize colors (`currentColor`, hex → short)                                                      |
-| `removeElementsByAttr`      | drop elements by attribute value                                                                    |
-| `sortAttrs`                 | deterministic attribute order                                                                       |
+| Plugin                      | Use                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `addAttributesToSVGElement` | add `fill`, `stroke`, `class`, … to the root                                                           |
+| `removeAttrs`               | strip editor-specific attributes (`data-name`, `xml:space`, …)                                         |
+| `removeDimensions`          | drop `width`/`height` and keep `viewBox`                                                               |
+| `removeViewBox`             | standalone plugin; removes the viewBox — do not add it for sprites                                     |
+| `prefixIds`                 | extra id prefix; svgforge-ng already namespaces ids per shape (`namespaceIds`), so normally not needed |
+| `convertColors`             | normalize colors (`currentColor`, hex → short)                                                         |
+| `removeElementsByAttr`      | drop elements by attribute value                                                                       |
+| `sortAttrs`                 | deterministic attribute order                                                                          |
 
 See the [SVGO plugin list](https://svgo.dev/docs/plugins/) for params and the
 full set.
