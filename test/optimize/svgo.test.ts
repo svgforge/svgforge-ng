@@ -27,6 +27,16 @@ describe("optimizeShapes", () => {
     assert.doesNotMatch(shape?.innerSvg ?? "", /<title/);
   });
 
+  it("strips scripts and event handlers by default", () => {
+    const [shape] = optimizeShapes([
+      {
+        ...rect,
+        innerSvg: '<script>alert(1)</script><rect onclick="alert(2)" onload="alert(3)"/>',
+      },
+    ]);
+    assert.doesNotMatch(shape?.innerSvg ?? "", /<script|onclick|onload/);
+  });
+
   it("accepts custom SVGO options", () => {
     const [shape] = optimizeShapes([rect], { plugins: [] });
     assert.match(shape?.innerSvg ?? "", /<rect/);

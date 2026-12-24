@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- Default SVGO pass now includes `removeScripts`: `<script>` elements and event-handler attributes no longer reach the sprite.
+
 ## 0.9.4
 
 - Breaking: template data `attrs` is now `[name, value]` pairs; custom templates must loop over them instead of `|> safe`.
