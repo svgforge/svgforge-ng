@@ -35,7 +35,7 @@ read inputs → [source:loaded]
 
 // PipelineState — what every other hook receives and returns
 {
-  shapes: readonly Shape[],              // id, viewBox, width, height, innerSvg, rootAttrs
+  shapes: readonly Shape[],              // id, viewBox, width, height, innerSvg, rootAttrs, rootNamespaces
   artifacts: Readonly<Record<string, string>>, // file name → content (filled at sprite:rendered)
 }
 
