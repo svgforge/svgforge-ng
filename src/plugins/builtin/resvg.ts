@@ -27,7 +27,7 @@ function loadResvg(): Promise<typeof import("@resvg/resvg-js") | undefined> {
 }
 
 /**
- * Measure with `@resvg/resvg-js` (peer dependency, imported lazily). resvg
+ * Measure with `@resvg/resvg-js` (optional dependency, imported lazily). resvg
  * lays the source out itself: it resolves units the parser does not accept
  * (`em`, `%`, `pt`) and falls back to the content bounding box when the source
  * has no size at all. Reading `width`/`height` skips rasterization. A missing
@@ -104,8 +104,8 @@ function withSize(xml: string, size: RenderedSize): string {
 
 /**
  * Fills in dimensions that the source does not declare, by rendering it.
- * Runs on `source:loaded`, before parsing. `@resvg/resvg-js` is a peer
- * dependency, so builds without it keep the parser's usual error; a
+ * Runs on `source:loaded`, before parsing. `@resvg/resvg-js` must be
+ * installed separately, so builds without it keep the parser's usual error; a
  * `measure` function in `plugins.resvg` replaces the renderer.
  */
 export const resvgPlugin: Plugin = definePlugin({

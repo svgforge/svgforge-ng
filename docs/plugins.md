@@ -35,7 +35,7 @@ read inputs → [source:loaded]
 
 // PipelineState — what every other hook receives and returns
 {
-  shapes: readonly Shape[],              // id, viewBox, width, height, innerSvg, rootAttrs
+  shapes: readonly Shape[],              // id, viewBox, width, height, innerSvg, rootAttrs, rootNamespaces
   artifacts: Readonly<Record<string, string>>, // file name → content (filled at sprite:rendered)
 }
 
@@ -131,6 +131,7 @@ Shape fields you can rewrite (all `readonly`, replace via spread):
 | `width` / `height` | `number`                | used by dims stylesheets and examples                                                                                                                                   |
 | `innerSvg`         | `string`                | markup inside the root `<svg>`, already validated                                                                                                                       |
 | `rootAttrs`        | `Record<string,string>` | optional; non-structural source-root attributes (`fill`, `stroke`, `class`, `role`, `aria-*`, `preserveAspectRatio`, …), applied to the sprite's per-shape root element |
+| `rootNamespaces`   | `Record<string,string>` | optional; `xmlns:*` declarations from the source root, kept for the SVGO editor-namespace pass                                                                          |
 
 ### 3. Return the next state
 

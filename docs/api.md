@@ -37,7 +37,7 @@ const result = await run(
 );
 // result.files      — written file paths (in write order)
 // result.warnings   — non-fatal notes from the pipeline
-// result.processed  — number of shapes read
+// result.processed  — shapes rendered into the sprite (loaded, minus shapes that failed optimization)
 // result.excluded   — input files skipped because they live under dest
 // result.faulty     — input files dropped ({ file, reason }), e.g. invalid XML
 // result.logFile    — faulty-file log written this run (when `logFile` is set)
@@ -53,7 +53,8 @@ const result = await run(
 
 `RunOverrides` carries `files` (explicit paths, basenames become ids),
 `entries` (`{ file, name }` pairs where `name` is the id source, supports
-nested ids like `actions/icon.svg`) and `onProgress(done, total)`.
+nested ids like `actions/icon.svg`), `contents` (in-memory SVG text by entry
+`file`, skipping disk reads) and `onProgress(done, total)`.
 
 `config.dryRun` resolves the file list without writing anything (this includes
 the faulty-file log).
@@ -86,13 +87,13 @@ console.log((await spriter.shapes()).map((shape) => shape.id));
 const result = await spriter.compile();
 ```
 
-| Method                         | Description                                                                                |
-| ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `new Spriter(input, plugins?)` | validated config + optional plugins                                                        |
-| `.add(file, name, svg)`        | add one shape (`svg` as string or Buffer); chainable                                       |
-| `.use(plugin)`                 | add a plugin for the next `compile()`; chainable                                           |
-| `.shapes()`                    | inspect the loaded shapes (ids, dimensions) before compiling (plugins run at compile time) |
-| `.compile({ onProgress? }?)`   | run the pipeline for all added shapes (output naming via the `mode` config)                |
+| Method                         | Description                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new Spriter(input, plugins?)` | validated config + optional plugins                                                                                                         |
+| `.add(file, name, svg)`        | add one shape (`svg` as string or Buffer); chainable                                                                                        |
+| `.use(plugin)`                 | add a plugin for the next `compile()`; chainable                                                                                            |
+| `.shapes()`                    | inspect the loaded shapes (ids, dimensions) before compiling; `source:loaded` plugins already apply, the pipeline hooks run at compile time |
+| `.compile({ onProgress? }?)`   | run the pipeline for all added shapes (output naming via the `mode` config)                                                                 |
 
 Plugins are code; pass them to the constructor or `use()`. The JSON config
 carries data only; `defineConfig` accepts functions for programmatic use.
@@ -153,6 +154,10 @@ are relative to `dest`; subdirectories are allowed. The stylesheet is always
 written as `<sprite>.css`; its content comes from the `stylesheet` template.
 An omitted sprite name defaults to `sprite.<mode>.svg`, and the example
 defaults to `<sprite>.html`.
+
+`DEFAULT_MODES` (the built-in `{ symbol: {} }`) and `resolveModes(config)`
+(config `mode` or the default, as a `ModeName → settings` map) are exported
+for tools that need the same resolution `run()` uses.
 
 ```jsonc
 // svgforge.config.jsonc
@@ -249,8 +254,9 @@ Full guide — discovery, precedence, and plugin recipes:
 ### Plugins
 
 Plugins are plain objects with a `name` and one handler per hook. Each hook
-receives an immutable `PipelineState` (`{ shapes, artifacts }`) and returns
-the next one.
+receives an immutable state and returns the next one: `source:loaded` gets
+`{ input }` (one file's raw SVG text before parsing), every other hook a
+`PipelineState` (`{ shapes, artifacts }`).
 Step-by-step tutorial with recipes: [`docs/plugins.md`](plugins.md).
 
 ```js
@@ -269,6 +275,7 @@ const banner = definePlugin({
 
 | Hook              | Runs                                               |
 | ----------------- | -------------------------------------------------- |
+| `source:loaded`   | per input file, before parsing (raw SVG text)      |
 | `shape:loaded`    | after loading (ids assigned, titles added)         |
 | `shape:optimized` | after SVGO (or directly after load if disabled)    |
 | `sprite:rendered` | after all modes rendered, before files are written |
@@ -304,20 +311,22 @@ import { getMode, optimizeShapesParallel } from "@svgforge/svgforge-ng/advanced"
 Building blocks for custom pipelines. Each module owns one job; combine
 freely, but prefer `run()` unless you really need the pieces.
 
-| Export                                                                                                                                   | Job                                                                                                                                                                                                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getMode(name)` / `Mode` / `ModeFiles`                                                                                                   | mode renderers (`defs`, `stack`, `symbol`, `view`)                                                                                                                                                                                            |
-| `namespaceShapeIds(shape)`                                                                                                               | id namespacing + reference rewriting for one shape                                                                                                                                                                                            |
-| `shapeToSvg(shape)`                                                                                                                      | rebuild a standalone `<svg>` document from a shape                                                                                                                                                                                            |
-| `optimizeShapes(shapes, options?, onProgress?)`                                                                                          | synchronous in-process SVGO run                                                                                                                                                                                                               |
-| `optimizeShapesParallel(shapes, options?, { onProgress?, poolSize? })`                                                                   | worker-thread pool (`SVGFORGE_SVGO_WORKERS` overrides the core-based default); falls back to in-process for single shapes or non-transferable options. Resolves `{ shapes, workers, parallel }`; a shape failure rejects with the first error |
-| `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                  | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings   |
-| `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                             | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                                               |
-| `shouldParallelize(shapes, options?)`                                                                                                    | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                                                   |
-| `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                                                   |
-| `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content`        |
-| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object                         |
-| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config }`)                                                                                                                                  |
+| Export                                                                                                                                   | Job                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getMode(name)` / `Mode` / `ModeFiles`                                                                                                   | mode renderers (`defs`, `stack`, `symbol`, `view`)                                                                                                                                                                                                       |
+| `namespaceShapeIds(shape)`                                                                                                               | id namespacing + reference rewriting for one shape                                                                                                                                                                                                       |
+| `shapeToSvg(shape)`                                                                                                                      | rebuild a standalone `<svg>` document from a shape                                                                                                                                                                                                       |
+| `optimizeShapes(shapes, options?, onProgress?)`                                                                                          | synchronous in-process SVGO run                                                                                                                                                                                                                          |
+| `optimizeShapesParallel(shapes, options?, { onProgress?, poolSize? })`                                                                   | worker-thread pool (`SVGFORGE_SVGO_WORKERS` overrides the CPU- and memory-based default); falls back to in-process for single shapes or non-transferable options. Resolves `{ shapes, workers, parallel }`; a shape failure rejects with the first error |
+| `optimizeShapesStream(shapes, options?, { onProgress?, poolSize?, svgo?, namespace? })`                                                  | async generator over the same pool: bounded in-flight tasks (`poolSize × 2`), SVGO + namespacing fused in workers, completion-order items `{ index, shape? , error? }`. A failing shape yields `{ index, error }` without aborting siblings              |
+| `terminatePool()` / `resolveWorkerCount()` / `prewarmPool()`                                                                             | pool lifecycle and sizing (`SVGFORGE_SVGO_WORKERS=0` disables workers entirely)                                                                                                                                                                          |
+| `shouldParallelize(shapes, options?)`                                                                                                    | the worker/serial decision shared by `optimizeShapesParallel` and the stream (count, size, serializability)                                                                                                                                              |
+| `isSerializable(value)` / `PARALLEL_MIN_BYTES`                                                                                           | whether SVGO options can cross the worker boundary, and the byte threshold below which a run stays in-process                                                                                                                                            |
+| `resolveSvgoOptions(explicit, cwd?)`                                                                                                     | promise of the effective SVGO options (`svgo.config.*` ← explicit, discovered from `cwd` upward) without running an optimization                                                                                                                         |
+| `renderHtmlExample(mode, shapes, files)` / `HtmlFiles`                                                                                   | render the example HTML document from shell/figure templates and shape data                                                                                                                                                                              |
+| `env`                                                                                                                                    | shared Vento environment (autoescape on; absolute paths as-is, `./` relative to the template, bare includes relative to the working directory) for rendering `.vto` templates directly: `(await env.run(resolve(file), data)).content`                   |
+| `createProgressBar(isQuiet?, stream?)` / `formatSummary(stats)` / `printSummary(stats)` (+ `ProgressBar`, `SummaryStats`, `SummaryMode`) | the terminal progress bar and the end-of-run report (`shapes`, `modes`, `plugins`, `output`, `log`, `elapsed`, `version`); pass `concurrency` for the `(concurrency N)` suffix. JSON output is the plain stats object                                    |
+| `runHook(plugins, hook, state, context)`                                                                                                 | drive hook lists manually (the pipeline uses this internally); `context` is the `HookContext` (`{ config, log? }`)                                                                                                                                       |
 
 ## Errors
 
@@ -338,4 +347,4 @@ freely, but prefer `run()` unless you really need the pieces.
 Use `shapes()` to inspect loaded shapes; small `shape:loaded` /
 `sprite:rendered` plugins replace `transform` chains and `render.*` Vento
 configs. Configs use the new schema; use `run()` for one-shot builds
-without an object.
+instead of a `Spriter`.

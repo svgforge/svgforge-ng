@@ -4,6 +4,22 @@
 
 Clean-architecture rewrite of [`svg-sprite`](https://github.com/svg-sprite/svg-sprite/) / [`@svgforge/svgforge`](https://github.com/svgforge/svgforge): a low-level Node.js library **and** CLI that takes a bunch of SVG files, optimizes them with SVGO, and assembles sprite sheets (defs, symbol, stack, view) with matching stylesheets and HTML preview files.
 
+![svgforge-ng CLI building 213 Tango icons: progress bar and summary report](docs/screen1.png)
+
+## Features
+
+- 🧩 **Four sprite modes, one build** — `symbol`, `defs`, `stack`, `view`; each with a dimensions stylesheet and an HTML preview page
+- ⚡ **Worker-pool SVGO** — CPU- and RAM-aware parallelism: 213 Tango icons in ~2.8 s vs 6.1 s for upstream `svg-sprite` ([numbers](docs/performance.md))
+- 📦 **Library and CLI** — promise-based `run()` and incremental `Spriter`, ESM, Node ≥ 22, no config file required; advanced building blocks under `@svgforge/svgforge-ng/advanced`
+- ✅ **Typed config with zod** — strict schema validation, JSONC with comments, and editor autocomplete via the shipped JSON schema (`$schema`)
+- 🔌 **Plugin hooks** — `source:loaded`, `shape:loaded`, `shape:optimized`, `sprite:rendered`; built-ins `aria`, `manifest`, `sort`, `title`, opt-in `contain`, `resvg`, `types` ([tutorial](docs/plugins.md))
+- 🎨 **Overridable Vento templates** in [`templates/`](templates/) — Twig-like syntax, layouts and partials, autoescaping on
+- 🛡️ **Faulty files named, not swallowed** — aggregated errors, `--log-file` report, `--continue-on-error` builds from the valid rest
+- ♿ **Accessible by default** — ARIA containers and automatic titles; fragment-based icons play well with WCAG
+- 🧾 **Build extras** — `manifest.json` per sprite, `icons.d.ts` id union via the `types` plugin
+- 📊 **CLI comfort** — live progress bar, summary report, `--json` for scripts
+- 🧪 **Covered** — unit, golden-sprite and CLI e2e tests; CI on Node 22 / 24 / 26
+
 Hey there! This is an attempt to recreate `svg-sprite` / `svgforge` functionality with modern TypeScript and a promise-based API without the inherited callbacks.
 Most of the JSON config options are the same. I tried to make the migration
 as smooth as possible. Anyway, I removed the outdated features. In the end it still does the same: it builds your icon set into a single SVG file.
@@ -27,11 +43,7 @@ You will better pass WCAG guidelines. I really recommend taking a look at what `
 
 There is also a [blog with tutorials and related projects](https://svgforge.github.io/).
 
-Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compatible with `svg-sprite`/`svgforge`); the CLI is minimal and config-file-driven (see [Differences](#differences)).
-
-- ESM only, Node `>=22`, zero runtime config files needed.
-- Library entry: `@svgforge/svgforge-ng` (see [`docs/api.md`](docs/api.md)). Advanced building blocks for custom pipelines live under `@svgforge/svgforge-ng/advanced`.
-- Templates live in [`templates/`](templates/) — Vento (Twig-like syntax) with layout/includes and autoescaping. You can override them in your project.
+Status: pre-1.0 (`0.9.x`). The library API is new (intentionally not 100% compatible with `svg-sprite`/`svgforge`); the CLI is config-file-driven (see [Differences](#differences)).
 
 ## Install
 
@@ -49,7 +61,7 @@ npm install -g @resvg/resvg-js
 # Build all four modes from a directory
 svgforge-ng fixtures/icons --dest out --mode defs --mode stack --mode symbol --mode view
 
-# Glob input with the ./ anchor, JSON config
+# Glob input with the ./ directory marker, JSON config
 svgforge-ng --dest=out 'assets/./**/*.svg'
 svgforge-ng -C tango.json 'src/tango/./**/*.svg'
 
@@ -57,7 +69,7 @@ svgforge-ng -C tango.json 'src/tango/./**/*.svg'
 svgforge-ng --dest=out 'assets/./**/*.svg' --continue-on-error --log-file out/faulty.log
 ```
 
-The `./` marker sets the base directory for shape id traversal: with the pattern above, `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).
+The `./` directory marker sets the base directory for shape id traversal: `src/tango/actions/new.svg` becomes the shape `actions--new` (configurable via `shape.id`, see `docs/api.md`).
 
 Build first when running from a checkout (`pnpm build`), then `node dist/cli.js …`. See `svgforge-ng --help` for all flags.
 
@@ -128,7 +140,7 @@ See [`docs/api.md`](docs/api.md) for the full reference (`run`, plugins, modes, 
 
 ## Differences
 
-The CLI is deliberately minimal: `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` anchor for shape names, a summary report with progress bar, and `--mode`/`-m <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. Unknown flags or config keys are errors.
+The CLI takes `--dest`, `--config` (JSON/JSONC), glob inputs with the `./` directory marker (sets the base for shape names), a summary report with progress bar, and `--mode`/`-m <name>` (repeatable) to build those modes with default file names. Per-mode templates and output names live in the config file. `svgforge-ng --help` lists every flag.
 
 The library API is `run()` for one-shot builds and `Spriter` for the incremental `add()` workflow.
 
